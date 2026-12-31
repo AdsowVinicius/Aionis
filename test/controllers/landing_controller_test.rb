@@ -10,6 +10,17 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_match(/Manda no WhatsApp/, response.body)
   end
 
+  # Só entra na página o que o app faz; depoimento, só de cliente real.
+  test "não anuncia o que o app não faz nem publica depoimento inventado" do
+    get root_path
+    [ "Camila A.", "Rodrigo S.", "Marina C.", "Relatórios para contador", "Multiusuário",
+      "Resumos mensais", "WhatsApp + e-mail", "no WhatsApp ou e-mail", "Garantia", "API e BI" ].each do |promessa|
+      refute_includes response.body, promessa
+    end
+    assert_select "a[href='#']", count: 0
+    assert_select "a[href=?]", "mailto:contato@aionissolutions.com.br"
+  end
+
   test "números vêm do config (nada hardcoded na view)" do
     config = YAML.load_file(Rails.root.join("config/aionis/landing.yml"))
     get root_path

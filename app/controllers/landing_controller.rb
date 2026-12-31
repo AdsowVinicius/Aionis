@@ -14,7 +14,8 @@ class LandingController < ApplicationController
     @price_now           = config.fetch("price_now", "")
     @price_after         = config.fetch("price_after", "")
     @pain_per_month      = config.fetch("pain_per_month", "")
-    @show_testimonials   = config.fetch("show_testimonials", false)
+    # o mesmo contato público da política de privacidade
+    @contact_email       = YAML.load_file(Rails.root.join("config", "aionis", "legal.yml"))["contact_email"]
   end
 
   private

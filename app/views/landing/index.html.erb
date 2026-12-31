@@ -82,16 +82,6 @@
           <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Cancele quando quiser</span>
           <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Pronto em 3 minutos</span>
         </div>
-        <% if @show_testimonials %>
-        <div class="mt-10 flex items-center gap-5">
-          <div class="flex -space-x-2">
-            <% ["#14B88A","#0E1B2C","#38BDF8","#F59E0B","#8B5CF6"].each do |c| %>
-              <div class="w-9 h-9 rounded-full border-2 border-white" style="background:<%= c %>"></div>
-            <% end %>
-          </div>
-          <div class="text-sm text-mist">Empreendedores que largaram a planilha e <b class="text-ink">nunca mais voltaram.</b></div>
-        </div>
-        <% end %>
       </div>
       <div class="lg:col-span-5 relative">
         <div class="relative mx-auto max-w-sm">
@@ -135,7 +125,7 @@
           A planilha bagunçada te custa <span class="text-rose"><%= @pain_per_month %> por mês</span> — e você nem percebe.
         </h2>
         <p class="mt-5 text-mist text-lg">
-          Multa por conta esquecida, imposto pago errado, desconto perdido, hora gasta digitando.
+          Multa por conta esquecida, desconto perdido, hora gasta digitando.
           Some tudo: dá mais que a assinatura do Aionis. <b class="text-ink">Todo mês que você adia, esse dinheiro escapa.</b>
         </p>
         <div class="mt-8 flex items-center gap-4">
@@ -166,7 +156,7 @@
         <% end %>
         <div class="mt-4 p-5 rounded-[14px] bg-ink text-white flex items-center gap-3">
           <i data-lucide="sparkles" class="w-5 h-5 text-teal"></i>
-          <div class="text-sm"><b class="text-teal">Aionis resolve tudo isso</b> em uma única conversa de WhatsApp.</div>
+          <div class="text-sm"><b class="text-teal">O Aionis ajuda a organizar isso</b> a partir do seu WhatsApp.</div>
         </div>
       </div>
     </div>
@@ -180,9 +170,9 @@
     </div>
     <div class="grid md:grid-cols-3 gap-6">
       <% [
-        { n:"01", icon:"send",       title:"Envie a nota ou comprovante", text:"WhatsApp, e-mail ou upload no portal. Foto, PDF, XML — tudo aceito.", time:"5s" },
+        { n:"01", icon:"send",       title:"Envie a nota ou comprovante", text:"WhatsApp ou upload no portal. Foto, PDF ou XML de NF-e e NFC-e.", time:"5s" },
         { n:"02", icon:"sparkles",   title:"A IA interpreta e classifica", text:"Identifica valor, fornecedor, categoria e gera o lançamento sozinha.", time:"15s" },
-        { n:"03", icon:"bar-chart-3",title:"Acompanhe KPIs e alertas",     text:"Saúde financeira, fluxo de caixa, vencimentos e avisos no tempo certo.", time:"tempo real" },
+        { n:"03", icon:"bar-chart-3",title:"Acompanhe KPIs e alertas",     text:"Saúde financeira, fluxo de caixa e vencimentos no painel.", time:"tempo real" },
       ].each do |s| %>
         <div class="group relative bg-white border border-black/5 rounded-[20px] p-7 hover:border-teal/40 hover:shadow-card transition">
           <div class="flex items-center justify-between mb-6">
@@ -205,7 +195,7 @@
       <div class="rounded-[20px] border-2 border-teal p-7 bg-[#E8F4EF]/40 relative">
         <div class="absolute -top-3 left-7 bg-teal text-white text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full">Com Aionis</div>
         <div class="text-xs uppercase tracking-wider text-teal font-semibold mb-3">Depois do Aionis</div>
-        <% ["0h digitando — IA faz por você","Alertas antes de cada vencimento","Lucro real em tempo real","Pacote pronto pro contador","Tudo arquivado e buscável"].each do |t| %>
+        <% ["0h digitando — IA faz por você","Vencimentos e atrasos à vista no painel","Lucro real em tempo real","Tudo arquivado e buscável"].each do |t| %>
           <div class="flex items-center gap-2 py-2 text-sm text-ink font-medium"><i data-lucide="check-circle-2" class="w-4 h-4 text-teal"></i> <%= t %></div>
         <% end %>
       </div>
@@ -264,9 +254,8 @@
         <% [
           { icon:"zap",              t:"Menos digitação manual",     d:"A IA extrai dados do documento em segundos." },
           { icon:"credit-card",      t:"Controle de contas a pagar", d:"Acompanhe vencimentos por status, valor e fornecedor." },
-          { icon:"bell",             t:"Alertas de vencimento",      d:"Avisos antes do vencimento, no WhatsApp ou e-mail." },
-          { icon:"bar-chart-3",      t:"Indicadores financeiros",    d:"Saúde, margem, custo fixo, ponto de equilíbrio." },
-          { icon:"file-spreadsheet", t:"Relatórios para contador",   d:"Exportação em formato pronto para escritório." },
+          { icon:"bell",             t:"Alertas de vencimento",      d:"O painel mostra o que está atrasado e o que vence nos próximos dias." },
+          { icon:"bar-chart-3",      t:"Indicadores financeiros",    d:"Saúde financeira, fluxo de caixa e gastos por essencialidade." },
           { icon:"users",            t:"Separação CPF / CNPJ",       d:"Uma única conta, finanças bem separadas." },
         ].each do |b| %>
           <div class="flex items-start gap-4 p-5 rounded-[14px] border border-black/5 hover:bg-[#E8F4EF]/40 transition">
@@ -289,10 +278,10 @@
     </div>
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
       <% [
-        { name:"CPF",    price:"R$ 13", old:"R$ 26", per:"/mês · fundador", desc:"Para autônomos e pessoa física.", features:["WhatsApp + e-mail","100 documentos/mês","Alertas de vencimento","Resumos mensais"], cta:"Começar grátis", badge:nil, highlight:false, icon:"user" },
-        { name:"MEI",    price:@price_now, old:@price_after, per:"/mês · fundador", desc:"Para microempreendedores individuais.", features:["Tudo do CPF","500 documentos/mês","Contas a pagar/receber","Relatórios para contador","Assistente IA ilimitado"], cta:"Começar grátis", badge:"Mais escolhido", highlight:true, icon:"receipt" },
-        { name:"Pro",    price:"R$ 98", old:"R$ 197", per:"/mês + implantação grátis", desc:"Para pequenas empresas em crescimento.", features:["Documentos ilimitados","Multiusuário (até 5)","KPIs avançados","Suporte prioritário","Onboarding 1-a-1"], cta:"Começar grátis", badge:"Melhor custo-benefício", highlight:false, icon:"building-2" },
-        { name:"Gestão", price:"Sob consulta", old:"", per:"", desc:"Para operações com necessidades específicas.", features:["Integrações sob medida","SLA dedicado","Onboarding assistido","API e BI","Gerente dedicado"], cta:"Falar com a gente", badge:nil, highlight:false, icon:"crown" },
+        { name:"CPF",    price:"R$ 13", old:"R$ 26", per:"/mês · fundador", desc:"Para autônomos e pessoa física.", features:["WhatsApp","100 documentos/mês","Alertas de vencimento"], cta:"Começar grátis", badge:nil, highlight:false, icon:"user" },
+        { name:"MEI",    price:@price_now, old:@price_after, per:"/mês · fundador", desc:"Para microempreendedores individuais.", features:["Tudo do CPF","500 documentos/mês","Contas a pagar/receber","Assistente IA ilimitado"], cta:"Começar grátis", badge:"Mais escolhido", highlight:true, icon:"receipt" },
+        { name:"Pro",    price:"R$ 98", old:"R$ 197", per:"/mês + implantação grátis", desc:"Para pequenas empresas em crescimento.", features:["Documentos ilimitados","KPIs avançados","Suporte prioritário","Onboarding 1-a-1"], cta:"Começar grátis", badge:"Melhor custo-benefício", highlight:false, icon:"building-2" },
+        { name:"Gestão", price:"Sob consulta", old:"", per:"", desc:"Para operações com necessidades específicas.", features:["Integrações sob medida","SLA dedicado","Onboarding assistido","Gerente dedicado"], cta:"Falar com a gente", href:"mailto:#{@contact_email}", badge:nil, highlight:false, icon:"crown" },
       ].each do |p| %>
         <div class="relative rounded-[20px] p-7 border transition <%= p[:highlight] ? "bg-ink text-white border-ink shadow-plan" : "bg-white border-black/5 hover:border-teal/40" %>">
           <% if p[:badge] %>
@@ -316,44 +305,11 @@
               <li class="flex items-start gap-2 text-sm"><i data-lucide="check" class="w-4 h-4 text-teal mt-0.5 shrink-0"></i><span class="<%= p[:highlight] ? "text-white/90" : "text-ink" %>"><%= f %></span></li>
             <% end %>
           </ul>
-          <a href="<%= new_user_registration_path %>" class="mt-7 w-full h-11 rounded-[14px] text-sm font-semibold transition flex items-center justify-center <%= p[:highlight] ? "bg-teal hover:bg-[#0ea273] text-white" : "bg-ink hover:bg-[#15243d] text-white" %>"><%= p[:cta] %></a>
-        </div>
-      <% end %>
-    </div>
-    <div class="mt-10 max-w-3xl mx-auto rounded-[20px] border-2 border-teal/30 bg-[#E8F4EF]/40 p-7 flex items-center gap-5">
-      <div class="w-16 h-16 rounded-[20px] bg-teal text-white flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-7 h-7"></i></div>
-      <div>
-        <div class="font-display text-xl text-ink">Garantia incondicional de 30 dias</div>
-        <p class="text-sm text-mist mt-1">Testou e não amou? Devolvemos <b class="text-teal">100% do seu dinheiro</b>. Sem perguntas, sem letrinha miúda. O risco é todo nosso.</p>
-      </div>
-    </div>
-  </section>
-
-  <% if @show_testimonials %>
-  <section class="max-w-7xl mx-auto px-6 py-24">
-    <div class="text-center max-w-2xl mx-auto mb-14">
-      <div class="text-xs uppercase tracking-[0.18em] text-teal mb-3">Quem usa, fala</div>
-      <h2 class="font-display text-4xl md:text-5xl">Empresários que dormem tranquilos agora.</h2>
-      <p class="mt-3 text-mist text-sm">Substitua pelos depoimentos reais dos seus primeiros clientes.</p>
-    </div>
-    <div class="grid md:grid-cols-3 gap-5">
-      <% [
-        { n:"Camila A.", r:"MEI · Estúdio de design", q:"Em 30 dias o Aionis tirou minha planilha do caos. Hoje sei exatamente quanto sobra no fim do mês." },
-        { n:"Rodrigo S.", r:"Pequena indústria", q:"Mando a nota pelo WhatsApp e ele lança, categoriza e ainda me avisa quando vai vencer." },
-        { n:"Marina C.", r:"Restaurante", q:"Meu contador me pediu pra usar. Reduziu o trabalho dele e meus custos contábeis." },
-      ].each do |d| %>
-        <div class="bg-white rounded-[20px] border border-black/5 p-7">
-          <div class="flex items-center gap-1 mb-4"><% 5.times do %><i data-lucide="star" class="w-3.5 h-3.5 text-amber fill-amber"></i><% end %></div>
-          <p class="text-ink leading-relaxed">"<%= d[:q] %>"</p>
-          <div class="mt-5 flex items-center gap-3 pt-5 border-t border-black/5">
-            <div class="w-11 h-11 rounded-full" style="background:linear-gradient(135deg,#14B88A,#0E1B2C)"></div>
-            <div><div class="font-semibold text-sm"><%= d[:n] %></div><div class="text-xs text-mist"><%= d[:r] %></div></div>
-          </div>
+          <a href="<%= p[:href] || new_user_registration_path %>" class="mt-7 w-full h-11 rounded-[14px] text-sm font-semibold transition flex items-center justify-center <%= p[:highlight] ? "bg-teal hover:bg-[#0ea273] text-white" : "bg-ink hover:bg-[#15243d] text-white" %>"><%= p[:cta] %></a>
         </div>
       <% end %>
     </div>
   </section>
-  <% end %>
 
   <section id="faq" class="bg-white border-t border-black/5">
     <div class="max-w-4xl mx-auto px-6 py-24">
@@ -364,12 +320,11 @@
       <div class="space-y-3">
         <% [
           { q:"O preço de fundador sobe mesmo?", a:"Sim. Enquanto estamos em beta, quem entra trava o preço de fundador enquanto for cliente. Quando as vagas acabarem, o valor cheio passa a valer para novos cadastros." },
-          { q:"Preciso instalar alguma coisa?", a:"Não. Tudo funciona pelo WhatsApp, pelo seu e-mail e por um portal web. Você só precisa enviar a nota — a IA faz o resto." },
-          { q:"Funciona pra MEI E pra CPF na mesma conta?", a:"Sim. O Aionis separa automaticamente o que é CPF e o que é CNPJ, mesmo se você enviar tudo pelo mesmo WhatsApp." },
-          { q:"É seguro mandar minhas notas por WhatsApp?", a:"Sim. Tudo é criptografado e em conformidade com a LGPD. Você é o único dono dos seus dados." },
+          { q:"Preciso instalar alguma coisa?", a:"Não. Funciona pelo WhatsApp e por um portal web. Envie a nota e confira o lançamento." },
+          { q:"Funciona pra MEI E pra CPF na mesma conta?", a:"Sim. Você cria um espaço para o CPF e outro para o MEI na mesma conta. Cada número de WhatsApp fica ligado a um deles." },
+          { q:"É seguro mandar minhas notas por WhatsApp?", a:"O site usa conexão criptografada (HTTPS) e o seu número de WhatsApp só é vinculado depois que você o confirma por código. Como os dados são tratados está na Política de Privacidade." },
           { q:"E se a IA classificar algo errado?", a:"Você revisa e corrige em um clique. A cada correção, a IA aprende seus padrões e fica mais precisa pra você." },
-          { q:"Posso cancelar quando quiser?", a:"Sim. Sem multa, sem fidelidade. Tudo dentro do próprio app." },
-          { q:"E se eu não gostar?", a:"Você tem 30 dias de garantia incondicional. Não amou? Devolvemos 100% do valor pago." },
+          { q:"Posso cancelar quando quiser?", a:"Sim. Sem multa e sem fidelidade." },
         ].each_with_index do |it, i| %>
           <div class="rounded-[20px] border border-black/5 bg-white hover:border-ink/20 transition" data-faq>
             <button type="button" class="w-full text-left p-5 flex items-center justify-between gap-4" data-faq-toggle>
@@ -382,10 +337,10 @@
       </div>
       <div class="mt-10 p-6 rounded-[20px] bg-ink text-white flex items-center justify-between gap-5 flex-wrap">
         <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-[14px] bg-teal flex items-center justify-center"><i data-lucide="message-circle" class="w-5 h-5"></i></div>
-          <div><div class="font-display font-semibold">Ainda tem dúvida?</div><div class="text-sm text-white/60">Fala com a gente no WhatsApp — respondemos em minutos.</div></div>
+          <div class="w-12 h-12 rounded-[14px] bg-teal flex items-center justify-center"><i data-lucide="mail" class="w-5 h-5"></i></div>
+          <div><div class="font-display font-semibold">Ainda tem dúvida?</div><div class="text-sm text-white/60">Escreva para a gente por e-mail.</div></div>
         </div>
-        <a href="#" class="bg-teal hover:bg-[#0ea273] h-11 px-5 rounded-[14px] flex items-center gap-2 text-sm"><i data-lucide="message-circle" class="w-4 h-4"></i> Chamar no WhatsApp</a>
+        <a href="mailto:<%= @contact_email %>" class="bg-teal hover:bg-[#0ea273] h-11 px-5 rounded-[14px] flex items-center gap-2 text-sm"><i data-lucide="mail" class="w-4 h-4"></i> Enviar e-mail</a>
       </div>
     </div>
   </section>
@@ -412,12 +367,11 @@
           </button>
         </form>
         <div class="mt-6 flex flex-wrap items-center gap-5 text-xs text-white/60">
-          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Garantia 30 dias</span>
           <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Sem cartão de crédito</span>
           <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Cancele quando quiser</span>
         </div>
         <div class="mt-6 text-sm text-white/50">
-          Empresa maior? <a href="<%= new_user_registration_path %>" class="text-teal underline hover:text-white">Falar com a gente</a>
+          Empresa maior? <a href="mailto:<%= @contact_email %>" class="text-teal underline hover:text-white">Falar com a gente</a>
         </div>
       </div>
     </div>
