@@ -21,7 +21,7 @@ module Workspaces
 
     # Número global do Aionis (o mesmo publicado na Política de Privacidade).
     def aionis_number
-      YAML.load_file(Rails.root.join("config", "aionis", "legal.yml"))["whatsapp_number"].to_s.gsub(/\D/, "").presence
+      YAML.load_file(Rails.root.join("config", "aionis", "legal.yml"))["whatsapp_number"].presence
     end
   end
 end

@@ -33,6 +33,7 @@ class TenantAndWhatsappFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_match "AIONIS #{@workspace.reload.whatsapp_verification_code}", response.body
     assert_match "https://wa.me/5511925647469", response.body
+    assert_match "92564-7469", response.body
   end
 
   test "código vencido pode ser gerado de novo" do

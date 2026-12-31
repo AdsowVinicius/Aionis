@@ -69,11 +69,11 @@
           <% code_message = "AIONIS #{current_workspace.whatsapp_verification_code}" %>
           <p class="text-sm text-amber-800 mt-1">
             Do WhatsApp deste número, envie <b class="font-mono"><%= code_message %></b>
-            <% if @aionis_number %>para o número do Aionis<% end %>. O código vale por 30 minutos.
+            <% if @aionis_number %>para o número do Aionis, <b class="whitespace-nowrap"><%= @aionis_number %></b><% end %>. O código vale por 30 minutos.
           </p>
           <% if @aionis_number %>
             <%= link_to "Abrir o WhatsApp com a mensagem pronta",
-                  "https://wa.me/#{@aionis_number}?text=#{ERB::Util.url_encode(code_message)}",
+                  "https://wa.me/#{@aionis_number.gsub(/\D/, "")}?text=#{ERB::Util.url_encode(code_message)}",
                   target: "_blank", rel: "noopener",
                   class: "inline-block mt-2 text-sm font-semibold text-teal-700 hover:underline" %>
           <% end %>
