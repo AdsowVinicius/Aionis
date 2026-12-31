@@ -23,6 +23,9 @@ module Aionis
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # O app não gera variantes de imagem (e não carrega a biblioteca para isso).
+    config.active_storage.variant_processor = :disabled
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
