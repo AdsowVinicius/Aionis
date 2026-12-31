@@ -14,7 +14,9 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
   test "não anuncia o que o app não faz nem publica depoimento inventado" do
     get root_path
     [ "Camila A.", "Rodrigo S.", "Marina C.", "Relatórios para contador", "Multiusuário",
-      "Resumos mensais", "WhatsApp + e-mail", "no WhatsApp ou e-mail", "Garantia", "API e BI" ].each do |promessa|
+      "Resumos mensais", "WhatsApp + e-mail", "no WhatsApp ou e-mail", "Garantia", "API e BI",
+      # números sem fonte
+      "R$ 380", "R$ 400", "6h/mês", "6h por mês", "2 a 3 contas", "0h digitando" ].each do |promessa|
       refute_includes response.body, promessa
     end
     assert_select "a[href='#']", count: 0
@@ -26,7 +28,6 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_includes response.body, config["price_now"]
     assert_includes response.body, config["price_after"]
-    assert_includes response.body, config["pain_per_month"]
   end
 
   test "vagas de fundador refletem workspaces reais (total - count)" do

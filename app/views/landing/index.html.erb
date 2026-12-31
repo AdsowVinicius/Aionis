@@ -8,7 +8,7 @@
   2. Captura de e-mail no hero e no CTA final (reduz atrito, gera lead).
   3. Ângulo "Preço de Fundador / Beta" — agressivo E verdadeiro.
   4. Escassez REAL: vagas de fundador restantes (não timer falso).
-  5. Ancoragem pela DOR em reais (quanto se perde sem organização).
+  5. Ancoragem pela DOR, sem valores que não tenham fonte.
   6. Prova = produto funcionando (mock do fluxo WhatsApp em destaque).
 
   ⚠️ NÚMEROS: edite config/aionis/landing.yml (LandingController#index).
@@ -122,23 +122,12 @@
       <div>
         <div class="text-xs uppercase tracking-[0.18em] text-rose mb-3">A conta que ninguém faz</div>
         <h2 class="font-display text-4xl md:text-5xl leading-tight">
-          A planilha bagunçada te custa <span class="text-rose"><%= @pain_per_month %> por mês</span> — e você nem percebe.
+          A planilha bagunçada te custa <span class="text-rose">dinheiro</span> — e você nem percebe.
         </h2>
         <p class="mt-5 text-mist text-lg">
           Multa por conta esquecida, desconto perdido, hora gasta digitando.
-          Some tudo: dá mais que a assinatura do Aionis. <b class="text-ink">Todo mês que você adia, esse dinheiro escapa.</b>
+          <b class="text-ink">Todo mês que você adia, esse dinheiro escapa.</b>
         </p>
-        <div class="mt-8 flex items-center gap-4">
-          <div class="flex-1 rounded-[14px] bg-[#FBEBEE]/50 border border-rose/20 p-4 text-center">
-            <div class="text-xs text-mist">Sem organização</div>
-            <div class="font-display text-2xl text-rose">−<%= @pain_per_month %>/mês</div>
-          </div>
-          <i data-lucide="arrow-right" class="w-5 h-5 text-mist shrink-0"></i>
-          <div class="flex-1 rounded-[14px] bg-[#E8F4EF]/60 border border-teal/30 p-4 text-center">
-            <div class="text-xs text-mist">Com Aionis</div>
-            <div class="font-display text-2xl text-teal"><%= @price_now %>/mês</div>
-          </div>
-        </div>
       </div>
       <div class="space-y-3">
         <% [
@@ -146,7 +135,7 @@
           "Não sabe quanto sobra de verdade no fim do mês.",
           "Mistura CPF e CNPJ e o contador cobra extra.",
           "Comprovantes somem ou vencem no e-mail.",
-          "Gasta 6h por mês digitando nota em planilha.",
+          "Gasta horas digitando nota em planilha.",
           "Não tem visão real do caixa pros próximos 30 dias.",
         ].each do |t| %>
           <div class="flex items-start gap-3 p-4 rounded-[14px] bg-[#FBEBEE]/40 border border-rose/15">
@@ -188,14 +177,14 @@
     <div class="mt-16 grid md:grid-cols-2 gap-5">
       <div class="rounded-[20px] border-2 border-dashed border-rose/30 p-7 bg-[#FBEBEE]/20">
         <div class="text-xs uppercase tracking-wider text-rose font-semibold mb-3">Antes do Aionis</div>
-        <% ["6h/mês digitando planilha","Esquece 2 a 3 contas por mês","Não sabe se está no lucro","Contador cobra R$ 400 de extra","Comprovantes perdidos"].each do |t| %>
+        <% ["Horas digitando planilha","Contas esquecidas","Não sabe se está no lucro","Contador recebe tudo bagunçado","Comprovantes perdidos"].each do |t| %>
           <div class="flex items-center gap-2 py-2 text-sm text-ink"><i data-lucide="x" class="w-4 h-4 text-rose"></i> <%= t %></div>
         <% end %>
       </div>
       <div class="rounded-[20px] border-2 border-teal p-7 bg-[#E8F4EF]/40 relative">
         <div class="absolute -top-3 left-7 bg-teal text-white text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full">Com Aionis</div>
         <div class="text-xs uppercase tracking-wider text-teal font-semibold mb-3">Depois do Aionis</div>
-        <% ["0h digitando — IA faz por você","Vencimentos e atrasos à vista no painel","Lucro real em tempo real","Tudo arquivado e buscável"].each do |t| %>
+        <% ["Menos digitação: a IA lê a nota","Vencimentos e atrasos à vista no painel","Lucro real em tempo real","Tudo arquivado e buscável"].each do |t| %>
           <div class="flex items-center gap-2 py-2 text-sm text-ink font-medium"><i data-lucide="check-circle-2" class="w-4 h-4 text-teal"></i> <%= t %></div>
         <% end %>
       </div>
