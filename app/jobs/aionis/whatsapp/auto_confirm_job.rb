@@ -19,19 +19,19 @@ module Aionis
         @channel = @incoming.workspace_channel
 
         builder = Aionis::Documents::TransactionBuilder.new(document)
-        tx = builder.build
+        return reply(:low_confidence) if Aionis::Confidence.low?(builder.confidence)
 
-        if tx.nil? || Aionis::Confidence.low?(builder.confidence)
-          reply(:low_confidence)
-        elsif Aionis::Confidence.high?(builder.confidence)
-          tx.update!(status: "confirmed")
-          audit("Lançamento confirmado automaticamente", transaction: tx)
-          reply(:confirmed, tx)
-        else
-          tx.update!(status: "pending")
-          audit("Lançamento pendente de revisão", transaction: tx)
-          reply(:review, tx)
-        end
+        high    = Aionis::Confidence.high?(builder.confidence)
+        outcome = builder.save_once(status: high ? "confirmed" : "pending")
+        tx      = outcome.transaction
+
+        return reply(:low_confidence) if tx.nil?
+        # Reprocessamento: o documento já gerou lançamento e o cliente já foi avisado.
+        return if tx.persisted? && !outcome.created
+        raise ActiveRecord::RecordInvalid, tx unless outcome.created
+
+        audit(high ? "Lançamento confirmado automaticamente" : "Lançamento pendente de revisão", transaction: tx)
+        reply(high ? :confirmed : :review, tx)
       end
 
       private

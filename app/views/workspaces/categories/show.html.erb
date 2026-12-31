@@ -52,11 +52,11 @@
           </dd>
         </div>
       <% end %>
-      <% if @category.subcategories.any? %>
+      <% if @subcategories.any? %>
         <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
           <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Subcategorias</dt>
           <dd class="text-sm text-slate-700">
-            <%= @category.subcategories.map(&:name).join(", ") %>
+            <%= @subcategories.map(&:name).join(", ") %>
           </dd>
         </div>
       <% end %>
@@ -74,7 +74,7 @@
       <% end %>
       <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
         <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Lançamentos</dt>
-        <dd class="text-sm font-medium text-slate-800"><%= @category.financial_transactions.size %></dd>
+        <dd class="text-sm font-medium text-slate-800"><%= @transaction_count %></dd>
       </div>
       <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
         <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Criado em</dt>
@@ -107,7 +107,7 @@
       <% end %>
 
       <%
-        subcats = @category.subcategories.count
+        subcats = @subcategories.size
         confirm_msg = if subcats > 0
           "Excluir \"#{@category.name}\"? Esta categoria tem #{subcats} #{"subcategoria".pluralize(subcats)} que também será excluída. Lançamentos vinculados serão mantidos."
         else

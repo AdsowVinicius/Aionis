@@ -36,7 +36,8 @@ module Workspaces
 
     # Confirma a leitura revisada e cria o lançamento a partir da extração.
     def confirm
-      transaction = Aionis::Documents::TransactionBuilder.new(@document).build
+      outcome = Aionis::Documents::TransactionBuilder.new(@document).save_once(status: "confirmed")
+      transaction = outcome.transaction
 
       if transaction.nil?
         redirect_to review_workspace_document_path(current_workspace, @document),
@@ -44,8 +45,7 @@ module Workspaces
         return
       end
 
-      transaction.status = "confirmed"
-      if transaction.save
+      if outcome.created
         AuditLog.log(
           action: "confirm", origin: "user",
           workspace: current_workspace, document: @document,
@@ -55,6 +55,9 @@ module Workspaces
         )
         redirect_to workspace_financial_transaction_path(current_workspace, transaction),
                     notice: "Lançamento criado a partir da leitura do documento."
+      elsif transaction.persisted?
+        redirect_to workspace_financial_transaction_path(current_workspace, transaction),
+                    notice: "Este documento já tem um lançamento."
       else
         redirect_to review_workspace_document_path(current_workspace, @document),
                     alert: "Não foi possível criar o lançamento. Revise os dados."

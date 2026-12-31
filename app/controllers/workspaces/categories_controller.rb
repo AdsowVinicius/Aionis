@@ -7,8 +7,11 @@ module Workspaces
       scope = Category.for_workspace(current_workspace)
       scope = scope.where("name ILIKE ?", "%#{params[:q]}%") if params[:q].present?
       scope = scope.where(kind: params[:kind])              if params[:kind].present?
-      @categories = scope.includes(:financial_transactions, :parent, :subcategories)
-                         .order(:name)
+      @categories = scope.includes(:parent).order(:name)
+
+      # Categorias globais são compartilhadas: contagens só deste workspace.
+      @transaction_counts = current_workspace.financial_transactions.group(:category_id).count
+      @subcategory_counts = Category.for_workspace(current_workspace).group(:parent_id).count
 
       @total_count  = Category.for_workspace(current_workspace).count
       @global_count = Category.global.count
@@ -33,7 +36,10 @@ module Workspaces
     end
 
     def show
-      @transactions = @category.financial_transactions.order(created_at: :desc).limit(5)
+      own = current_workspace.financial_transactions.where(category_id: @category.id)
+      @transaction_count = own.count
+      @transactions      = own.order(created_at: :desc).limit(5)
+      @subcategories     = Category.for_workspace(current_workspace).where(parent_id: @category.id).order(:name)
     end
 
     def edit

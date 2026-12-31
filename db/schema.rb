@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_04_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -275,6 +275,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_120000) do
     t.string "scope"
     t.date "settled_on"
     t.string "settlement_status"
+    t.bigint "source_document_id"
     t.string "status", default: "pending", null: false
     t.date "transacted_on"
     t.datetime "updated_at", null: false
@@ -282,6 +283,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_120000) do
     t.index ["category_id"], name: "index_financial_transactions_on_category_id"
     t.index ["counterparty_id"], name: "index_financial_transactions_on_counterparty_id"
     t.index ["document_id"], name: "index_financial_transactions_on_document_id"
+    t.index ["source_document_id"], name: "index_financial_transactions_on_source_document", unique: true, where: "((status)::text <> 'cancelled'::text)"
     t.index ["workspace_id", "settlement_status", "due_on"], name: "index_financial_transactions_on_settlement"
     t.index ["workspace_id", "status"], name: "index_financial_transactions_on_workspace_id_and_status"
     t.index ["workspace_id", "transacted_on"], name: "index_financial_transactions_on_workspace_id_and_transacted_on"
@@ -483,9 +485,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_04_120000) do
     t.string "status", default: "active", null: false
     t.string "tax_id"
     t.datetime "updated_at", null: false
+    t.string "whatsapp_key"
     t.string "whatsapp_number"
+    t.string "whatsapp_verification_code"
+    t.datetime "whatsapp_verification_sent_at"
+    t.datetime "whatsapp_verified_at"
     t.index ["owner_id"], name: "index_workspaces_on_owner_id"
-    t.index ["whatsapp_number"], name: "index_workspaces_on_whatsapp_number", unique: true, where: "(whatsapp_number IS NOT NULL)"
+    t.index ["whatsapp_key"], name: "index_workspaces_on_verified_whatsapp_key", unique: true, where: "(whatsapp_verified_at IS NOT NULL)"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

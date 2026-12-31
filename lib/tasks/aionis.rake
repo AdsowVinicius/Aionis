@@ -495,8 +495,8 @@ module Aionis
 
     def resolve_or_create_workspace
       if @from
-        Workspace.find_by(whatsapp_number: @from) ||
-          abort_with("Nenhum workspace com whatsapp_number=#{@from}. Cadastre-o ou rode sem FROM para usar o sandbox.")
+        Workspace.find_by_whatsapp_number(@from) ||
+          abort_with("Nenhum workspace com o número #{@from} confirmado. Cadastre-o ou rode sem FROM para usar o sandbox.")
       else
         sandbox_workspace
       end
@@ -511,6 +511,7 @@ module Aionis
         w.name  = SANDBOX_NAME
         w.kind  = "empresa"
         w.owner = user
+        w.whatsapp_verified_at = Time.current # sandbox local: não há aparelho para confirmar
       end
     end
 

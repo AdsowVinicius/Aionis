@@ -58,10 +58,32 @@
             class: "px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 transition-colors cursor-pointer" %>
     <% end %>
 
-    <% if current_workspace.whatsapp_number.present? %>
+    <% if current_workspace.whatsapp_verified? %>
       <p class="text-xs text-teal-600 mt-3">
-        ✓ Número cadastrado. Mensagens vindas dele entram automaticamente neste workspace.
+        ✓ Número confirmado. Mensagens vindas dele entram automaticamente neste workspace.
       </p>
+    <% elsif current_workspace.whatsapp_number.present? %>
+      <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 md:p-4">
+        <p class="text-sm font-semibold text-amber-800">Falta confirmar este número</p>
+        <% if current_workspace.whatsapp_code_active? %>
+          <% code_message = "AIONIS #{current_workspace.whatsapp_verification_code}" %>
+          <p class="text-sm text-amber-800 mt-1">
+            Do WhatsApp deste número, envie <b class="font-mono"><%= code_message %></b>
+            <% if @aionis_number %>para o número do Aionis<% end %>. O código vale por 30 minutos.
+          </p>
+          <% if @aionis_number %>
+            <%= link_to "Abrir o WhatsApp com a mensagem pronta",
+                  "https://wa.me/#{@aionis_number}?text=#{ERB::Util.url_encode(code_message)}",
+                  target: "_blank", rel: "noopener",
+                  class: "inline-block mt-2 text-sm font-semibold text-teal-700 hover:underline" %>
+          <% end %>
+        <% else %>
+          <p class="text-sm text-amber-800 mt-1">Enquanto não confirmar, as mensagens dele não são lidas.</p>
+          <%= button_to "Gerar código",
+                verification_code_workspace_whatsapp_channels_path(current_workspace),
+                class: "mt-2 px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 cursor-pointer" %>
+        <% end %>
+      </div>
     <% end %>
   </div>
 

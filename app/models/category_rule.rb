@@ -22,6 +22,12 @@ class CategoryRule < ApplicationRecord
   validates :essentiality, inclusion: { in: ESSENTIALITIES }, allow_blank: true
   validates :origin,       inclusion: { in: ORIGINS }
 
+  # Referências só a registros do próprio workspace (ou categorias globais).
+  validate :category_allowed_for_workspace,
+           if: -> { category_id.present? && (category_id_changed? || workspace_id_changed?) }
+  validate :counterparty_belongs_to_workspace,
+           if: -> { counterparty_id.present? && (counterparty_id_changed? || workspace_id_changed?) }
+
   scope :active,        -> { where(active: true) }
   scope :global,        -> { where(workspace_id: nil) }
   scope :for_workspace, ->(ws) { where(workspace_id: [ws&.id, nil]) }
@@ -83,6 +89,18 @@ class CategoryRule < ApplicationRecord
   end
 
   private
+
+  def category_allowed_for_workspace
+    return if Category.where(id: category_id, workspace_id: [ workspace_id, nil ]).exists?
+
+    errors.add(:category, "não pertence a este workspace")
+  end
+
+  def counterparty_belongs_to_workspace
+    return if workspace_id && Counterparty.where(id: counterparty_id, workspace_id: workspace_id).exists?
+
+    errors.add(:counterparty, "não pertence a este workspace")
+  end
 
   def kind_matches?(context)
     context.kind.to_s == kind.to_s

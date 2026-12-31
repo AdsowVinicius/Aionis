@@ -60,6 +60,13 @@ module Aionis
           "Não consegui baixar seu arquivo. Pode reenviar, por favor?"
         when :audio_unsupported
           "Recebi seu áudio! Por enquanto só processo comprovantes em foto (JPG/PNG) ou PDF."
+        when :number_verified
+          "✅ Número confirmado. Suas mensagens agora entram em #{@channel.workspace.name}. " \
+            "Se não foi você quem pediu, remova o número na tela WhatsApp do Aionis ou fale com o suporte."
+        when :number_taken
+          "Este número já está confirmado em outra empresa no Aionis. Remova-o lá antes de confirmar aqui."
+        when :code_invalid
+          "Código inválido ou vencido. Gere um novo na tela WhatsApp do Aionis."
         else # :help
           "Olá! Envie a foto ou o PDF do seu comprovante que eu registro pra você. 📎"
         end

@@ -38,7 +38,9 @@ Rails.application.routes.draw do
       end
       resources :alerts, only: [:index]
       resources :audit_logs, only: [:index, :show]
-      resources :whatsapp_channels, only: [:index]
+      resources :whatsapp_channels, only: [:index] do
+        post :verification_code, on: :collection
+      end
       # Agente Financeiro (chat) e a memória do agente (LGPD: ver/apagar).
       resource  :chat, only: [:show, :create], controller: "chat"
       resources :agent_memories, only: [:index, :destroy]

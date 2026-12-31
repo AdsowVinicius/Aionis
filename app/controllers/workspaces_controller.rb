@@ -26,8 +26,14 @@ class WorkspacesController < ApplicationController
   def edit; end
 
   def update
+    # O formulário da tela WhatsApp manda só o número: volta para ela.
+    from_whatsapp = workspace_params.keys == [ "whatsapp_number" ]
+
     if @workspace.update(workspace_params)
-      redirect_to workspace_dashboard_path(@workspace), notice: "Workspace atualizado."
+      redirect_to from_whatsapp ? workspace_whatsapp_channels_path(@workspace) : workspace_dashboard_path(@workspace),
+                  notice: "Workspace atualizado."
+    elsif from_whatsapp
+      redirect_to workspace_whatsapp_channels_path(@workspace), alert: @workspace.errors.full_messages.to_sentence
     else
       render :edit, status: :unprocessable_entity
     end

@@ -6,7 +6,8 @@ class WorkspaceTest < ActiveSupport::TestCase
   end
 
   def workspace(number)
-    Workspace.create!(name: "WS", kind: "empresa", owner: @user, whatsapp_number: number)
+    Workspace.create!(name: "WS", kind: "empresa", owner: @user, whatsapp_number: number,
+                      whatsapp_verified_at: Time.current)
   end
 
   test "normaliza o número guardando só dígitos" do
@@ -24,7 +25,7 @@ class WorkspaceTest < ActiveSupport::TestCase
 
   test "não mexe em número que já tem DDI" do
     assert_equal "5511925647469", workspace("5511925647469").whatsapp_number
-    assert_equal "551125647469", workspace("551125647469").whatsapp_number
+    assert_equal "552125647469", workspace("552125647469").whatsapp_number
   end
 
   test "não trata número estrangeiro como brasileiro sem DDI" do
@@ -57,11 +58,9 @@ class WorkspaceTest < ActiveSupport::TestCase
     assert_equal ws, Workspace.find_by_whatsapp_number("5511925647469")
   end
 
-  test "prefere a correspondência exata quando as duas formas existem" do
-    com_9 = workspace("5511925647469")
-    sem_9 = workspace("551125647469")
-    assert_equal com_9, Workspace.find_by_whatsapp_number("5511925647469")
-    assert_equal sem_9, Workspace.find_by_whatsapp_number("551125647469")
+  test "as formas com e sem o 9 não podem ser confirmadas por dois workspaces" do
+    workspace("5511925647469")
+    assert_raises(ActiveRecord::RecordNotUnique) { workspace("551125647469") }
   end
 
   test "número desconhecido não casa com ninguém" do

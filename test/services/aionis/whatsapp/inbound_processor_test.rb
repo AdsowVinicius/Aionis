@@ -36,7 +36,8 @@ class Aionis::Whatsapp::InboundProcessorTest < ActiveSupport::TestCase
   setup do
     @user = User.create!(name: "WA", email: "wain_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
     # O remetente é reconhecido pelo número dele (número do Aionis é global).
-    @workspace = Workspace.create!(name: "WS", kind: "empresa", owner: @user, whatsapp_number: "5511999")
+    @workspace = Workspace.create!(name: "WS", kind: "empresa", owner: @user,
+                                   whatsapp_number: "5511999", whatsapp_verified_at: Time.current)
     @channel = @workspace.workspace_channels.create!(provider: "meta_cloud", status: "connected")
   end
 
@@ -165,7 +166,7 @@ class Aionis::Whatsapp::InboundProcessorTest < ActiveSupport::TestCase
   # A Meta entrega o wa_id de celulares BR ora com, ora sem o 9º dígito. Se o
   # roteamento exigisse igualdade exata, o bot ignoraria o cliente em silêncio.
   test "celular BR cadastrado com o 9 é reconhecido quando a Meta manda sem o 9" do
-    @workspace.update!(whatsapp_number: "5511925647469")
+    @workspace.update!(whatsapp_number: "5511925647469", whatsapp_verified_at: Time.current)
     sem_9 = media_inbound(id: "BR9").merge("from" => "551125647469")
 
     assert_difference -> { IncomingMessage.count } => 1 do

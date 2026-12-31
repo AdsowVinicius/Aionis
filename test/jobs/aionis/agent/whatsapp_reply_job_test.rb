@@ -22,7 +22,8 @@ class Aionis::Agent::WhatsappReplyJobTest < ActiveSupport::TestCase
 
   setup do
     @user = User.create!(name: "W", email: "wjob_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
-    @workspace = Workspace.create!(name: "WS", kind: "empresa", owner: @user, whatsapp_number: "5511888")
+    @workspace = Workspace.create!(name: "WS", kind: "empresa", owner: @user, whatsapp_number: "5511888",
+                                   whatsapp_verified_at: Time.current)
     @channel = @workspace.workspace_channels.create!(provider: "meta_cloud", status: "connected")
     @incoming = @channel.incoming_messages.create!(
       workspace: @workspace, wa_message_id: "TXT1", kind: "text",

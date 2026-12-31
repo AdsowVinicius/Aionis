@@ -26,7 +26,8 @@ module Aionis
         return StatusUpdater.call(@data) if @data["event"] == "status"
         return if ignorable?
 
-        @workspace = find_workspace
+        @verification = NumberVerification.call(from: @data["from"], text: @data["text"])
+        @workspace = @verification&.workspace || find_workspace
         return log("remetente não cadastrado: #{@data['from']}") unless @workspace
 
         @channel = WorkspaceChannel.provision(@workspace, provider: @provider)
@@ -36,7 +37,7 @@ module Aionis
         return if @incoming.nil? # idempotência: já recebida
 
         audit("Mensagem recebida")
-        route
+        @verification ? answer_verification : route
         @incoming
       rescue => e
         Rails.logger.error("[Whatsapp::InboundProcessor] #{e.class}: #{e.message}")
@@ -78,6 +79,14 @@ module Aionis
 
       def message_kind
         @data["type"].to_s.in?(IncomingMessage::KINDS) ? @data["type"] : "other"
+      end
+
+      # A mensagem com o código nunca segue para o agente: só recebe o resultado.
+      def answer_verification
+        kind = { verified: :number_verified, taken: :number_taken }.fetch(@verification.status, :code_invalid)
+        audit("Número de WhatsApp confirmado") if @verification.status == :verified
+        Aionis::Whatsapp::Responder.reply(incoming: @incoming, kind: kind)
+        @incoming.processed!
       end
 
       # Enfileira o próximo passo conforme o tipo de mensagem.

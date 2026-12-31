@@ -3,6 +3,8 @@ class Workspace < ApplicationRecord
   has_many :workspace_users, dependent: :destroy
   has_many :users, through: :workspace_users
   has_one :subscription, dependent: :destroy
+  # Antes de categories/counterparties: category_rules tem FK para workspaces.
+  has_many :category_rules, dependent: :destroy
   has_many :categories, dependent: :destroy
   has_many :counterparties, dependent: :destroy
   has_many :documents, dependent: :destroy
@@ -15,7 +17,8 @@ class Workspace < ApplicationRecord
   has_many :bank_accounts, dependent: :destroy
   has_many :bank_transactions, dependent: :destroy
   has_many :reconciliation_matches, dependent: :destroy
-  has_many :ai_interactions, dependent: :nullify
+  # Guardam prompts e respostas com dados do cliente: saem junto com o workspace.
+  has_many :ai_interactions, dependent: :delete_all
   has_many :kpi_snapshots, dependent: :destroy
   has_many :insights, dependent: :destroy
   has_many :workspace_memories, dependent: :destroy
@@ -28,11 +31,15 @@ class Workspace < ApplicationRecord
   # tax_id NUNCA obrigatório
   validates :tax_id, cpf_cnpj: true, allow_blank: true
   # Número de WhatsApp que identifica o remetente no número global do Aionis.
-  # Opcional; único quando informado (um número pertence a um workspace).
-  validates :whatsapp_number, uniqueness: true, allow_blank: true
+  # Opcional. Só identifica alguém depois de VERIFICADO (posse comprovada);
+  # digitar o número no portal não basta, senão qualquer conta o sequestraria.
+  VERIFICATION_TTL = 30.minutes
 
   before_validation :normalize_whatsapp_number
+  before_validation :reset_whatsapp_verification
   after_create :add_owner_as_member
+  # LGPD (Política de Privacidade §9): a auditoria vive enquanto os dados vivem.
+  after_destroy { AuditLog.where(workspace_id: id).delete_all }
 
   # Celular brasileiro: 55 + DDD + 9 dígitos (com o "9") ou 8 (sem).
   BR_MOBILE_WITH_9    = /\A55(\d{2})9(\d{8})\z/
@@ -62,14 +69,20 @@ class Workspace < ApplicationRecord
     variants.uniq
   end
 
-  # Acha o workspace do remetente tolerando o 9º dígito. Prefere sempre a
-  # correspondência exata quando as duas formas existirem no banco.
-  def self.find_by_whatsapp_number(number)
-    variants = whatsapp_number_variants(number)
-    return nil if variants.empty?
+  # Identidade do número: sem o 9º dígito, para as duas formas colidirem.
+  def self.whatsapp_key_for(number)
+    digits = number.to_s.gsub(/\D/, "").presence
+    return nil if digits.blank?
 
-    found = where(whatsapp_number: variants).to_a
-    found.find { |w| w.whatsapp_number == variants.first } || found.first
+    (m = digits.match(BR_MOBILE_WITH_9)) ? "55#{m[1]}#{m[2]}" : digits
+  end
+
+  # Acha o workspace do remetente (tolera o 9º dígito). Só números verificados.
+  def self.find_by_whatsapp_number(number)
+    key = whatsapp_key_for(number)
+    return nil if key.blank?
+
+    where(whatsapp_key: key).where.not(whatsapp_verified_at: nil).first
   end
 
   # Forma canônica: só dígitos e SEMPRE com DDI, que é como a Meta entrega o
@@ -88,7 +101,46 @@ class Workspace < ApplicationRecord
     digits.match?(BR_LOCAL_WITH_9) || digits.match?(BR_LOCAL_WITHOUT_9) ? "55#{digits}" : digits
   end
 
+  def whatsapp_verified? = whatsapp_verified_at.present?
+
+  def whatsapp_code_active?
+    whatsapp_verification_code.present? && whatsapp_verification_sent_at&.after?(VERIFICATION_TTL.ago)
+  end
+
+  # Novo código para quem ainda não confirmou o número.
+  def issue_whatsapp_code!
+    return if whatsapp_number.blank? || whatsapp_verified?
+
+    assign_new_whatsapp_code
+    save!
+  end
+
   private
+
+  # Trocar o número derruba a verificação e gera um código novo.
+  def reset_whatsapp_verification
+    key = self.class.whatsapp_key_for(whatsapp_number)
+    return if key == whatsapp_key
+
+    self.whatsapp_key = key
+    # Grava NULL mesmo que o objeto em memória já esteja nil: uma confirmação
+    # simultânea no banco não pode valer para o número novo.
+    unless will_save_change_to_whatsapp_verified_at?
+      self.whatsapp_verified_at = nil
+      whatsapp_verified_at_will_change!
+    end
+
+    if key.blank? || whatsapp_verified?
+      self.whatsapp_verification_code = self.whatsapp_verification_sent_at = nil
+    else
+      assign_new_whatsapp_code
+    end
+  end
+
+  def assign_new_whatsapp_code
+    self.whatsapp_verification_code    = format("%06d", SecureRandom.random_number(1_000_000))
+    self.whatsapp_verification_sent_at = Time.current
+  end
 
   def normalize_whatsapp_number
     return if whatsapp_number.blank?

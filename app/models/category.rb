@@ -25,8 +25,19 @@ class Category < ApplicationRecord
   }, prefix: :essentiality
 
   validates :name, :kind, presence: true
+  # Pai de outro workspace apagaria esta categoria junto (dependent: :destroy).
+  validate :parent_allowed_for_workspace,
+           if: -> { parent_id.present? && (parent_id_changed? || workspace_id_changed?) }
 
   scope :global,         -> { where(workspace_id: nil) }
   scope :system_default, -> { where(is_system_default: true) }
   scope :for_workspace,  ->(workspace) { where(workspace: workspace).or(global) }
+
+  private
+
+  def parent_allowed_for_workspace
+    return if Category.where(id: parent_id, workspace_id: [ workspace_id, nil ]).exists?
+
+    errors.add(:parent, "não pertence a este workspace")
+  end
 end

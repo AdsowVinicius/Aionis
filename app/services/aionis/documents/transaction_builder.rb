@@ -8,7 +8,7 @@ module Aionis
     # de OCR — evita duplicar o mapeamento extração → lançamento.
     #
     #   tx = Aionis::Documents::TransactionBuilder.build(document)   # não salvo
-    #   tx.save! if tx
+    #   Aionis::Documents::TransactionBuilder.new(document).save_once # grava 1x
     class TransactionBuilder
       def self.build(document, status: nil) = new(document).build(status: status)
 
@@ -38,6 +38,22 @@ module Aionis
         classification = Aionis::ClassificationEngine.for_transaction(tx, extra_text: @extraction&.raw_text).call
         tx.apply_classification(classification, only_blank: true) if classification.present?
         tx
+      end
+
+      # transaction: nil quando não há valor; não persistida quando inválida.
+      Outcome = Struct.new(:transaction, :created)
+
+      # Grava no máximo um lançamento ativo por documento: confirmar duas vezes,
+      # reprocessar ou dois jobs simultâneos devolvem o que já existe.
+      def save_once(status: nil)
+        @document.with_lock do
+          existing = @document.financial_transactions.where.not(status: "cancelled").order(:id).first
+          next Outcome.new(existing, false) if existing
+
+          tx = build(status: status)
+          tx.source_document_id = @document.id if tx
+          Outcome.new(tx, tx.present? && tx.save)
+        end
       end
 
       def confidence = @extraction&.confidence_score.to_i

@@ -106,7 +106,7 @@
               </div>
             </div>
             <p class="text-xs text-slate-400 mb-2">
-              <%= cat.subcategories.size %> subcategorias · <%= cat.financial_transactions.size %> lançamentos
+              <%= @subcategory_counts.fetch(cat.id, 0) %> subcategorias · <%= @transaction_counts.fetch(cat.id, 0) %> lançamentos
             </p>
             <div class="flex items-center gap-3">
               <%= link_to "Ver", workspace_category_path(current_workspace, cat),
@@ -115,7 +115,7 @@
                 <%= link_to "Editar", edit_workspace_category_path(current_workspace, cat),
                       class: "text-xs text-slate-400 hover:text-slate-600" %>
                 <%
-                  subcats = cat.subcategories.count
+                  subcats = @subcategory_counts.fetch(cat.id, 0)
                   confirm_msg = if subcats > 0
                     "Excluir \"#{cat.name}\"? Esta categoria tem #{subcats} #{"subcategoria".pluralize(subcats)} que também será excluída."
                   else
@@ -171,10 +171,10 @@
                   <% end %>
                 </td>
                 <td class="px-4 py-3 text-center text-xs text-slate-600">
-                  <%= cat.subcategories.size %>
+                  <%= @subcategory_counts.fetch(cat.id, 0) %>
                 </td>
                 <td class="px-4 py-3 text-center text-xs text-slate-600">
-                  <%= cat.financial_transactions.size %>
+                  <%= @transaction_counts.fetch(cat.id, 0) %>
                 </td>
                 <td class="px-4 py-3 text-right whitespace-nowrap">
                   <div class="inline-flex items-center gap-1">
@@ -195,7 +195,7 @@
                         </svg>
                       <% end %>
                       <%
-                        subcats = cat.subcategories.count
+                        subcats = @subcategory_counts.fetch(cat.id, 0)
                         confirm_msg = if subcats > 0
                           "Excluir \"#{cat.name}\"? Esta categoria tem #{subcats} #{"subcategoria".pluralize(subcats)} que também será excluída. Lançamentos vinculados serão mantidos."
                         else

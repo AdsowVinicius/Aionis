@@ -31,6 +31,10 @@ class FinancialTransaction < ApplicationRecord
   validates :kind, :description, :amount_cents, :origin, :status, presence: true
   validates :amount_cents, numericality: { greater_than: 0 }
   validates :due_on, presence: true, if: :settlement_status?
+  # Um lançamento ativo gerado por documento (ver TransactionBuilder#save_once).
+  validates :source_document_id, allow_nil: true, unless: :cancelled?,
+            uniqueness: { conditions: -> { where.not(status: "cancelled") },
+                          message: "já tem outro lançamento ativo" }
 
   validates :cost_type,    inclusion: { in: COST_TYPES },     allow_blank: true
   validates :essentiality, inclusion: { in: ESSENTIALITIES }, allow_blank: true

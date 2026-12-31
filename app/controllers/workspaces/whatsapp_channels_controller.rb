@@ -9,6 +9,19 @@ module Workspaces
       @provider_key      = Aionis::Integrations.active_provider_key(:whatsapp)
       @provider_ready    = Aionis::Integrations.configured?(:whatsapp)
       @last_incoming_at  = current_workspace.incoming_messages.maximum(:received_at)
+      @aionis_number     = aionis_number
+    end
+
+    def verification_code
+      current_workspace.issue_whatsapp_code!
+      redirect_to workspace_whatsapp_channels_path(current_workspace)
+    end
+
+    private
+
+    # Número global do Aionis (o mesmo publicado na Política de Privacidade).
+    def aionis_number
+      YAML.load_file(Rails.root.join("config", "aionis", "legal.yml"))["whatsapp_number"].to_s.gsub(/\D/, "").presence
     end
   end
 end
