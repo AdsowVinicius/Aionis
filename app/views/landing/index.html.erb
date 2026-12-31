@@ -266,10 +266,15 @@
       </div>
     </div>
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <% limits = ->(key) do
+        { "max_documents_month" => "documentos/mês", "max_whatsapp_messages_month" => "mensagens de WhatsApp/mês" }.map do |field, label|
+          "#{number_with_delimiter(@plans[key][field], delimiter: ".")} #{label}"
+        end
+      end %>
       <% [
-        { name:"CPF",    price:"R$ 13", old:"R$ 26", per:"/mês · fundador", desc:"Para autônomos e pessoa física.", features:["WhatsApp","100 documentos/mês","Alertas de vencimento"], cta:"Começar grátis", badge:nil, highlight:false, icon:"user" },
-        { name:"MEI",    price:@price_now, old:@price_after, per:"/mês · fundador", desc:"Para microempreendedores individuais.", features:["Tudo do CPF","500 documentos/mês","Contas a pagar/receber","Assistente IA ilimitado"], cta:"Começar grátis", badge:"Mais escolhido", highlight:true, icon:"receipt" },
-        { name:"Pro",    price:"R$ 98", old:"R$ 197", per:"/mês + implantação grátis", desc:"Para pequenas empresas em crescimento.", features:["Documentos ilimitados","KPIs avançados","Suporte prioritário","Onboarding 1-a-1"], cta:"Começar grátis", badge:"Melhor custo-benefício", highlight:false, icon:"building-2" },
+        { name:"CPF", key:"cpf",    price:"R$ 13", old:"R$ 26", per:"/mês · fundador", desc:"Para autônomos e pessoa física.", features:[*limits.("cpf"),"Alertas de vencimento"], cta:"Começar grátis", badge:nil, highlight:false, icon:"user" },
+        { name:"MEI",    key:"mei", price:@price_now, old:@price_after, per:"/mês · fundador", desc:"Para microempreendedores individuais.", features:["Tudo do CPF",*limits.("mei"),"Contas a pagar/receber","Assistente IA"], cta:"Começar grátis", badge:"Mais escolhido", highlight:true, icon:"receipt" },
+        { name:"Pro",    key:"pro", price:"R$ 98", old:"R$ 197", per:"/mês · fundador", desc:"Para pequenas empresas em crescimento.", features:[*limits.("pro"),"KPIs avançados","Suporte prioritário","Onboarding 1-a-1"], cta:"Começar grátis", badge:"Melhor custo-benefício", highlight:false, icon:"building-2" },
         { name:"Gestão", price:"Sob consulta", old:"", per:"", desc:"Para operações com necessidades específicas.", features:["Integrações sob medida","SLA dedicado","Onboarding assistido","Gerente dedicado"], cta:"Falar com a gente", href:"mailto:#{@contact_email}", badge:nil, highlight:false, icon:"crown" },
       ].each do |p| %>
         <div class="relative rounded-[20px] p-7 border transition <%= p[:highlight] ? "bg-ink text-white border-ink shadow-plan" : "bg-white border-black/5 hover:border-teal/40" %>">
@@ -288,6 +293,10 @@
             <span class="font-display text-3xl"><%= p[:price] %></span>
             <span class="opacity-60 text-xs"><%= p[:per] %></span>
           </div>
+          <% if p[:key] %>
+            <% fee = @plans[p[:key]]["setup_fee_cents"].to_i %>
+            <p class="mt-1 text-xs <%= p[:highlight] ? "text-white/70" : "text-mist" %>"><%= fee.zero? ? "Sem taxa de implantação" : "+ #{number_to_currency(fee / 100, unit: "R$", precision: 0, delimiter: ".", format: "%u %n")} de implantação, uma única vez" %></p>
+          <% end %>
           <p class="mt-3 text-sm <%= p[:highlight] ? "text-white/70" : "text-mist" %>"><%= p[:desc] %></p>
           <ul class="mt-6 space-y-2.5">
             <% p[:features].each do |f| %>

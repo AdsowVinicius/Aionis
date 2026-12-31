@@ -23,6 +23,20 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "mailto:contato@aionissolutions.com.br"
   end
 
+  test "limites e implantação dos planos são os do app" do
+    get root_path
+    # plans.yml: CPF 50 documentos, MEI 150, Pro 500
+    [ "50 documentos/mês", "150 documentos/mês", "500 documentos/mês",
+      "150 mensagens de WhatsApp/mês", "400 mensagens de WhatsApp/mês", "1.500 mensagens de WhatsApp/mês" ].each do |limite|
+      assert_select "li span", { text: limite, count: 1 }, limite
+    end
+    assert_select "p", "Sem taxa de implantação"
+    assert_select "p", "+ R$ 297 de implantação, uma única vez"
+    assert_select "p", "+ R$ 1.000 de implantação, uma única vez"
+    refute_includes response.body, "ilimitado"
+    refute_includes response.body, "implantação grátis"
+  end
+
   test "números vêm do config (nada hardcoded na view)" do
     config = YAML.load_file(Rails.root.join("config/aionis/landing.yml"))
     get root_path
