@@ -113,6 +113,14 @@ class Workspaces::AlertsSummary
   end
 
   def append_warning(alerts)
+    n = @workspace.consents.connected.to_a.count(&:needs_reconnect?)
+    if n > 0
+      alerts << alert(:warning, :bank_reconnect,
+        "Banco precisa ser reconectado",
+        "#{n} #{n == 1 ? "banco parou" : "bancos pararam"} de atualizar",
+        n, 0)
+    end
+
     scope = open_payables.where(due_on: Date.current..3.days.from_now.to_date)
     n = scope.count
     if n > 0

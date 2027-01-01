@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../support/ofx_helpers"
 
 class Workspaces::ReconciliationsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
@@ -67,5 +68,68 @@ class Workspaces::ReconciliationsControllerTest < ActionDispatch::IntegrationTes
 
     patch confirm_workspace_reconciliation_path(@workspace, m)
     assert_response :not_found
+  end
+end
+
+class Workspaces::ReconciliationsImportTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+  include OfxHelpers
+
+  setup do
+    @user = User.create!(name: "I", email: "imp_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
+    @workspace = Workspace.create!(name: "WS", kind: "cpf", owner: @user)
+    sign_in @user
+  end
+
+  def upload(content, workspace = @workspace)
+    file = Tempfile.new([ "extrato", ".ofx" ])
+    file.binmode
+    file.write(content)
+    file.close
+    post import_workspace_reconciliations_path(workspace),
+         params: { file: Rack::Test::UploadedFile.new(file.path, "application/x-ofx", true) }
+  end
+
+  test "importa o arquivo e mostra o que ficou sem lançamento" do
+    upload(ofx([ [ "a", "20260105", "-12.34", "PADARIA CENTRAL" ] ]))
+
+    assert_redirected_to workspace_reconciliations_path(@workspace, status: "unmatched")
+    follow_redirect!
+    assert_match "1 movimentação nova", @response.body
+    assert_match "PADARIA CENTRAL", @response.body
+    assert_no_match "Conectar banco", @response.body
+  end
+
+  test "arquivo ausente, inválido ou grande demais" do
+    post import_workspace_reconciliations_path(@workspace)
+    assert_match "Escolha o arquivo", flash[:alert]
+
+    upload("não é um extrato")
+    assert_match "não parece um extrato OFX", flash[:alert]
+
+    upload("x" * (Aionis::OpenFinance::Ofx::Parser::MAX_BYTES + 1))
+    assert_match "5 MB", flash[:alert]
+    assert_equal 0, @workspace.bank_transactions.count
+  end
+
+  test "não importa em espaço alheio" do
+    other = Workspace.create!(name: "Alheio", kind: "cpf",
+                              owner: User.create!(name: "X", email: "x_#{SecureRandom.hex(4)}@t.test", password: "senha1234"))
+    upload(ofx([ [ "a", "20260105", "-1.00", "x" ] ]), other)
+
+    assert_redirected_to workspaces_path
+    assert_equal 0, other.bank_transactions.count
+  end
+
+  test "confirmar uma sugestão libera as outras para o mesmo lançamento" do
+    @workspace.financial_transactions.create!(kind: "expense", description: "Aluguel", amount_cents: 1_000,
+                                              origin: "manual", status: "pending", transacted_on: Date.new(2026, 1, 8))
+    upload(ofx([ [ "a", "20260105", "-10.00", "PIX UM" ], [ "b", "20260106", "-10.00", "PIX DOIS" ] ]))
+    assert_equal 2, @workspace.reconciliation_matches.suggested.count
+
+    patch confirm_workspace_reconciliation_path(@workspace, @workspace.reconciliation_matches.first)
+
+    assert_equal 1, @workspace.reconciliation_matches.confirmed.count
+    assert_equal 0, @workspace.reconciliation_matches.suggested.count
   end
 end

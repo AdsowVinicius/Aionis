@@ -21,11 +21,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
       return redirect_to edit_user_registration_path, alert: "Senha incorreta. Sua conta não foi excluída."
     end
 
-    # Falha quando não dá para cancelar a cobrança no cartão (Workspace#stop_billing).
+    # Falha quando não dá para cancelar a cobrança no cartão ou desconectar o banco.
     unless resource.destroy
       return redirect_to edit_user_registration_path,
-                         alert: "Não foi possível cancelar a cobrança no Mercado Pago, então sua conta não foi " \
-                                "excluída. Tente de novo em alguns minutos."
+                         alert: "Não foi possível cancelar a cobrança ou desconectar o banco, então sua conta " \
+                                "não foi excluída. Tente de novo em alguns minutos."
     end
 
     Devise.sign_out_all_scopes ? sign_out : sign_out(resource_name)

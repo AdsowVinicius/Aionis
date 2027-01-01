@@ -104,7 +104,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_172357) do
 
   create_table "bank_accounts", force: :cascade do |t|
     t.bigint "workspace_id", null: false
-    t.bigint "consent_id", null: false
+    t.bigint "consent_id"
     t.string "external_id", null: false
     t.string "name"
     t.string "institution"
@@ -116,8 +116,13 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_172357) do
     t.datetime "last_synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "open_finance", null: false
+    t.string "bank_code"
+    t.string "ofx_ref"
     t.index ["consent_id", "external_id"], name: "index_bank_accounts_on_consent_id_and_external_id", unique: true
     t.index ["consent_id"], name: "index_bank_accounts_on_consent_id"
+    t.index ["workspace_id", "external_id"], name: "index_bank_accounts_imported_unique", unique: true, where: "(consent_id IS NULL)"
+    t.index ["workspace_id", "ofx_ref"], name: "index_bank_accounts_on_workspace_id_and_ofx_ref", unique: true, where: "(ofx_ref IS NOT NULL)"
     t.index ["workspace_id"], name: "index_bank_accounts_on_workspace_id"
   end
 
@@ -134,7 +139,11 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_172357) do
     t.string "reconciliation_status", default: "pending", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ofx_key"
+    t.string "api_key"
+    t.index ["bank_account_id", "api_key"], name: "index_bank_transactions_on_bank_account_id_and_api_key", unique: true, where: "(api_key IS NOT NULL)"
     t.index ["bank_account_id", "external_id"], name: "index_bank_transactions_on_bank_account_id_and_external_id", unique: true
+    t.index ["bank_account_id", "ofx_key"], name: "index_bank_transactions_on_bank_account_id_and_ofx_key", unique: true, where: "(ofx_key IS NOT NULL)"
     t.index ["bank_account_id"], name: "index_bank_transactions_on_bank_account_id"
     t.index ["financial_transaction_id"], name: "index_bank_transactions_on_financial_transaction_id"
     t.index ["reconciliation_status"], name: "index_bank_transactions_on_reconciliation_status"
@@ -237,7 +246,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_172357) do
     t.datetime "last_synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["provider", "external_id"], name: "index_consents_on_provider_and_external_id"
+    t.index ["provider", "external_id"], name: "index_consents_on_provider_and_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["workspace_id"], name: "index_consents_on_workspace_id"
   end
 
@@ -386,6 +395,18 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_172357) do
     t.datetime "updated_at", null: false
     t.index ["workspace_id", "period_label"], name: "index_kpi_snapshots_on_workspace_id_and_period_label", unique: true
     t.index ["workspace_id"], name: "index_kpi_snapshots_on_workspace_id"
+  end
+
+  create_table "open_finance_events", force: :cascade do |t|
+    t.string "provider", null: false
+    t.string "event_id", null: false
+    t.string "kind", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_open_finance_events_on_created_at"
+    t.index ["provider", "event_id"], name: "index_open_finance_events_on_provider_and_event_id", unique: true
   end
 
   create_table "outgoing_messages", force: :cascade do |t|
