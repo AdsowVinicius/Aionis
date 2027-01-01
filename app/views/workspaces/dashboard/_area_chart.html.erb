@@ -1,0 +1,69 @@
+<%# Linhas com área, uma ou mais séries. Os textos ficam fora do desenho para não
+    encolherem no celular. locals: labels ("2026-07"), series
+    [{ name:, color:, values: (centavos) }], title (para leitor de tela). %>
+<% all = series.flat_map { |s| s[:values] } %>
+<% step_value = nice_ceiling([ ([ all.max.to_i, 0 ].max - [ all.min.to_i, 0 ].min) / 4.0, 100 ].max) %>
+<% min = (all.min.to_i.fdiv(step_value).floor * step_value).clamp(nil, 0) %>
+<% lines = [ ((all.max.to_i - min).fdiv(step_value)).ceil, 1 ].max %>
+<% span = lines * step_value %>
+<% x_at = ->(i) { labels.size < 2 ? 500.0 : (i * 1000.0 / (labels.size - 1)).round(1) } %>
+<% y_at = ->(v) { (200 - (v - min).fdiv(span) * 200).round(1) } %>
+<% every = (labels.size / 5.0).ceil.clamp(1, 12) %>
+<div class="relative" data-controller="chart-tip" data-action="pointermove->chart-tip#show pointerdown->chart-tip#show pointerleave->chart-tip#hide">
+  <div class="flex gap-2 pt-2">
+    <div class="relative h-52 w-11 shrink-0 text-right text-[11px] text-mist tabular-nums" aria-hidden="true">
+      <% (0..lines).each do |i| %>
+        <span class="absolute right-0 -translate-y-1/2 whitespace-nowrap" style="top: <%= y_at.(min + step_value * i) / 2.0 %>%"><%= axis_brl(min + step_value * i) %></span>
+      <% end %>
+    </div>
+    <div class="relative h-52 flex-1 min-w-0 mr-1.5">
+      <svg viewBox="0 0 1000 200" preserveAspectRatio="none" class="absolute inset-0 h-full w-full overflow-visible" role="img" aria-label="<%= title %>">
+        <% (0..lines).each do |i| %>
+          <line x1="0" x2="1000" y1="<%= y_at.(min + step_value * i) %>" y2="<%= y_at.(min + step_value * i) %>" stroke="#EEF1F6" vector-effect="non-scaling-stroke" />
+        <% end %>
+        <% series.each do |s| %>
+          <% points = s[:values].each_with_index.map { |v, i| "#{x_at.(i)},#{y_at.(v)}" }.join(" ") %>
+          <polygon points="<%= x_at.(0) %>,<%= y_at.(0) %> <%= points %> <%= x_at.(s[:values].size - 1) %>,<%= y_at.(0) %>" fill="<%= s[:color] %>" fill-opacity="0.10" />
+          <polyline points="<%= points %>" fill="none" stroke="<%= s[:color] %>" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        <% end %>
+        <%# Faixa invisível por mês: o alvo do mouse é maior que a linha. %>
+        <% band = 1000.0 / [ labels.size - 1, 1 ].max %>
+        <% labels.each_with_index do |label, i| %>
+          <% tip = ([ month_year(label) ] + series.map { |s| "#{s[:name]}: #{format_brl(s[:values][i])}" }).join("\n") %>
+          <rect x="<%= (x_at.(i) - band / 2).round(1) %>" y="0" width="<%= band.round(1) %>" height="200" fill="transparent" class="hover:fill-ink/5" data-tip="<%= tip %>" />
+        <% end %>
+      </svg>
+      <% series.each do |s| %>
+        <span class="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white" style="left: <%= x_at.(labels.size - 1) / 10.0 %>%; top: <%= y_at.(s[:values].last) / 2.0 %>%; background: <%= s[:color] %>"></span>
+      <% end %>
+    </div>
+  </div>
+  <div class="relative ml-[52px] mr-1.5 mt-1.5 h-4 text-[11px] text-mist" aria-hidden="true">
+    <% labels.each_with_index do |label, i| %>
+      <% next unless ((labels.size - 1 - i) % every).zero? %>
+      <% edge = i == labels.size - 1 ? "-translate-x-full" : i.zero? ? "" : "-translate-x-1/2" %>
+      <span class="absolute whitespace-nowrap <%= edge %>" style="left: <%= x_at.(i) / 10.0 %>%"><%= labels.size > 12 ? month_year(label) : month_short(label) %></span>
+    <% end %>
+  </div>
+  <%= render "workspaces/dashboard/tip" %>
+</div>
+<% if series.size > 1 %>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1 mt-2 text-xs text-mist">
+    <% series.each do |s| %>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background: <%= s[:color] %>"></span><%= s[:name] %></span>
+    <% end %>
+  </div>
+<% end %>
+<details class="mt-3 text-xs text-mist">
+  <summary class="cursor-pointer hover:text-ink">Ver os números em tabela</summary>
+  <div class="mt-2 max-h-56 overflow-auto">
+    <table class="w-full tabular-nums">
+      <thead><tr><th class="text-left font-semibold py-1">Mês</th><% series.each do |s| %><th class="text-right font-semibold py-1"><%= s[:name] %></th><% end %></tr></thead>
+      <tbody>
+        <% labels.each_with_index do |label, i| %>
+          <tr class="border-t border-slate-100"><td class="py-1"><%= month_year(label) %></td><% series.each do |s| %><td class="text-right py-1"><%= format_brl(s[:values][i]) %></td><% end %></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</details>

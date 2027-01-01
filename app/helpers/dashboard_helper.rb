@@ -29,10 +29,6 @@ module DashboardHelper
 
   def essentiality_color(key) = ESSENTIALITY_COLORS[key.to_s] || "bg-slate-300"
 
-  # Paleta cíclica para categorias/rankings.
-  CHART_PALETTE = %w[#0d9488 #6366f1 #f59e0b #ec4899 #14b8a6 #8b5cf6 #ef4444 #64748b].freeze
-  def chart_color(index) = CHART_PALETTE[index % CHART_PALETTE.size]
-
   # Largura percentual de uma barra (0..100) protegida contra divisão por zero.
   def bar_width(value, max)
     return "0%" if max.to_f.zero?
@@ -77,22 +73,4 @@ module DashboardHelper
   }.freeze
 
   def figma_alert_tone(severity) = FIGMA_ALERT_TONES[severity.to_s] || FIGMA_ALERT_TONES["info"]
-
-  # Paleta dos gráficos internos (theme.css --chart-*).
-  FIGMA_CHART_COLORS = %w[#14B88A #0E1B2C #38BDF8 #F59E0B #8B5CF6].freeze
-  def figma_chart_color(index) = FIGMA_CHART_COLORS[index % FIGMA_CHART_COLORS.size]
-
-  # CSS conic-gradient para o donut de categorias (percentuais reais).
-  def donut_gradient(rows)
-    total = rows.sum { |r| r[:total_cents].to_i }
-    return "conic-gradient(#EFEDE6 0% 100%)" if total.zero?
-
-    stops, acc = [], 0.0
-    rows.each_with_index do |row, i|
-      pct = row[:total_cents].to_i * 100.0 / total
-      stops << "#{figma_chart_color(i)} #{acc.round(2)}% #{(acc + pct).round(2)}%"
-      acc += pct
-    end
-    "conic-gradient(#{stops.join(', ')})"
-  end
 end

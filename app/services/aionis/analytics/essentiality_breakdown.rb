@@ -12,13 +12,15 @@ module Aionis
         keyword_init: true
       )
 
-      def initialize(workspace, on: Date.current, period: :all)
+      def initialize(workspace, on: Date.current, period: :all, from: nil)
         super(workspace, on: on)
         @period = period
+        @from   = from
       end
 
       def call
         scope = @period == :month ? in_range(expenses, *month_range(on)) : expenses
+        scope = in_range(expenses, @from, on) if @from
         grouped = scope.group(:essentiality).sum(FinancialTransaction::CASH_CENTS)
         grouped = grouped.transform_values(&:to_i)
         total   = grouped.values.sum

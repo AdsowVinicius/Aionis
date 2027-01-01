@@ -11,6 +11,7 @@ module Workspaces
   #   MESSAGES            -> textos de flash (constante do controller)
   module SettlementAccounts
     extend ActiveSupport::Concern
+    include Pagy::Backend
 
     included do
       before_action :set_record,       only: %i[show edit update destroy settle]
@@ -20,7 +21,7 @@ module Workspaces
     def index
       open_scope = current_workspace.financial_transactions.public_send(collection_scope)
       @filter    = params[:filter].presence || "open"
-      @records   = filtered_collection(open_scope.includes(:category, :counterparty), @filter)
+      @pagy, @records = pagy(filtered_collection(open_scope.includes(:category, :counterparty), @filter))
 
       @total_open_cents = open_scope.sum(FinancialTransaction::OPEN_CENTS)
       @overdue_count    = open_scope.overdue.count
@@ -100,15 +101,15 @@ module Workspaces
     def filtered_collection(open_scope, filter)
       case filter
       when "overdue"
-        open_scope.where("due_on < ?", Date.current).order(:due_on)
+        open_scope.where("due_on < ?", Date.current).order(:due_on, :id)
       when "upcoming"
-        open_scope.where(due_on: Date.current..7.days.from_now.to_date).order(:due_on)
+        open_scope.where(due_on: Date.current..7.days.from_now.to_date).order(:due_on, :id)
       when settled_filter_name
-        settlement_collection("settled").order(settled_on: :desc)
+        settlement_collection("settled").order(settled_on: :desc, id: :desc)
       when "cancelled"
-        settlement_collection("cancelled").order(updated_at: :desc)
+        settlement_collection("cancelled").order(updated_at: :desc, id: :desc)
       else
-        open_scope.order(:due_on)
+        open_scope.order(:due_on, :id)
       end
     end
 

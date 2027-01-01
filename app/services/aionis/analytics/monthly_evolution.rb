@@ -10,10 +10,14 @@ module Aionis
       end
 
       def call
-        last_months(@months).map do |from, to, label|
-          scope   = in_range(realized, from, to)
-          income  = sum_cents(scope.where(kind: "income"))
-          expense = sum_cents(scope.where(kind: "expense"))
+        months = last_months(@months)
+        totals = in_range(realized, months.first[0], months.last[1])
+                   .group(Arel.sql("to_char(#{DATE_SQL}, 'YYYY-MM')"), :kind)
+                   .sum(FinancialTransaction::CASH_CENTS)
+
+        months.map do |_from, _to, label|
+          income  = totals[[ label, "income" ]].to_i
+          expense = totals[[ label, "expense" ]].to_i
           { label: label, income_cents: income, expense_cents: expense, balance_cents: income - expense }
         end
       end

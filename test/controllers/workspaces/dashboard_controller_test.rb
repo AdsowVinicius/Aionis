@@ -154,8 +154,8 @@ class Workspaces::DashboardControllerTest < ActionDispatch::IntegrationTest
 
     get workspace_dashboard_path(@workspace)
     assert_response :success
-    assert_match    "FornecedorAlphaUnique", response.body
-    assert_no_match "ClienteBetaUnique",     response.body
+    assert_select "#top-fornecedores", text: /FornecedorAlphaUnique/
+    assert_select "#top-fornecedores", text: /ClienteBetaUnique/, count: 0
   end
 
   # 13. Conta a pagar em aberto NÃO entra nos KPIs de despesa realizada
@@ -272,5 +272,33 @@ class Workspaces::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match    "100,00",   response.body  # valor do workspace atual
     assert_no_match "9.786,54", response.body  # valor do outro workspace não aparece
+  end
+
+  test "velocímetro explica a nota com o que está pesando" do
+    tx(kind: "income", amount_cents: 100_000)
+    tx(kind: "expense", amount_cents: 40_000)
+    @workspace.financial_transactions.create!(
+      kind: "expense", description: "Boleto esquecido", amount_cents: 12_345, origin: "manual",
+      status: "confirmed", transacted_on: Date.current - 10, settlement_status: "open", due_on: Date.current - 3
+    )
+
+    get workspace_dashboard_path(@workspace)
+
+    assert_response :success
+    assert_select "svg[aria-label^=Velocímetro]"
+    assert_match "Por que essa nota?", response.body
+    assert_match "Boleto esquecido", response.body
+    assert_match "123,45", response.body
+  end
+
+  test "período dos gráficos aceita só 6, 12 ou 36 meses" do
+    tx(kind: "income", amount_cents: 100_000, transacted_on: 20.months.ago.to_date)
+
+    get workspace_dashboard_path(@workspace, periodo: "36")
+    assert_select "a[aria-current=true]", "3 anos"
+
+    get workspace_dashboard_path(@workspace, periodo: "999999")
+    assert_response :success
+    assert_select "a[aria-current=true]", "12 meses"
   end
 end

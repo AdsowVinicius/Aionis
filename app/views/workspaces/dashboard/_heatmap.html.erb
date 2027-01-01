@@ -1,0 +1,52 @@
+<%# Mapa dos resultados: cada quadrado é um mês. No computador os meses vão na
+    horizontal; no celular, na vertical, para caber sem rolar para o lado.
+    locals: years (History::Year). %>
+<% scale = years.flat_map { |y| y.filled.map { |m| m[:balance_cents].abs } }.max.to_i %>
+<% cell = lambda do |year, index| %>
+  <% m = year.months[index] %>
+  <% bg, fg = heat_cell(m && m[:balance_cents], scale) %>
+  <% name = "#{DashboardHelper::MESES[index]}/#{year.year}" %>
+  <% tip = m ? "#{name}\nEntrou: #{format_brl(m[:income_cents])}\nSaiu: #{format_brl(m[:expense_cents])}\n#{m[:balance_cents].negative? ? 'Faltou' : 'Sobrou'}: #{format_brl(m[:balance_cents].abs)}" : "#{name}\nSem movimento" %>
+  <% text = m ? "#{m[:balance_cents].negative? ? '−' : '+'}#{axis_brl(m[:balance_cents].abs).sub(' mil', 'k')}" : "" %>
+  <% concat tag.td(text, class: "h-9 rounded-md", style: "background: #{bg}; color: #{fg}", data: { tip: tip }) %>
+<% end %>
+<div class="relative" data-controller="chart-tip" data-action="pointermove->chart-tip#show pointerdown->chart-tip#show pointerleave->chart-tip#hide">
+  <table class="hidden md:table w-full border-separate border-spacing-[3px] text-center text-[11px] tabular-nums">
+    <thead>
+      <tr class="text-mist">
+        <th class="w-10"><span class="sr-only">Ano</span></th>
+        <% DashboardHelper::MESES.each do |month| %><th class="font-medium"><%= month %></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% years.each do |year| %>
+        <tr>
+          <th class="text-left font-semibold text-ink"><%= year.year %></th>
+          <% 12.times { |i| cell.call(year, i) } %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <table class="md:hidden w-full border-separate border-spacing-[3px] text-center text-[11px] tabular-nums">
+    <thead>
+      <tr class="text-ink">
+        <th class="w-9"><span class="sr-only">Mês</span></th>
+        <% years.each do |year| %><th class="font-semibold"><%= year.year %></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% DashboardHelper::MESES.each_with_index do |month, i| %>
+        <tr>
+          <th class="text-left font-medium text-mist"><%= month %></th>
+          <% years.each { |year| cell.call(year, i) } %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <%= render "workspaces/dashboard/tip" %>
+</div>
+<div class="mt-2 flex flex-wrap items-center gap-4 text-xs text-mist">
+  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#0E8261]"></span> Sobrou (+)</span>
+  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#BE123C]"></span> Faltou (−)</span>
+  <span>Quanto mais forte a cor, maior o valor.</span>
+</div>

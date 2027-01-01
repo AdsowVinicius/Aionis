@@ -1,0 +1,22 @@
+<%# Ano contra ano. locals: years (History::Year, do mais antigo ao atual). %>
+<% max = [ years.flat_map { |y| [ y.income_cents, y.expense_cents ] }.max.to_i, 1 ].max %>
+<div class="space-y-4">
+  <% years.each do |year| %>
+    <% partial = year.year == Date.current.year %>
+    <div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="font-display text-sm"><%= year.year %><% if partial %> <span class="text-xs font-normal text-mist">(até agora)</span><% end %></span>
+        <span class="text-xs font-semibold tabular-nums <%= year.balance_cents.negative? ? "text-[#BE123C]" : "text-[#0B6E52]" %>">
+          <%= year.balance_cents.negative? ? "faltou" : "sobrou" %> <%= format_brl(year.balance_cents.abs) %>
+        </span>
+      </div>
+      <% [ [ "Entrou", year.income_cents, "#14B88A" ], [ "Saiu", year.expense_cents, "#0E1B2C" ] ].each do |label, cents, color| %>
+        <div class="mt-1.5 flex items-center gap-2 text-xs">
+          <span class="w-11 text-mist"><%= label %></span>
+          <div class="flex-1 h-2.5 rounded-r bg-slate-50"><div class="h-full rounded-r" style="width: <%= bar_width(cents, max) %>; background: <%= color %>"></div></div>
+          <span class="w-24 text-right tabular-nums text-mist"><%= format_brl(cents) %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

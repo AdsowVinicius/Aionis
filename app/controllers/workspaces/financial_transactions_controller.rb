@@ -1,5 +1,7 @@
 module Workspaces
   class FinancialTransactionsController < Workspaces::BaseController
+    include Pagy::Backend
+
     before_action :set_transaction, only: [:show, :edit, :update, :destroy]
 
     def index
@@ -30,7 +32,7 @@ module Workspaces
         end
       end
 
-      @transactions = @transactions.order(transacted_on: :desc, created_at: :desc)
+      @transactions = @transactions.order(transacted_on: :desc, created_at: :desc, id: :desc)
 
       if request.format.csv?
         return send_data Aionis::Exports::TransactionsCsv.call(@transactions),
@@ -45,6 +47,7 @@ module Workspaces
       @summary_count         = base.count
 
       @categories = Category.for_workspace(current_workspace).order(:name)
+      @pagy, @transactions = pagy(@transactions)
     end
 
     def show; end

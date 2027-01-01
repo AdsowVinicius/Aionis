@@ -1,0 +1,21 @@
+<%# Para onde vai o dinheiro, do essencial ao que dá para cortar.
+    locals: breakdown (EssentialityBreakdown::Result). %>
+<% total = breakdown.total_cents %>
+<% if total.zero? %>
+  <div class="h-[160px] flex items-center justify-center text-sm text-mist">Sem despesas no período.</div>
+<% else %>
+  <% rows = ChartsHelper::ESSENTIALITY.map { |key, (name, color)| [ name, color, breakdown.by_essentiality[key].to_i + (key == "review" ? total - breakdown.by_essentiality.values.sum : 0) ] }.select { |r| r[2].positive? } %>
+  <div class="flex h-4 w-full gap-[2px] overflow-hidden rounded-full" role="img" aria-label="Divisão das despesas por importância">
+    <% rows.each do |name, color, cents| %>
+      <div class="h-full" style="width: <%= bar_width(cents, total) %>; background: <%= color %>" title="<%= name %>: <%= format_brl(cents) %>"></div>
+    <% end %>
+  </div>
+  <ul class="mt-4 space-y-2.5">
+    <% rows.each do |name, color, cents| %>
+      <li class="flex items-center justify-between gap-2 text-xs">
+        <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background: <%= color %>"></span><%= name %></span>
+        <span class="tabular-nums text-mist"><%= (cents * 100.0 / total).round %>% · <%= format_brl(cents) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

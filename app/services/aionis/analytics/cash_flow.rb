@@ -11,6 +11,11 @@ module Aionis
 
       def call
         running = 0
+        # Saldo que já existia antes da janela, para o saldo acumulado ser o de verdade.
+        start = on.beginning_of_month << (@months - 1)
+        before = "#{DATE_SQL} < ?"
+        opening = sum_cents(incomes.where(before, start)) - sum_cents(expenses.where(before, start))
+
         MonthlyEvolution.new(workspace, on: on, months: @months).call.map do |m|
           running += m[:balance_cents]
           {
@@ -18,7 +23,8 @@ module Aionis
             inflow_cents:  m[:income_cents],
             outflow_cents: m[:expense_cents],
             net_cents:     m[:balance_cents],
-            accumulated_cents: running
+            accumulated_cents: running,
+            total_cents: opening + running
           }
         end
       end

@@ -1,23 +1,26 @@
-<%# Donut de despesas por categoria via conic-gradient (PieChart do Figma).
-    locals: rows (top_categories reais: name/total_cents). %>
-<% rows = Array(rows).first(5) %>
-<% if rows.empty? %>
+<%# Despesas por categoria no período. locals: rows (top_categories), total_cents. %>
+<% slices = donut_slices(rows, total_cents) %>
+<% total = slices.sum { |s| s[:cents] } %>
+<% if total.zero? %>
   <div class="h-[220px] flex items-center justify-center text-sm text-mist text-center px-4">Sem despesas categorizadas ainda.<br>Envie comprovantes que o Aionis classifica.</div>
 <% else %>
-  <div class="flex items-center justify-center py-3">
-    <div class="relative w-44 h-44 rounded-full" style="background: <%= donut_gradient(rows) %>">
-      <div class="absolute inset-[26%] rounded-full bg-white"></div>
+  <div class="flex items-center justify-center py-2">
+    <div class="relative w-44 h-44 rounded-full" style="background: <%= donut_background(slices) %>" role="img" aria-label="Divisão das despesas por categoria">
+      <div class="absolute inset-[22%] rounded-full bg-white flex flex-col items-center justify-center">
+        <span class="text-[11px] text-mist">Total</span>
+        <span class="font-display text-sm tabular-nums">R$ <%= axis_brl(total) %></span>
+      </div>
     </div>
   </div>
-  <div class="space-y-2 mt-2">
-    <% rows.each_with_index do |c, i| %>
-      <div class="flex items-center justify-between text-xs">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background: <%= figma_chart_color(i) %>"></span>
-          <span class="truncate"><%= c[:name] %></span>
-        </div>
-        <div class="font-mono text-mist shrink-0"><%= format_brl(c[:total_cents]) %></div>
-      </div>
+  <ul class="space-y-2 mt-3">
+    <% slices.each do |s| %>
+      <li class="flex items-center justify-between gap-2 text-xs">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background: <%= s[:color] %>"></span>
+          <span class="truncate"><%= s[:name] %></span>
+        </span>
+        <span class="shrink-0 tabular-nums text-mist"><%= (s[:cents] * 100.0 / total).round %>% · <%= format_brl(s[:cents]) %></span>
+      </li>
     <% end %>
-  </div>
+  </ul>
 <% end %>

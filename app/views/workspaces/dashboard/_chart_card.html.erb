@@ -1,5 +1,5 @@
 <%# Moldura de gráfico (Figma ChartCard). Uso: render layout: "chart_card", locals: { title:, subtitle: } do %>
-<div class="bg-white rounded-[20px] border border-border p-6 <%= local_assigns[:css] %>">
+<div id="<%= local_assigns[:id] %>" class="min-w-0 bg-white rounded-[20px] border border-border p-5 sm:p-6 <%= local_assigns[:css] %>">
   <div class="flex items-center justify-between mb-4">
     <h3 class="font-display"><%= title %></h3>
     <% if local_assigns[:subtitle] %>

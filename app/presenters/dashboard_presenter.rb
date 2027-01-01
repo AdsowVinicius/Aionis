@@ -5,13 +5,14 @@
 # não-analíticos (documentos e mensagens recentes, contas a vencer, alertas).
 # O controller apenas instancia este presenter; a view só lê seus métodos.
 class DashboardPresenter
-  def initialize(workspace)
+  def initialize(workspace, months: 12)
     @workspace = workspace
+    @months = months
   end
 
   # --- Inteligência financeira (Aionis::Analytics::Dashboard) ---
 
-  def analytics = @analytics ||= Aionis::Analytics::Dashboard.call(@workspace)
+  def analytics = @analytics ||= Aionis::Analytics::Dashboard.call(@workspace, months: @months)
 
   def kpis               = analytics.kpis
   def health             = analytics.health_score
@@ -24,6 +25,8 @@ class DashboardPresenter
   def top_categories     = analytics.top_categories
   def top_counterparties = analytics.top_counterparties
   def top_cost_centers   = analytics.top_cost_centers
+  def top_clients        = analytics.top_clients
+  def history            = analytics.history
   def insights           = analytics.insights
   def recent_transactions = analytics.recent_transactions
 

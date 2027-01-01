@@ -1,0 +1,36 @@
+<%# Resultado de cada mês: sobra para cima (verde), falta para baixo (vermelho).
+    locals: rows (label/balance_cents). %>
+<% values = rows.map { |r| r[:balance_cents] } %>
+<% top = [ values.max.to_i, 0 ].max %>
+<% low = [ -values.min.to_i, 0 ].max %>
+<% span = (top + low).nonzero? || 1 %>
+<% up_share = (top.fdiv(span) * 100).round(2) %>
+<% every = (rows.size / 5.0).ceil.clamp(1, 12) %>
+<div class="relative" data-controller="chart-tip" data-action="pointermove->chart-tip#show pointerdown->chart-tip#show pointerleave->chart-tip#hide">
+  <div class="flex items-stretch gap-[2px] h-44" role="img" aria-label="Resultado de cada mês: sobra ou falta">
+    <% rows.each do |r| %>
+      <% value = r[:balance_cents] %>
+      <div class="flex-1 min-w-0 flex flex-col rounded hover:bg-ink/5" data-tip="<%= "#{month_year(r[:label])}\n#{value.negative? ? 'Faltou' : 'Sobrou'} #{format_brl(value.abs)}" %>">
+        <div class="flex items-end justify-center" style="height: <%= up_share %>%">
+          <% if value.positive? %><div class="w-full max-w-5 rounded-t bg-[#0E8261]" style="height: <%= bar_width(value, top) %>"></div><% end %>
+        </div>
+        <div class="border-t border-slate-300 flex items-start justify-center" style="height: <%= (100 - up_share).round(2) %>%">
+          <% if value.negative? %><div class="w-full max-w-5 rounded-b bg-[#BE123C]" style="height: <%= bar_width(-value, low) %>"></div><% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <div class="relative mt-1.5 h-4 text-[11px] text-mist" aria-hidden="true">
+    <% rows.each_with_index do |r, i| %>
+      <% next unless ((rows.size - 1 - i) % every).zero? %>
+      <% edge = i == rows.size - 1 ? "-translate-x-full" : i.zero? ? "" : "-translate-x-1/2" %>
+      <% position = i == rows.size - 1 ? 100 : i.zero? ? 0 : ((i + 0.5) * 100.0 / rows.size).round(2) %>
+      <span class="absolute whitespace-nowrap <%= edge %>" style="left: <%= position %>%"><%= rows.size > 12 ? month_year(r[:label]) : month_short(r[:label]) %></span>
+    <% end %>
+  </div>
+  <%= render "workspaces/dashboard/tip" %>
+</div>
+<% negative = values.count(&:negative?) %>
+<p class="mt-3 text-xs text-mist">
+  <%= negative.zero? ? "Nenhum mês fechou no vermelho neste período." : "#{pluralize(negative, 'mês fechou', 'meses fecharam')} no vermelho neste período." %>
+</p>

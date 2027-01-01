@@ -10,25 +10,34 @@ module Aionis
       Result = Struct.new(
         :kpis, :health_score, :burn_rate, :essentiality, :cash_flow, :forecast,
         :abc_curve, :top_categories, :top_counterparties, :top_cost_centers,
-        :monthly_evolution, :recent_transactions, :insights,
+        :monthly_evolution, :recent_transactions, :insights, :history, :top_clients,
         keyword_init: true
       )
 
+      # months = janela dos gráficos (6, 12 ou 36).
+      def initialize(workspace, on: Date.current, months: 12)
+        super(workspace, on: on)
+        @months = months
+      end
+
       def call
-        rankings = Rankings.new(workspace, on: on).call
+        from = on.beginning_of_month << (@months - 1)
+        rankings = Rankings.new(workspace, on: on, from: from, limit: 6).call
 
         Result.new(
           kpis:              Kpis.new(workspace, on: on).call,
           health_score:      HealthScore.new(workspace, on: on).call,
           burn_rate:         BurnRate.new(workspace, on: on).call,
-          essentiality:      EssentialityBreakdown.new(workspace, on: on).call,
-          cash_flow:         CashFlow.new(workspace, on: on).call,
+          essentiality:      EssentialityBreakdown.new(workspace, on: on, from: from).call,
+          cash_flow:         CashFlow.new(workspace, on: on, months: @months).call,
           forecast:          Forecast.new(workspace, on: on).call,
           abc_curve:         AbcCurve.new(workspace, on: on).call,
           top_categories:    rankings[:categories],
           top_counterparties: rankings[:counterparties],
           top_cost_centers:  rankings[:cost_centers],
-          monthly_evolution: MonthlyEvolution.new(workspace, on: on).call,
+          monthly_evolution: MonthlyEvolution.new(workspace, on: on, months: @months).call,
+          history:           History.new(workspace, on: on).call,
+          top_clients:       Rankings.new(workspace, on: on, from: from, limit: 6).top_clients,
           recent_transactions: recent_transactions,
           insights:          InsightGenerator.new(workspace, on: on).build
         )
