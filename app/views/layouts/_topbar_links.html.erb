@@ -1,6 +1,6 @@
 <%# Atalhos da barra de cima: painel do dono (só admin) e ajuda (todos). %>
 <% if current_user.admin? %>
-  <%= link_to "Painel do dono", admin_root_path, class: "text-sm font-semibold text-ink hover:text-teal whitespace-nowrap" %>
+  <%= link_to "Painel do dono", admin_root_path, class: "hidden sm:inline text-sm font-semibold text-ink hover:text-teal whitespace-nowrap" %>
 <% end %>
 
 <details class="relative">
@@ -8,5 +8,8 @@
   <div class="absolute right-0 mt-2 w-64 rounded-[14px] bg-white border border-border shadow-lg p-4 text-sm z-20">
     <p class="text-xs text-mist mb-2">Fale com o suporte do Aionis</p>
     <%= render "layouts/support_contacts" %>
+    <% if current_user.admin? %>
+      <%= link_to "Painel do dono", admin_root_path, class: "sm:hidden block mt-3 pt-3 border-t border-border font-semibold text-ink" %>
+    <% end %>
   </div>
 </details>
