@@ -108,7 +108,8 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
 
   test "cadastro pelo site não consegue criar admin" do
     post user_registration_path, params: { user: { name: "Esperto", email: "esperto@t.test", admin: "1",
-                                                   password: "senha1234", password_confirmation: "senha1234" } }
+                                                   password: "senha1234", password_confirmation: "senha1234",
+                                                   terms_of_service: "1" } }
 
     assert_not User.find_by!(email: "esperto@t.test").admin?
   end
