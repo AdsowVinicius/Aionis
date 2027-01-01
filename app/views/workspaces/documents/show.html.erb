@@ -218,7 +218,7 @@
       <div>
         <h3 class="text-sm font-semibold text-slate-800">Histórico de extrações</h3>
         <p class="text-xs text-slate-400 mt-0.5">
-          XMLs fiscais (NF-e/NFC-e) são lidos por parser interno; PDFs e imagens passam por OCR (OpenCV + Tesseract) e revisão por IA.
+          XMLs fiscais (NF-e, NFC-e e NFS-e nacional) são lidos por parser interno; PDFs e imagens passam por OCR (OpenCV + Tesseract) e revisão por IA.
         </p>
       </div>
       <span class="text-xs text-slate-400 font-medium"><%= @extractions.size %> <%= @extractions.size == 1 ? "extração" : "extrações" %></span>
@@ -271,7 +271,7 @@
                     <p class="text-slate-600">Data: <strong class="text-slate-900"><%= (Date.parse(s["transacted_on"]).strftime("%d/%m/%Y") rescue s["transacted_on"]) %></strong></p>
                   <% end %>
                   <% if s["counterparty_name_snapshot"].present? %>
-                    <p class="text-slate-600">Emitente: <strong class="text-slate-900"><%= s["counterparty_name_snapshot"] %></strong></p>
+                    <p class="text-slate-600"><%= s["kind"] == "income" ? "Cliente" : "Emitente" %>: <strong class="text-slate-900"><%= s["counterparty_name_snapshot"] %></strong></p>
                   <% end %>
                   <% if s["counterparty_tax_id_snapshot"].present? %>
                     <p class="text-slate-600">CPF/CNPJ: <strong class="text-slate-900"><%= s["counterparty_tax_id_snapshot"] %></strong></p>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exemplo fictício de NFS-e do padrão nacional. Valores ilustrativos. -->
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+  <infNFSe Id="NFS35503082211222333000181000000000004527011234567890">
+    <xLocEmi>São Paulo</xLocEmi>
+    <nNFSe>45</nNFSe>
+    <cStat>100</cStat>
+    <dhProc>2027-01-15T10:20:30-03:00</dhProc>
+    <emit>
+      <CNPJ>11222333000181</CNPJ>
+      <xNome>Alfa Serviços de Informática LTDA</xNome>
+    </emit>
+    <valores>
+      <vTotalRet>75.00</vTotalRet>
+      <vLiq>1425.00</vLiq>
+    </valores>
+    <IBSCBS>
+      <totCIBS>
+        <vTotNF>1558.50</vTotNF>
+        <gIBS>
+          <vIBSTot>1.50</vIBSTot>
+        </gIBS>
+        <gCBS>
+          <vCBS>132.00</vCBS>
+        </gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+      <infDPS Id="DPS355030821122233300018100001000000000000045">
+        <dhEmi>2027-01-15T10:15:00-03:00</dhEmi>
+        <serie>1</serie>
+        <nDPS>45</nDPS>
+        <dCompet>2027-01-14</dCompet>
+        <tpEmit>1</tpEmit>
+        <prest>
+          <CNPJ>11222333000181</CNPJ>
+        </prest>
+        <toma>
+          <CNPJ>11444777000161</CNPJ>
+          <xNome>Cliente de Serviços LTDA</xNome>
+        </toma>
+        <serv>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <xDescServ>Suporte mensal do sistema de gestão</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>1500.00</vServ>
+          </vServPrest>
+        </valores>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

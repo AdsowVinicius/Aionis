@@ -104,6 +104,17 @@
           <% end %>
         </dd>
       </div>
+      <% { "IBS" => @transaction.reported_ibs_cents,
+           "CBS" => @transaction.reported_cbs_cents,
+           "Total com IBS/CBS" => @transaction.reported_total_with_taxes_cents }.compact.each do |label, cents| %>
+        <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
+          <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0"><%= label %></dt>
+          <dd class="text-sm font-medium text-slate-800">
+            <%= format_brl(cents) %>
+            <span class="text-xs font-normal text-slate-400 ml-1">informado no documento</span>
+          </dd>
+        </div>
+      <% end %>
       <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
         <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Origem</dt>
         <dd class="text-sm font-medium text-slate-800 capitalize">

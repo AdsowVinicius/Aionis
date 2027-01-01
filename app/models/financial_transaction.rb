@@ -28,6 +28,9 @@ class FinancialTransaction < ApplicationRecord
   SCOPES         = %w[personal business mixed review].freeze
   RECURRENCES    = %w[recurring occasional one_off].freeze
 
+  # IBS/CBS como vieram no documento fiscal (só leitura, nunca calculados).
+  REPORTED_TAXES = %w[reported_ibs_cents reported_cbs_cents reported_total_with_taxes_cents].freeze
+
   validates :kind, :description, :amount_cents, :origin, :status, presence: true
   validates :amount_cents, numericality: { greater_than: 0 }
   validates :due_on, presence: true, if: :settlement_status?
@@ -44,6 +47,8 @@ class FinancialTransaction < ApplicationRecord
   validate :document_belongs_to_workspace,     if: -> { document_id.present? }
   validate :counterparty_belongs_to_workspace, if: -> { counterparty_id.present? }
   validate :category_allowed_for_workspace,    if: -> { category_id.present? }
+
+  before_save :copy_reported_taxes, if: :will_save_change_to_document_id?
 
   # Dinheiro que de fato entrou ou saiu: não cancelado, sem conta em aberto e,
   # se veio da leitura de um documento, já confirmado.
@@ -118,6 +123,23 @@ class FinancialTransaction < ApplicationRecord
   end
 
   private
+
+  # Os valores acompanham o vínculo com o documento. Só um lançamento por
+  # documento os leva, para parcelas não contarem o mesmo imposto duas vezes.
+  def copy_reported_taxes
+    data = {}
+    if document_id && !reported_taxes_on_another_transaction?
+      document = Document.find_by(id: document_id, workspace_id: workspace_id)
+      data = document&.latest_extraction&.suggested_transaction_data || {}
+    end
+    REPORTED_TAXES.each { |attr| self[attr] = data[attr] }
+  end
+
+  def reported_taxes_on_another_transaction?
+    FinancialTransaction.where(workspace_id: workspace_id, document_id: document_id)
+                        .where.not(id: id).where.not(status: "cancelled")
+                        .pluck(*REPORTED_TAXES).flatten.any?
+  end
 
   def document_belongs_to_workspace
     return if workspace_id.blank?

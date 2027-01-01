@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_000200) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_001500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -319,6 +319,9 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_000200) do
     t.string "classification_source"
     t.jsonb "classification_reasons", default: [], null: false
     t.bigint "source_document_id"
+    t.bigint "reported_ibs_cents"
+    t.bigint "reported_cbs_cents"
+    t.bigint "reported_total_with_taxes_cents"
     t.index ["category_id"], name: "index_financial_transactions_on_category_id"
     t.index ["counterparty_id"], name: "index_financial_transactions_on_counterparty_id"
     t.index ["document_id"], name: "index_financial_transactions_on_document_id"
