@@ -1,5 +1,12 @@
 module Workspaces
   class DocumentsController < Workspaces::BaseController
+    # Só estes abrem no navegador. XML e o resto baixam: um XML pode carregar
+    # script, e ele rodaria no domínio do app.
+    INLINE_CONTENT_TYPES = %w[application/pdf image/jpeg image/png].freeze
+
+    # Quem não é do espaço recebe 404 no arquivo, não um redirecionamento.
+    skip_before_action :require_workspace!, only: :file
+
     before_action :set_document, only: [:show, :destroy, :trigger, :review, :confirm]
 
     def index
@@ -13,6 +20,21 @@ module Workspaces
       @pending_count   = base.where(status: "pending").count
       @processed_count = base.where(status: "processed").count
       @failed_count    = base.where(status: "failed").count
+    end
+
+    def file
+      raise ActiveRecord::RecordNotFound unless current_workspace
+
+      attachment = current_workspace.documents.find(params[:id]).file
+      return head :not_found unless attachment.attached?
+
+      blob = attachment.blob
+      inline = params[:disposition] != "attachment" && blob.content_type.in?(INLINE_CONTENT_TYPES)
+      response.headers["Cache-Control"] = "private, no-store"
+      send_data blob.download, filename: blob.filename.to_s, type: blob.content_type,
+                               disposition: inline ? "inline" : "attachment"
+    rescue ActiveStorage::FileNotFoundError
+      head :not_found
     end
 
     def show

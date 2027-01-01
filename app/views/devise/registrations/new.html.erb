@@ -52,6 +52,14 @@
                   class: "block w-full rounded-lg border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-600 text-sm" %>
           </div>
 
+          <label class="flex items-start gap-2 text-sm text-slate-600">
+            <%= check_box_tag "user[terms_of_service]", "1", resource.terms_of_service == "1",
+                  id: "user_terms_of_service", required: true,
+                  class: "mt-0.5 rounded border-slate-300 text-teal-600" %>
+            <span>Li e aceito os <%= link_to "Termos de Uso", terms_path, target: "_blank", rel: "noopener", class: "text-teal-700 underline" %>
+              e a <%= link_to "Política de Privacidade", privacy_policy_path, target: "_blank", rel: "noopener", class: "text-teal-700 underline" %>.</span>
+          </label>
+
           <div class="pt-2">
             <%= f.submit "Criar conta",
                   class: "w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors cursor-pointer" %>

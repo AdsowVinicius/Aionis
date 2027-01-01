@@ -7,6 +7,8 @@ module Aionis
     # `provider` = chave do provedor (meta_cloud/evolution).
     class InboundJob < ApplicationJob
       queue_as :default
+      # O argumento é a mensagem inteira (telefone, nome, texto): fora do log.
+      self.log_arguments = false
 
       def perform(provider, payload, instance = nil)
         Aionis::Whatsapp::InboundProcessor.call(provider: provider, payload: payload, instance: instance)

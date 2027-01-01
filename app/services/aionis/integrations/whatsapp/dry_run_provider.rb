@@ -52,11 +52,18 @@ module Aionis
         private
 
         def log(type, to, body)
-          Rails.logger.info(
-            "[WHATSAPP_DRY_RUN] envio suprimido — to=#{to} type=#{type} body=#{body.to_s.truncate(200)}"
-          )
+          Rails.logger.info("[WHATSAPP_DRY_RUN] envio suprimido — type=#{type} #{details(to, body)}")
           Result.ok(provider: provider_key, data: { "message_id" => message_id, "dry_run" => true })
         end
+
+        # Telefone e texto só aparecem fora de produção, onde servem para depurar.
+        def details(to, body)
+          return "to=#{to} body=#{body.to_s.truncate(200)}" if show_personal_data?
+
+          "to=final #{to.to_s.last(4)} body=(#{body.to_s.length} caracteres)"
+        end
+
+        def show_personal_data? = !Rails.env.production?
 
         # Id sintético (não vem da Meta) para manter o registro consistente.
         def message_id = "dryrun-#{SecureRandom.uuid}"

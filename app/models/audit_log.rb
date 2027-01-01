@@ -28,7 +28,7 @@ class AuditLog < ApplicationRecord
   ACTIONS = %w[
     create update destroy
     auto_classify reclassify confirm rule_execution
-    document_processing ocr ai integration
+    document_processing ocr ai integration export
   ].freeze
 
   ORIGINS = %w[user system job rule ocr ai integration].freeze

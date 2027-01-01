@@ -89,7 +89,8 @@
               <%= link_to "Ver detalhes", workspace_document_path(current_workspace, doc),
                     class: "text-xs font-medium text-teal-600 hover:text-teal-700" %>
               <% if doc.file.attached? %>
-                <%= link_to "Baixar", rails_blob_path(doc.file, disposition: "attachment"),
+                <%= link_to "Baixar", file_workspace_document_path(current_workspace, doc, disposition: "attachment"),
+                      data: { turbo: false },
                       class: "text-xs text-slate-400 hover:text-slate-600" %>
               <% end %>
               <%= button_to workspace_document_path(current_workspace, doc),
@@ -161,7 +162,8 @@
                       </svg>
                     <% end %>
                     <% if doc.file.attached? %>
-                      <%= link_to rails_blob_path(doc.file, disposition: "attachment"),
+                      <%= link_to file_workspace_document_path(current_workspace, doc, disposition: "attachment"),
+                            data: { turbo: false },
                             class: "p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors",
                             title: "Baixar arquivo" do %>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">

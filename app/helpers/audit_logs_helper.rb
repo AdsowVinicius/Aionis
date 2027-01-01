@@ -10,7 +10,8 @@ module AuditLogsHelper
     "document_processing" => "Processamento de documento",
     "ocr"                 => "OCR",
     "ai"                  => "IA",
-    "integration"         => "Integração externa"
+    "integration"         => "Integração externa",
+    "export"              => "Download dos dados"
   }.freeze
 
   ORIGIN_LABELS = {
@@ -35,7 +36,8 @@ module AuditLogsHelper
     "document_processing" => "bg-purple-50 text-purple-700 border-purple-200",
     "ocr"                 => "bg-purple-50 text-purple-700 border-purple-200",
     "ai"                  => "bg-purple-50 text-purple-700 border-purple-200",
-    "integration"         => "bg-amber-50 text-amber-700 border-amber-200"
+    "integration"         => "bg-amber-50 text-amber-700 border-amber-200",
+    "export"              => "bg-slate-100 text-slate-700 border-slate-200"
   }.freeze
 
   def audit_action_label(action) = ACTION_LABELS[action] || action.to_s.humanize

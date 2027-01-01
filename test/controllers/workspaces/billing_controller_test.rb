@@ -23,7 +23,7 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
   test "do cadastro na página de vendas até a assinatura paga" do
     get new_user_registration_path(plan: "mei", email: "novo@t.test")
     assert_response :success
-    post user_registration_path, params: { user: { name: "Novo", email: "novo@t.test",
+    post user_registration_path, params: { user: { name: "Novo", email: "novo@t.test", terms_of_service: "1",
                                                    password: "senha1234", password_confirmation: "senha1234" } }
     post workspaces_path, params: { workspace: { name: "Minha loja", kind: "mei" } }
     workspace = User.find_by!(email: "novo@t.test").workspaces.first
@@ -49,7 +49,7 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "cadastro sem plano clicado também termina na escolha do plano e do pagamento" do
-    post user_registration_path, params: { user: { name: "Novo", email: "semplano@t.test",
+    post user_registration_path, params: { user: { name: "Novo", email: "semplano@t.test", terms_of_service: "1",
                                                    password: "senha1234", password_confirmation: "senha1234" } }
     post workspaces_path, params: { workspace: { name: "Minha loja", kind: "cpf" } }
     workspace = User.find_by!(email: "semplano@t.test").workspaces.first

@@ -67,7 +67,7 @@
     <%# Preview da imagem, quando houver %>
     <% if @document.file.attached? && @document.file.blob.content_type.start_with?("image/") %>
       <div class="bg-white rounded-xl border border-slate-200 p-4 mb-4 text-center">
-        <%= image_tag url_for(@document.file),
+        <%= image_tag file_workspace_document_path(current_workspace, @document),
               class: "max-h-64 max-w-full mx-auto rounded-lg object-contain",
               alt: @document.file.blob.filename.to_s %>
       </div>

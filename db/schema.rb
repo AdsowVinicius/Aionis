@@ -495,6 +495,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_143000) do
     t.datetime "terms_accepted_at"
     t.string "terms_version"
     t.boolean "admin", default: false, null: false
+    t.integer "failed_attempts", default: 0, null: false
+    t.datetime "locked_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

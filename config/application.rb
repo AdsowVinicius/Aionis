@@ -26,6 +26,10 @@ module Aionis
     # O app não gera variantes de imagem (e não carrega a biblioteca para isso).
     config.active_storage.variant_processor = :disabled
 
+    # Sem as rotas públicas /rails/active_storage: quem tivesse o link abriria o
+    # arquivo sem login. O download passa por DocumentsController#file.
+    config.active_storage.draw_routes = false
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

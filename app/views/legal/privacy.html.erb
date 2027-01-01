@@ -124,6 +124,25 @@
         <li><b>Mensagens trocadas com o assistente</b>, para manter o contexto da conversa.</li>
         <li><b>Registros de auditoria:</b> quem fez o quê e quando, exigidos por segurança e pela própria LGPD.</li>
         <li><b>Dados técnicos:</b> endereço IP, tipo de navegador e horários de acesso, em logs de servidor.</li>
+        <li><b>Aceite dos termos:</b> data e versão dos Termos de Uso que você aceitou.</li>
+      </ul>
+
+      <h3>Pagamento da assinatura</h3>
+      <p>
+        O pagamento é feito na página do <b>Mercado Pago</b>. Número de cartão é digitado
+        lá e não chega ao Aionis. Enviamos ao Mercado Pago o e-mail que você informar para
+        a cobrança, o plano e o valor. Guardamos o plano, o valor, a data, a situação e o
+        código do pagamento ou da assinatura.
+      </p>
+
+      <h3>Extrato bancário e Open Finance</h3>
+      <ul>
+        <li><b>Extrato (arquivo OFX):</b> se você importar um extrato, lemos as movimentações
+          (data, valor e descrição) para criar e conferir lançamentos. Não pedimos a senha
+          do seu banco.</li>
+        <li><b>Open Finance:</b> não está ativo hoje. Quando for ativado, só vamos acessar
+          dados do seu banco <b>com o seu consentimento</b>, que você poderá retirar a
+          qualquer momento.</li>
       </ul>
 
       <div class="callout">
@@ -133,9 +152,8 @@
       </div>
 
       <p>
-        <b>Não coletamos</b> dados de cartão de crédito (o processamento de pagamento,
-        quando houver, fica com o provedor especializado), nem dados sensíveis como
-        origem racial, opinião política, religião, saúde ou biometria.
+        <b>Não coletamos</b> número de cartão, senha de banco, nem pedimos dados sensíveis
+        como origem racial, opinião política, religião, saúde ou biometria.
       </p>
     </section>
 
@@ -147,6 +165,7 @@
         <li>Calcular indicadores, alertas e insights sobre sua saúde financeira.</li>
         <li>Responder suas perguntas pelo assistente, no portal e no WhatsApp.</li>
         <li>Autenticar seu acesso, prevenir fraude e manter a plataforma segura.</li>
+        <li>Cobrar a assinatura e impedir que o teste grátis seja repetido.</li>
         <li>Cumprir obrigações legais e responder a autoridades quando exigido.</li>
       </ul>
       <p>
@@ -161,8 +180,8 @@
       <ul>
         <li><b>Execução de contrato</b> (art. 7º, V) — para entregar o serviço que você contratou.</li>
         <li><b>Cumprimento de obrigação legal</b> (art. 7º, II) — guarda de registros fiscais e de acesso.</li>
-        <li><b>Legítimo interesse</b> (art. 7º, IX) — segurança, prevenção a fraude e melhoria do produto.</li>
-        <li><b>Consentimento</b> (art. 7º, I) — para o canal de WhatsApp e comunicações opcionais, revogável a qualquer momento.</li>
+        <li><b>Legítimo interesse</b> (art. 7º, IX) — segurança, prevenção a fraude (inclusive o teste grátis repetido) e melhoria do produto.</li>
+        <li><b>Consentimento</b> (art. 7º, I) — para o canal de WhatsApp, o Open Finance (quando ativado) e comunicações opcionais, revogável a qualquer momento.</li>
       </ul>
     </section>
 
@@ -185,6 +204,12 @@
         compartilhamos seu contato com terceiros. Para sair, basta remover o número
         nas configurações do seu workspace ou pedir por e-mail.
       </p>
+      <div class="callout">
+        <b>Teste grátis, um por número.</b> Guardamos uma impressão cifrada (HMAC) do número
+        de WhatsApp que usou o teste grátis: um código calculado com uma chave secreta nossa,
+        sem o número escrito, que serve só para reconhecer se o mesmo número voltar. Ela é
+        mantida mesmo depois que o número é removido ou a conta é excluída.
+      </div>
     </section>
 
     <section id="ia">
@@ -194,11 +219,13 @@
         automatizada sobre você:
       </p>
       <ul>
-        <li><b>Classificar lançamentos</b> quando nossas regras internas não bastam.</li>
+        <li><b>Revisar documentos e classificar lançamentos</b> quando nossas regras internas não bastam.</li>
         <li><b>Responder no assistente</b>, consultando apenas os dados do seu próprio workspace.</li>
       </ul>
       <p>
-        Nesses casos, trechos do texto do documento ou da sua pergunta são enviados
+        A leitura inicial de fotos e PDFs (OCR) roda no nosso próprio servidor. Quando a IA
+        é usada, trechos do texto do documento (que podem incluir CPF/CNPJ), dados do
+        lançamento ou a sua pergunta e a resposta consultada são enviados
         a um provedor de modelos de linguagem (Anthropic ou Groq, conforme a
         configuração vigente). Esses provedores atuam como <b>operadores</b>, sob
         contrato, e <b>não usam esse conteúdo para treinar modelos</b>.
@@ -221,9 +248,8 @@
           <tbody>
             <tr><td>Meta (WhatsApp Business Platform)</td><td>Enviar e receber mensagens</td></tr>
             <tr><td>Anthropic / Groq</td><td>Classificação e assistente de IA</td></tr>
-            <tr><td>Mercado Pago</td><td>Pagamento da assinatura (nome, e-mail e dados de pagamento informados a ele)</td></tr>
-            <tr><td>Railway</td><td>Hospedagem da aplicação e do banco de dados</td></tr>
-            <tr><td>Provedor de armazenamento de arquivos</td><td>Guardar os documentos enviados</td></tr>
+            <tr><td>Mercado Pago</td><td>Pagamento da assinatura (e-mail da cobrança, plano, valor e o que você informar na página dele)</td></tr>
+            <tr><td>Hostinger</td><td>Servidor (VPS) onde ficam o sistema, o banco de dados e os documentos enviados</td></tr>
             <tr><td>Provedor de e-mail transacional</td><td>Confirmações e recuperação de senha</td></tr>
           </tbody>
         </table>
@@ -238,10 +264,10 @@
     <section id="internacional">
       <h2>8. Transferência internacional</h2>
       <p>
-        Parte da infraestrutura (hospedagem, IA, mensageria) fica em servidores fora
-        do Brasil, principalmente nos Estados Unidos. Essas transferências seguem o
-        art. 33 da LGPD, com cláusulas contratuais que exigem nível de proteção
-        compatível com a lei brasileira.
+        Alguns prestadores, como os de inteligência artificial e de mensagens, processam
+        dados fora do Brasil, principalmente nos Estados Unidos, e a hospedagem também
+        pode ficar fora do país. Essas transferências seguem o art. 33 da LGPD, com
+        cláusulas contratuais que exigem nível de proteção compatível com a lei brasileira.
       </p>
     </section>
 
@@ -249,7 +275,12 @@
       <h2>9. Por quanto tempo guardamos</h2>
       <ul>
         <li><b>Enquanto sua conta estiver ativa:</b> todos os dados do workspace.</li>
-        <li><b>Após o encerramento:</b> excluímos ou anonimizamos em até <b>90 dias</b>.</li>
+        <li><b>Após o encerramento:</b> excluímos ou anonimizamos em até <b>90 dias</b>. Quando você
+          exclui a conta em <b>Minha conta</b>, os dados saem do sistema na hora.</li>
+        <li><b>Cópias de segurança:</b> o que foi excluído pode continuar nelas até serem substituídas.
+          Só as usamos para recuperar o serviço.</li>
+        <li><b>Impressão cifrada do número de WhatsApp:</b> continua guardada depois da exclusão,
+          só para o teste grátis não se repetir.</li>
         <li><b>Registros fiscais e contábeis:</b> podem ser mantidos por até <b>5 anos</b>, quando houver exigência legal.</li>
         <li><b>Logs de acesso:</b> <b>6 meses</b>, conforme o Marco Civil da Internet (art. 15).</li>
         <li><b>Registros de auditoria:</b> mantidos pelo prazo de guarda dos dados a que se referem.</li>
@@ -269,8 +300,9 @@
       </ul>
       <p>
         Boa parte disso você já faz sozinho no produto: editar ou excluir lançamentos
-        e documentos, apagar a memória do assistente em <b>Configurações</b> e remover
-        seu número de WhatsApp. Para o restante, escreva para
+        e documentos, baixar os dados do seu espaço e apagar a memória do assistente em
+        <b>Configurações</b>, remover seu número de WhatsApp e, em <b>Minha conta</b>,
+        corrigir seu cadastro ou excluir a conta. Para o restante, escreva para
         <!--email_off--><a href="mailto:<%= @legal["contact_email"] %>"><%= @legal["contact_email"] %></a><!--/email_off--> —
         respondemos em até <b>15 dias</b>.
       </p>
@@ -281,6 +313,10 @@
       <ul>
         <li>Tráfego sempre criptografado (HTTPS/TLS).</li>
         <li>Senhas armazenadas como hash; tokens de integração criptografados em repouso.</li>
+        <li>Após várias senhas erradas seguidas, o acesso à conta é bloqueado por um tempo.</li>
+        <li>Documentos enviados só abrem para quem está logado e tem acesso ao espaço.</li>
+        <li>Telefone, conteúdo de mensagens e CPF/CNPJ são ocultados nos registros técnicos do sistema.</li>
+        <li><b>Cópias de segurança diárias</b>, com uma cópia criptografada guardada fora do servidor.</li>
         <li><b>Isolamento por workspace:</b> toda consulta é filtrada pelo seu workspace — inclusive as do assistente de IA, que nunca acessa o banco diretamente.</li>
         <li>Webhooks do WhatsApp validados por assinatura HMAC.</li>
         <li>Registro de auditoria das ações relevantes.</li>

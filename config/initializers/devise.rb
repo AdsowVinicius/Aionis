@@ -181,7 +181,15 @@ Devise.setup do |config|
 
   # ==> Configuration for :validatable
   # Range for password length.
-  config.password_length = 6..128
+  # Vale para senha nova ou trocada. Quem já tem senha menor continua entrando:
+  # no login a senha não passa por validação de tamanho.
+  config.password_length = 8..128
+
+  # Bloqueio por conta: 10 senhas erradas seguidas travam o login por 1 hora.
+  config.lock_strategy = :failed_attempts
+  config.unlock_strategy = :time
+  config.maximum_attempts = 10
+  config.unlock_in = 1.hour
 
   # Email regex used to validate email formats. It simply asserts that
   # one (and only one) @ exists in the given string. This is mainly

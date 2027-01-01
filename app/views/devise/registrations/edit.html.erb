@@ -1,42 +1,96 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<% content_for :title, "Minha conta — Aionis" %>
+<% field = "block w-full rounded-lg border-0 py-2.5 px-3 text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-600 text-sm" %>
+<% label = "block text-sm font-medium text-slate-700 mb-1" %>
 
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
+<div class="min-h-screen bg-slate-50 px-4 py-10">
+  <div class="w-full max-w-xl mx-auto space-y-6">
+    <div class="flex items-center justify-between gap-4">
+      <%= link_to root_path, aria: { label: "Aionis Finance — início" } do %>
+        <%= aionis_logo :full, css_class: "h-8 w-auto" %>
+      <% end %>
+      <%= link_to "← Voltar", authenticated_root_path, class: "text-sm text-slate-500 hover:text-slate-700" %>
+    </div>
 
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
+    <section class="bg-white rounded-xl border border-slate-200 p-6">
+      <h1 class="text-xl font-bold text-slate-900 mb-5">Minha conta</h1>
+
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "space-y-4" }) do |f| %>
+        <div>
+          <%= f.label :name, "Nome", class: label %>
+          <%= f.text_field :name, autocomplete: "name", required: true, class: field %>
+        </div>
+
+        <div>
+          <%= f.label :email, "E-mail", class: label %>
+          <%= f.email_field :email, autocomplete: "email", required: true, class: field %>
+        </div>
+
+        <div>
+          <%= f.label :password, class: label do %>
+            Nova senha <span class="text-slate-400 font-normal">(opcional)</span>
+          <% end %>
+          <%= f.password_field :password, autocomplete: "new-password", class: field %>
+          <p class="text-xs text-slate-500 mt-1">
+            Preencha só se quiser trocar<%= " (mínimo #{@minimum_password_length} caracteres)" if @minimum_password_length %>.
+          </p>
+        </div>
+
+        <div>
+          <%= f.label :password_confirmation, "Confirmar nova senha", class: label %>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: field %>
+        </div>
+
+        <div>
+          <%= f.label :current_password, "Senha atual", class: label %>
+          <%= f.password_field :current_password, autocomplete: "current-password", required: true, class: field %>
+          <p class="text-xs text-slate-500 mt-1">Pedimos a senha atual para confirmar qualquer alteração.</p>
+        </div>
+
+        <%= f.submit "Salvar alterações",
+              class: "px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg cursor-pointer" %>
+      <% end %>
+    </section>
+
+    <section class="bg-white rounded-xl border border-red-200 p-6" id="excluir-conta">
+      <h2 class="text-base font-semibold text-red-700">Excluir minha conta</h2>
+      <div class="mt-2 text-sm text-slate-600 space-y-2">
+        <p>A exclusão é imediata e não tem volta. Apagamos sua conta e tudo o que está nos seus espaços:
+          lançamentos, fornecedores e clientes, documentos enviados e mensagens.</p>
+
+        <% if @owned_workspaces.any? %>
+          <p class="font-medium text-slate-700">Espaços que serão apagados:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <% @owned_workspaces.each do |workspace| %>
+              <li>
+                <%= workspace.name %> —
+                <%= link_to "baixar os dados", workspace_data_export_path(workspace),
+                      data: { turbo: false }, class: "text-teal-700 underline" %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A assinatura no cartão é cancelada antes da exclusão.</li>
+          <li>Tempo já pago é perdido. Se você comprou há menos de 7 dias e quer o dinheiro de volta, peça antes de excluir.</li>
+          <li>Se você gerou um Pix ou boleto e ainda não pagou, não pague depois de excluir a conta.</li>
+          <li>Continuamos guardando apenas o que a
+            <%= link_to "Política de Privacidade", privacy_policy_path, class: "text-teal-700 underline" %> explica.</li>
+        </ul>
+      </div>
+
+      <%= form_with url: registration_path(resource_name), method: :delete, class: "mt-4 space-y-3",
+            data: { turbo_confirm: "Excluir sua conta e todos os dados? Não dá para desfazer." } do %>
+        <div>
+          <%= label_tag "delete_current_password", "Digite sua senha para confirmar", class: label %>
+          <%= password_field_tag "current_password", nil, id: "delete_current_password",
+                autocomplete: "current-password", required: true, class: field %>
+        </div>
+        <%= submit_tag "Excluir minha conta",
+              class: "px-5 py-2.5 bg-white border border-red-300 text-red-700 text-sm font-semibold rounded-lg hover:bg-red-50 cursor-pointer" %>
+      <% end %>
+    </section>
   </div>
-
-  <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-    <div>Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
-  <% end %>
-
-  <div class="field">
-    <p><%= f.label :password %> <i>(leave blank if you don't want to change it)</i></p>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
-    <% if @minimum_password_length %>
-      <p><em><%= @minimum_password_length %> characters minimum</em></p>
-    <% end %>
-  </div>
-
-  <div class="field">
-    <p><%= f.label :password_confirmation %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
-  </div>
-
-  <div class="field">
-    <p><%= f.label :current_password %> <i>(we need your current password to confirm your changes)</i></p>
-    <p><%= f.password_field :current_password, autocomplete: "current-password" %></p>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Update" %>
-  </div>
-<% end %>
-
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
-
-<%= link_to "Back", :back %>
+</div>
