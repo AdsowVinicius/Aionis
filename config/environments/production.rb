@@ -52,21 +52,32 @@ Rails.application.configure do
   # Replace the default in-process and non-durable queuing backend for Active Job.
   # config.active_job.queue_adapter = :resque
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # E-mail (recuperação de senha). Liga com SMTP_ADDRESS e companhia; sem isso
+  # o app avisa que o envio está em ativação (Aionis::Mailing).
+  # APP_HOST só é preciso se o domínio for outro que o de config/aionis/legal.yml.
+  mail_host = ENV["APP_HOST"].presence ||
+              YAML.load_file(File.expand_path("../aionis/legal.yml", __dir__))["domain"]
+  config.action_mailer.default_url_options = { host: mail_host, protocol: "https" }
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  if ENV["SMTP_ADDRESS"].present?
+    smtp_port = ENV["SMTP_PORT"].presence&.to_i || 587
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.raise_delivery_errors = true
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"],
+      port: smtp_port,
+      domain: mail_host,
+      open_timeout: 5,
+      read_timeout: 10,
+      # 465 já nasce criptografada; as outras portas exigem STARTTLS.
+      **(smtp_port == 465 ? { tls: true } : { enable_starttls: :always }),
+      **(ENV["SMTP_USERNAME"].present? ? { user_name: ENV["SMTP_USERNAME"], password: ENV["SMTP_PASSWORD"],
+                                           authentication: :plain } : {})
+    }
+  else
+    config.action_mailer.perform_deliveries = false
+  end
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

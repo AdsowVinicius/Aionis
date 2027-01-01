@@ -1,8 +1,17 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: { registrations: "users/registrations", sessions: "users/sessions" }
+  devise_for :users, controllers: { registrations: "users/registrations", sessions: "users/sessions",
+                                    passwords: "users/passwords" }
 
   authenticated :user do
     root "dashboard#index", as: :authenticated_root
+  end
+
+  # Painel do dono: as rotas só existem para admin; para os demais é 404.
+  authenticated :user, ->(user) { user.admin? } do
+    namespace :admin do
+      root "dashboard#show"
+      resources :service_checks, only: :create
+    end
   end
 
   # Landing pública de vendas (home#index antiga ficou sem rota; arquivos mantidos).
