@@ -28,3 +28,9 @@
   --color-chart-4: #F59E0B;
   --color-chart-5: #8B5CF6;
 }
+
+/* Títulos com peso em todo o site e no app (o reset deixava tudo fino).
+   Na camada base, então font-bold/extrabold continuam mandando. */
+@layer base {
+  h1, h2, h3, .font-display { font-weight: 600; }
+}

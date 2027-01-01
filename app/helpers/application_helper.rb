@@ -1,22 +1,4 @@
 module ApplicationHelper
-  # Item de navegação da sidebar navy (AppShell do Figma):
-  # ativo = bg-teal sólido; inativo = texto claro com hover sutil.
-  def sidebar_nav_link(label, path, match: :prefix, &block)
-    active = case match
-    when :exact   then request.path == URI.parse(path).path
-    when :prefix  then request.path.start_with?(URI.parse(path).path)
-    end
-
-    base   = "flex items-center gap-3 px-3 h-10 rounded-lg text-sm transition-colors duration-150"
-    active_cls   = "bg-teal text-white"
-    inactive_cls = "text-white/70 hover:bg-white/5 hover:text-white"
-
-    link_to path, class: "#{base} #{active ? active_cls : inactive_cls}" do
-      concat(capture(&block)) if block_given?
-      concat(content_tag(:span, label))
-    end
-  end
-
   # WhatsApp e IA respondendo? Ver Aionis::ServiceHealth.
   def service_live?(name)
     @service_live ||= {}

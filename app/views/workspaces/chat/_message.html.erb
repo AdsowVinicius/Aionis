@@ -8,9 +8,7 @@
     </div>
   <% end %>
   <div class="max-w-[75%]">
-    <div class="rounded-[20px] p-4 text-sm leading-relaxed whitespace-pre-wrap <%= user ? "bg-ink text-white rounded-tr-sm" : "bg-cream text-ink rounded-tl-sm" %>">
-      <%= content %>
-    </div>
+    <div class="rounded-[20px] p-4 text-sm leading-relaxed whitespace-pre-wrap <%= user ? "bg-ink text-white rounded-tr-sm" : "bg-cream text-ink rounded-tl-sm" %>"><%= content %></div>
   </div>
   <% if user %>
     <div class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center shrink-0 text-xs font-semibold">

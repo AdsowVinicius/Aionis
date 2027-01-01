@@ -22,7 +22,7 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between">
           <div>
             <h3 class="font-semibold text-slate-900"><%= workspace.name %></h3>
-            <p class="text-sm text-slate-500 mt-0.5 capitalize"><%= workspace.kind %></p>
+            <p class="text-sm text-slate-500 mt-0.5"><%= workspace_kind_label(workspace) %></p>
           </div>
           <%= link_to workspace_dashboard_path(workspace),
                 class: "text-sm text-teal-600 hover:text-teal-700 font-medium" do %>

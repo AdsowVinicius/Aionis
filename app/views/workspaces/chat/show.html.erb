@@ -5,7 +5,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
 
   <%# ── Coluna do chat (Figma Assistant) ─────────────────────────────────── %>
-  <div class="bg-white rounded-[20px] border border-border flex flex-col h-[calc(100vh-180px)] min-h-[420px]">
+  <div class="bg-white rounded-[20px] border border-border flex flex-col h-[calc(100dvh-250px)] md:h-[calc(100vh-180px)] min-h-[420px]">
 
     <div class="p-5 border-b border-border flex items-center gap-3">
       <div class="w-10 h-10 rounded-[14px] bg-gradient-to-br from-teal to-ink flex items-center justify-center text-white shrink-0">
@@ -18,7 +18,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-teal animate-pulse"></span> Online · IA financeira
           </div>
         <% else %>
-          <div class="text-xs text-mist">Offline — configure AI_PROVIDER/AI_API_KEY</div>
+          <div class="text-xs text-mist">Em ativação: as respostas automáticas ainda não estão ligadas</div>
         <% end %>
       </div>
     </div>

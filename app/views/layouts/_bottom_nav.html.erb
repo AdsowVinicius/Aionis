@@ -1,0 +1,37 @@
+<%# Atalhos no celular, ao alcance do dedão. O botão do meio envia documento;
+    "Menu" abre a gaveta com o resto. %>
+<% item = "relative h-full w-full flex flex-col items-center justify-center gap-1 text-[11px] font-semibold" %>
+<% tabs = [
+  [ "Início", workspace_dashboard_path(current_workspace), :dashboard, { match: :exact }, 0 ],
+  [ "Contas", workspace_payables_path(current_workspace), :bills, { also: [ workspace_receivables_path(current_workspace) ] }, 0 ],
+  :send,
+  [ "Documentos", workspace_documents_path(current_workspace), :documents, {}, nav_counts[:documents] ],
+] %>
+<nav class="md:hidden fixed inset-x-0 bottom-0 z-10 bg-white border-t border-black/10 pb-[env(safe-area-inset-bottom)]" aria-label="Atalhos">
+  <ul class="grid grid-cols-5 h-16">
+    <% tabs.each do |tab| %>
+      <li>
+        <% if tab == :send %>
+          <%= link_to new_workspace_document_path(current_workspace), class: "#{item} text-ink" do %>
+            <span class="-mt-7 w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center shadow-lg ring-4 ring-cream"><%= nav_icon :plus, css: "w-6 h-6", stroke: 2.4 %></span>
+            Enviar
+          <% end %>
+        <% else %>
+          <% label, path, icon, options, count = tab %>
+          <% active = nav_active?(path, **options) %>
+          <%= link_to path, class: "#{item} #{active ? "text-brand" : "text-mist"}", "aria-current": ("page" if active) do %>
+            <%= nav_icon icon, css: "w-6 h-6", stroke: (active ? 2 : 1.6) %>
+            <%= label %>
+            <% if count.positive? %><%= nav_badge count, "absolute top-1 left-1/2 ml-1" %><% end %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+    <li>
+      <button type="button" class="<%= item %> text-mist cursor-pointer" data-action="sidebar#open" aria-label="Abrir menu">
+        <%= nav_icon :menu, css: "w-6 h-6", stroke: 1.6 %>
+        Menu
+      </button>
+    </li>
+  </ul>
+</nav>

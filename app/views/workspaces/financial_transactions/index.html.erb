@@ -23,17 +23,17 @@
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
     <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
       <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Receitas</p>
-      <p class="text-lg md:text-xl font-bold text-teal-600"><%= format_brl(@summary_income_cents) %></p>
+      <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums text-teal-600"><%= format_brl(@summary_income_cents) %></p>
       <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total acumulado</p>
     </div>
     <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
       <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Despesas</p>
-      <p class="text-lg md:text-xl font-bold text-red-600"><%= format_brl(@summary_expense_cents) %></p>
+      <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums text-red-600"><%= format_brl(@summary_expense_cents) %></p>
       <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total acumulado</p>
     </div>
     <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
       <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Saldo</p>
-      <p class="text-lg md:text-xl font-bold <%= @summary_balance_cents >= 0 ? 'text-teal-700' : 'text-red-600' %>">
+      <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums <%= @summary_balance_cents >= 0 ? 'text-teal-700' : 'text-red-600' %>">
         <%= format_brl(@summary_balance_cents) %>
       </p>
       <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Receitas − Despesas</p>
