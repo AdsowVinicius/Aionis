@@ -381,3 +381,44 @@ class Aionis::BillingTest < ActiveSupport::TestCase
     refute Aionis::Integrations::Payments::MercadoPagoProvider.new({}).valid_signature?(signature: header, request_id: "abc", data_id: "123")
   end
 end
+
+class Aionis::BillingOwnerTestPriceTest < ActiveSupport::TestCase
+  include BillingHelpers
+
+  setup do
+    create_plans!
+    enable_billing!
+    @user = create_user!
+    @workspace = Workspace.create!(name: "Loja", kind: "mei", owner: @user)
+  end
+
+  teardown { Aionis::Integrations.reset! }
+
+  def pix_checkout
+    checkout!(@workspace.reload, @mei, "pix")
+    @workspace.billing_checkouts.order(:id).last
+  end
+
+  test "Pix da conta admin sai pelo valor de teste, libera o plano e não gasta vaga de fundador" do
+    @user.update!(admin: true)
+    checkout = pix_checkout
+    @mp.pay!(checkout.reference, payment_id: "900", amount: checkout.amount_cents / 100.0)
+    Aionis::Billing::Sync.payment("900")
+
+    assert_equal 100, checkout.amount_cents
+    subscription = @workspace.reload.subscription
+    assert subscription.active?
+    assert_nil subscription.founder_until
+  end
+
+  test "cliente paga o preço normal" do
+    assert_operator pix_checkout.amount_cents, :>, 100
+  end
+
+  test "cartão não usa o valor de teste" do
+    @user.update!(admin: true)
+    checkout!(@workspace, @mei, "card")
+
+    assert_operator @workspace.billing_checkouts.order(:id).last.amount_cents, :>, 100
+  end
+end

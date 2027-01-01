@@ -8,3 +8,5 @@ trial_messages: 30
 trial_budget_messages_month: 2500
 founder_slots: 50
 founder_months: 12
+# Pix de teste das contas admin (em centavos). Apagar depois da compra de teste.
+owner_test_price_cents: 100

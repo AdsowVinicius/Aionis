@@ -25,7 +25,7 @@ module Aionis
         @subscription = Trial.ensure!(@workspace).reload
         @subscription.settle_plan
         @subscription.save! if @subscription.changed?
-        @amount = Billing.price_for(@subscription, @plan)
+        @amount = (Billing.test_price_for(@workspace) if @method == "pix") || Billing.price_for(@subscription, @plan)
 
         # Assinatura cancelada não se altera no Mercado Pago: nesse caso é nova compra.
         if @method == "card" && @subscription.card? && (@subscription.active? || @subscription.past_due?) && @subscription.access?

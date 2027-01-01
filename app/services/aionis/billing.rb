@@ -34,6 +34,13 @@ module Aionis
       now + segments.sum { |from, seconds| seconds * [ from.monthly_price_cents.fdiv(plan.monthly_price_cents), 1.0 ].min }
     end
 
+    # Compra de teste: Pix de um mês com valor baixo, só nos workspaces de conta
+    # admin. Cliente nenhum é afetado. Desliga apagando a chave em billing.yml.
+    def self.test_price_for(workspace)
+      cents = config["owner_test_price_cents"].to_i
+      cents if cents.positive? && workspace.owner.admin?
+    end
+
     # Preço mensal que ESTA assinatura pagaria pelo plano.
     def self.price_for(subscription, plan)
       founder =
