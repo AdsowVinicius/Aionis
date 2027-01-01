@@ -18,7 +18,9 @@ class WorkspacesController < ApplicationController
     @workspace.owner = current_user
     if @workspace.save
       Aionis::Billing::Trial.ensure!(@workspace) if Aionis::Billing.enabled?
+      # O cadastro termina na escolha do plano: o clicado na venda ou o do tipo do espaço.
       chosen = session.delete(:chosen_plan)
+      chosen ||= Aionis::Billing::Trial::PLAN_FOR_KIND[@workspace.kind] if Aionis::Billing.enabled?
       target = chosen ? workspace_billing_path(@workspace, plan: chosen) : workspace_dashboard_path(@workspace)
       redirect_to target, notice: "Workspace criado com sucesso."
     else

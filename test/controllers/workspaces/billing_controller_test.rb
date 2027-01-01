@@ -48,6 +48,21 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "próxima cobrança"
   end
 
+  test "cadastro sem plano clicado também termina na escolha do plano e do pagamento" do
+    post user_registration_path, params: { user: { name: "Novo", email: "semplano@t.test",
+                                                   password: "senha1234", password_confirmation: "senha1234" } }
+    post workspaces_path, params: { workspace: { name: "Minha loja", kind: "cpf" } }
+    workspace = User.find_by!(email: "semplano@t.test").workspaces.first
+    assert_redirected_to workspace_billing_path(workspace, plan: "cpf")
+
+    follow_redirect!
+    assert_select "button", text: "Pagar um mês com Pix ou boleto", minimum: 1
+    assert_select "a[href=?]", workspace_dashboard_path(workspace), text: "Continuar no teste grátis"
+
+    get workspace_dashboard_path(workspace)
+    assert_select "a[href=?]", workspace_billing_path(workspace, plan: "cpf"), text: "Escolher plano e pagar"
+  end
+
   test "sem aceitar os termos não há cobrança" do
     owner_with_workspace
 
