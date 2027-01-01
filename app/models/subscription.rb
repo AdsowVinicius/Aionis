@@ -28,10 +28,20 @@ class Subscription < ApplicationRecord
   def access?(now = Time.current)
     case status
     when "trial"              then trial_ends_at.present? && now < trial_ends_at
-    when "active", "past_due" then ends_at.present? && now < ends_at + GRACE
+    when "active", "past_due" then ends_at.present? && now < ends_at + grace
     when "canceled"           then ends_at.present? && now < ends_at
     else false
     end
+  end
+
+  # A folga é só para quem paga: cartão autorizado sem cobrança aprovada não ganha
+  # dias, e assinar de novo depois de uma recusa também não.
+  def grace
+    return GRACE if billing_payments.approved.where("paid_at > ?", ends_at - 50.days).exists?
+    # Primeira cobrança marcada para o fim do teste (que é um só por pessoa).
+    return GRACE if active? && trial_ends_at && (ends_at - trial_ends_at).abs < 60
+
+    0.seconds
   end
 
   # Troca para um plano menor vale só a partir do fim do período já pago.

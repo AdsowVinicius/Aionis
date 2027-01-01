@@ -76,7 +76,7 @@ class Aionis::BillingTest < ActiveSupport::TestCase
     assert_in_delta trial_end, Time.zone.parse(sent.dig("auto_recurring", "start_date")), 1
     assert subscription.active?
     assert_in_delta trial_end, subscription.ends_at, 1
-    assert_in_delta trial_end + 12.months, subscription.founder_until, 1
+    assert_nil subscription.founder_until # a vaga só é gasta quando o dinheiro entra
     assert_empty @workspace.billing_payments
   end
 
@@ -90,11 +90,15 @@ class Aionis::BillingTest < ActiveSupport::TestCase
 
     assert_equal 1, @workspace.billing_payments.count
     assert_in_delta due + 1.month, subscription.ends_at, 1
+    assert_in_delta due + 12.months, subscription.founder_until, 1
     assert_equal 150, access.limit(:documents)
   end
 
-  test "cartão recusado deixa a assinatura pendente e o acesso acaba após a folga" do
+  test "recusa na renovação dá 3 dias de folga a quem já pagava" do
     _, checkout = subscribe_card!
+    first = subscription.ends_at
+    @mp.charge!(checkout.provider_id, payment_id: "8", amount: 49.9, at: first)
+    Aionis::Billing::Sync.authorized_payment("8")
     due = subscription.ends_at
     @mp.charge!(checkout.provider_id, payment_id: "9", amount: 49.9, status: "rejected", at: due)
     Aionis::Billing::Sync.authorized_payment("9")
@@ -223,6 +227,8 @@ class Aionis::BillingTest < ActiveSupport::TestCase
 
   test "preço de fundador acaba depois de 12 meses no cartão" do
     _, checkout = subscribe_card!
+    @mp.charge!(checkout.provider_id, payment_id: "70", amount: 49.9, at: subscription.ends_at)
+    Aionis::Billing::Sync.authorized_payment("70")
     sub = subscription
     sub.update!(ends_at: sub.founder_until)
 
@@ -255,6 +261,72 @@ class Aionis::BillingTest < ActiveSupport::TestCase
     pay_pix!(@mei, payment_id: "601")
 
     assert @workspace.reload.destroy
+  end
+
+  test "apagar o documento não devolve a cota" do
+    assert access.allows?(:documents)
+    20.times { @workspace.documents.new(source: "web", status: "pending").save!(validate: false) }
+
+    @workspace.documents.destroy_all
+
+    refute access.allows?(:documents)
+  end
+
+  test "cartão autorizado só libera depois da cobrança aprovada" do
+    Aionis::Billing::Trial.ensure!(@workspace)
+    travel 30.days do
+      _, checkout = subscribe_card!
+      refute access.active?
+      assert_nil subscription.founder_until
+
+      @mp.charge!(checkout.provider_id, payment_id: "81", amount: 49.9)
+      Aionis::Billing::Sync.authorized_payment("81")
+      assert access.active?
+    end
+  end
+
+  test "recusado e assinado de novo não ganha dias de folga" do
+    Aionis::Billing::Trial.ensure!(@workspace)
+    travel 30.days do
+      _, first = subscribe_card!
+      @mp.charge!(first.provider_id, payment_id: "82", amount: 49.9, status: "rejected")
+      Aionis::Billing::Sync.authorized_payment("82")
+      refute access.active?
+    end
+    travel 35.days do
+      subscribe_card!
+      refute access.active?
+    end
+  end
+
+  test "assinatura trocada é cancelada mesmo se a primeira tentativa falhar" do
+    _, old = subscribe_card!(@cpf)
+    checkout!(@workspace, @mei, "card")
+    novo = @workspace.billing_checkouts.order(:id).last
+    @mp.authorize!(novo.provider_id)
+    @mp.down = true
+    Aionis::Billing::Sync.subscription(novo.provider_id)
+    refute old.reload.closed?
+
+    @mp.down = false
+    Aionis::Billing::Sync.all
+
+    assert old.reload.closed?
+    assert_includes @mp.updated, [ old.provider_id, { "status" => "cancelled" } ]
+    assert_equal novo.provider_id, subscription.mp_preapproval_id
+  end
+
+  test "apagar o espaço cancela a cobrança antes; sem confirmação não apaga" do
+    _, checkout = subscribe_card!
+    @mp.down = true
+
+    refute @workspace.reload.destroy
+    assert Workspace.exists?(@workspace.id)
+    assert_equal 1, @workspace.billing_checkouts.count
+
+    @mp.down = false
+    assert @workspace.reload.destroy
+    assert_includes @mp.updated, [ checkout.provider_id, { "status" => "cancelled" } ]
   end
 
   test "assinatura das notificações do Mercado Pago" do

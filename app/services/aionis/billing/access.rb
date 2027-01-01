@@ -36,12 +36,7 @@ module Aionis
       # No teste conta desde o início; depois, por mês do calendário.
       def used(kind)
         since = subscription&.trial? ? subscription.starts_at : Time.current.beginning_of_month
-        if kind == :documents
-          @workspace.documents.where(created_at: since..).count
-        else
-          @workspace.incoming_messages.where(created_at: since..).count +
-            @workspace.agent_messages.where(channel: "portal", role: "user", created_at: since..).count
-        end
+        @workspace.billing_usage_events.where(kind: kind.to_s, created_at: since..).count
       end
     end
   end

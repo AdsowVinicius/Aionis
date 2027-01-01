@@ -3,6 +3,9 @@
 class AgentMessage < ApplicationRecord
   belongs_to :workspace
 
+  # Mensagem do cliente no chat do site conta no plano (WhatsApp já conta em IncomingMessage).
+  after_create :meter_usage, if: -> { channel == "portal" && role == "user" }
+
   CHANNELS = %w[portal whatsapp].freeze
   ROLES    = %w[user assistant].freeze
 
@@ -20,4 +23,8 @@ class AgentMessage < ApplicationRecord
       .limit(limit)
       .reverse
   end
+
+  private
+
+  def meter_usage = BillingUsageEvent.record!(workspace_id, :messages)
 end

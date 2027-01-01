@@ -23,6 +23,20 @@ module Workspaces
     def trigger
       return blocked unless billing_access.active?
 
+      # Ler de novo um arquivo já lido gasta cota como um documento novo.
+      reread = @document.document_extractions.exists?
+      return blocked if reread && !billing_access.allows?(:documents)
+
+      # Um processamento por vez: clique repetido não abre várias leituras.
+      claimed = current_workspace.documents.where(id: @document.id)
+                                 .where("status <> 'processing' OR updated_at < ?", 10.minutes.ago)
+                                 .update_all(status: "processing", updated_at: Time.current)
+      if claimed.zero?
+        return redirect_to workspace_document_path(current_workspace, @document),
+                           alert: "Este documento já está sendo lido."
+      end
+
+      BillingUsageEvent.record!(current_workspace.id, :documents) if reread
       ProcessDocumentJob.perform_later(@document.id)
       redirect_to workspace_document_path(current_workspace, @document),
                   notice: "Documento enviado para processamento."

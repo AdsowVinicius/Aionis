@@ -5,6 +5,7 @@ class Workspace < ApplicationRecord
   # Pagamentos antes da assinatura: têm FK para ela.
   has_many :billing_payments, dependent: :delete_all
   has_many :billing_checkouts, dependent: :delete_all
+  has_many :billing_usage_events, dependent: :delete_all
   has_one :subscription, dependent: :destroy
   # Antes de categories/counterparties: category_rules tem FK para workspaces.
   has_many :category_rules, dependent: :destroy
@@ -41,6 +42,8 @@ class Workspace < ApplicationRecord
   before_validation :normalize_whatsapp_number
   before_validation :reset_whatsapp_verification
   after_create :add_owner_as_member
+  # prepend: roda antes de as compras e a assinatura serem apagadas.
+  before_destroy :stop_billing, prepend: true
   # LGPD (Política de Privacidade §9): a auditoria vive enquanto os dados vivem.
   after_destroy { AuditLog.where(workspace_id: id).delete_all }
 
@@ -149,6 +152,13 @@ class Workspace < ApplicationRecord
     return if whatsapp_number.blank?
 
     self.whatsapp_number = self.class.canonical_whatsapp_number(whatsapp_number)
+  end
+
+  def stop_billing
+    return if Aionis::Billing::Teardown.call(self)
+
+    errors.add(:base, "Não foi possível cancelar a cobrança no Mercado Pago. Tente de novo em alguns minutos.")
+    throw :abort
   end
 
   def add_owner_as_member

@@ -55,9 +55,26 @@ module Aionis
           return unless Billing.enabled?
 
           pending
+          close_stale
           Subscription.where(billing_method: "card", status: %w[active past_due]).where.not(mp_preapproval_id: nil).find_each do |sub|
             subscription(sub.mp_preapproval_id)
             end_founder_price(sub.reload)
+          end
+        end
+
+        # Assinatura trocada, devolvida ou cancelada não pode seguir cobrando.
+        # Só é dada como encerrada quando o Mercado Pago confirma; senão repete.
+        def close_stale(subscription = nil)
+          scope = BillingCheckout.approved.where(payment_method: "card")
+          scope = scope.where(subscription: subscription) if subscription
+          scope.find_each do |checkout|
+            sub = checkout.subscription.reload
+            next if sub.mp_preapproval_id == checkout.provider_id && !sub.canceled?
+
+            data = fetch(:fetch_subscription, checkout.provider_id) or next
+            stopped = data["status"] == "cancelled" ||
+                      Aionis::Integrations.payments.update_subscription(checkout.provider_id, status: "cancelled").success?
+            checkout.closed! if stopped
           end
         end
 
@@ -72,15 +89,14 @@ module Aionis
 
         def activate_card(checkout, data)
           sub = checkout.subscription
-          replaced = nil
           sub.with_lock do
-            next if checkout.reload.approved?
+            next unless checkout.reload.pending?
 
-            start = parse_time(data.dig("auto_recurring", "start_date"))
-            replaced = sub.mp_preapproval_id if sub.mp_preapproval_id != data["id"].to_s
             sub.settle_plan
-            # Data da primeira cobrança: já considera o teste ou o período pago.
-            first_charge = [ start || sub.ends_at, Time.current ].compact.max
+            # Só o teste ou o que já foi pago dá acesso antes da primeira cobrança.
+            # Sem isso a data não anda: quem libera é o pagamento aprovado.
+            free = Billing.free_until(sub, checkout.plan)
+            ends_at = free&.future? ? free : (sub.ends_at || Time.current)
             if sub.paid_period? && checkout.plan.monthly_price_cents < sub.plan.monthly_price_cents
               sub.assign_attributes(next_plan: checkout.plan, next_plan_at: sub.ends_at)
             else
@@ -88,13 +104,12 @@ module Aionis
             end
             sub.assign_attributes(price_cents: checkout.amount_cents, billing_method: "card",
                                   mp_preapproval_id: data["id"].to_s, status: "active", canceled_at: nil,
-                                  ends_at: first_charge)
-            mark_founder(sub, checkout, first_charge)
+                                  ends_at: ends_at)
             sub.save!
             checkout.approved!
             audit(sub, "Assinatura no cartão autorizada: #{checkout.plan.name}")
           end
-          Aionis::Integrations.payments.update_subscription(replaced, status: "cancelled") if replaced
+          close_stale(sub)
         end
 
         def recurring_payments(sub, preapproval_id)
@@ -145,6 +160,7 @@ module Aionis
 
             sub.settle_plan(paid_at + 1.day)
             sub.assign_attributes(status: "active", ends_at: [ sub.ends_at, paid_at ].compact.max + 1.month)
+            mark_founder(sub, sub.price_cents, sub.next_plan || sub.plan, paid_at)
             sub.save!
             record(sub, sub.plan, payment_id, amount, paid_at)
           end
@@ -152,7 +168,6 @@ module Aionis
 
         def apply_pix(checkout, payment_id, paid_at)
           sub = checkout.subscription
-          replaced = nil
           sub.with_lock do
             next if BillingPayment.exists?(mp_payment_id: payment_id.to_s)
 
@@ -168,15 +183,14 @@ module Aionis
               base = [ Billing.free_until(sub, plan, paid_at), paid_at ].compact.max
               sub.assign_attributes(plan: plan, next_plan: nil, next_plan_at: nil)
             end
-            replaced = sub.mp_preapproval_id
             sub.assign_attributes(billing_method: "pix", mp_preapproval_id: nil, price_cents: checkout.amount_cents,
                                   status: "active", canceled_at: nil, ends_at: base + 1.month)
-            mark_founder(sub, checkout, base)
+            mark_founder(sub, checkout.amount_cents, plan, base)
             sub.save!
             checkout.approved!
             record(sub, plan, payment_id, checkout.amount_cents, paid_at)
           end
-          Aionis::Integrations.payments.update_subscription(replaced, status: "cancelled") if replaced
+          close_stale(sub)
         end
 
         # Devolução (arrependimento ou contestação): o período pago some.
@@ -195,7 +209,7 @@ module Aionis
             sub.save!
             audit(sub, "Pagamento devolvido: assinatura encerrada")
           end
-          Aionis::Integrations.payments.update_subscription(sub.mp_preapproval_id, status: "cancelled") if sub.card?
+          close_stale(sub)
         end
 
         def cancelled_at_provider(checkout, preapproval_id)
@@ -220,8 +234,9 @@ module Aionis
           sub.update!(price_cents: full) if result.success?
         end
 
-        def mark_founder(sub, checkout, from)
-          return if sub.founder_until || checkout.amount_cents != checkout.plan.founder_price_cents
+        # A vaga de fundador só é gasta quando o dinheiro entra.
+        def mark_founder(sub, amount, plan, from)
+          return if sub.founder_until || amount != plan.founder_price_cents
 
           sub.founder_until = from + Billing.config["founder_months"].months
         end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -171,6 +171,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
     t.index ["plan_id"], name: "index_billing_payments_on_plan_id"
     t.index ["subscription_id"], name: "index_billing_payments_on_subscription_id"
     t.index ["workspace_id"], name: "index_billing_payments_on_workspace_id"
+  end
+
+  create_table "billing_usage_events", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.index ["workspace_id", "kind", "created_at"], name: "idx_on_workspace_id_kind_created_at_2d6808f67a"
   end
 
   create_table "categories", force: :cascade do |t|
@@ -549,6 +556,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
   add_foreign_key "billing_payments", "plans"
   add_foreign_key "billing_payments", "subscriptions"
   add_foreign_key "billing_payments", "workspaces"
+  add_foreign_key "billing_usage_events", "workspaces"
   add_foreign_key "categories", "workspaces"
   add_foreign_key "category_rules", "workspaces"
   add_foreign_key "counterparties", "workspaces"

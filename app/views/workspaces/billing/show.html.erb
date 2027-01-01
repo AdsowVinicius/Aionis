@@ -35,6 +35,8 @@
               <%= sub.card? ? "cartão, renova sozinho" : "Pix ou boleto, você renova" %> ·
               <%= sub.card? ? "próxima cobrança" : "vale até" %> em <%= l(sub.ends_at.to_date) %>
               <% if sub.founder_until&.future? %> · preço de fundador até <%= l(sub.founder_until.to_date) %><% end %>
+            <% elsif sub.active? && sub.card? %>
+              Aguardando o Mercado Pago confirmar a cobrança. Clique em "Atualizar situação" em alguns minutos.
             <% elsif sub.past_due? %>
               O último pagamento não foi aprovado. Assine de novo para não perder a leitura automática.
             <% elsif !@access.active? %>

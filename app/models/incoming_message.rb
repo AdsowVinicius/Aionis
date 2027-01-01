@@ -5,6 +5,8 @@ class IncomingMessage < ApplicationRecord
 
   KINDS = %w[text document image audio other].freeze
 
+  after_create { BillingUsageEvent.record!(workspace_id, :messages) }
+
   enum :status, {
     received:  "received",
     processed: "processed",

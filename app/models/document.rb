@@ -8,6 +8,8 @@ class Document < ApplicationRecord
 
   has_one_attached :file
 
+  after_create { BillingUsageEvent.record!(workspace_id, :documents) }
+
   enum :status, {
     pending: "pending",
     processing: "processing",

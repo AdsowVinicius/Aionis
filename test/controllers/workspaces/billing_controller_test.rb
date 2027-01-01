@@ -138,6 +138,32 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "ler o mesmo documento de novo gasta cota e clique repetido não abre outra leitura" do
+    owner_with_workspace
+    Aionis::Billing::Trial.ensure!(@workspace)
+    document = @workspace.documents.new(source: "web", status: "processed")
+    document.save!(validate: false)
+    document.document_extractions.create!(workspace: @workspace)
+
+    assert_difference "BillingUsageEvent.count", 1 do
+      assert_enqueued_jobs 1, only: ProcessDocumentJob do
+        post trigger_workspace_document_path(@workspace, document)
+        post trigger_workspace_document_path(@workspace, document)
+      end
+    end
+  end
+
+  test "membro não apaga o espaço do dono" do
+    owner_with_workspace
+    member = create_user!("membro")
+    @workspace.workspace_users.create!(user: member, role: "member")
+    sign_in member
+
+    assert_no_difference "Workspace.count" do
+      delete workspace_path(@workspace)
+    end
+  end
+
   test "baixa os lançamentos em CSV sem deixar fórmula passar" do
     owner_with_workspace
     @workspace.financial_transactions.create!(kind: "expense", description: "=HIPERLINK(\"x\")",

@@ -6,7 +6,7 @@ class BillingCheckout < ApplicationRecord
   belongs_to :subscription
   belongs_to :plan
 
-  enum :status, { pending: "pending", approved: "approved", failed: "failed" }
+  enum :status, { pending: "pending", approved: "approved", failed: "failed", closed: "closed" }
 
   validates :payment_method, inclusion: { in: METHODS }
   validates :amount_cents, numericality: { greater_than: 0 }

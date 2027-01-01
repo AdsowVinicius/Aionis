@@ -43,8 +43,15 @@ class WorkspacesController < ApplicationController
   end
 
   def destroy
-    @workspace.destroy
-    redirect_to workspaces_path, notice: "Workspace removido."
+    unless @workspace.owner_id == current_user.id
+      return redirect_to workspaces_path, alert: "Só o dono pode remover este espaço."
+    end
+
+    if @workspace.destroy
+      redirect_to workspaces_path, notice: "Workspace removido."
+    else
+      redirect_to workspaces_path, alert: @workspace.errors.full_messages.to_sentence
+    end
   end
 
   private
