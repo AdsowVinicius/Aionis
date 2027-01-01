@@ -136,7 +136,7 @@
                 <td class="<%= td %>"><%= sub.workspace.owner.email %></td>
                 <td class="<%= td %>"><%= sub.effective_plan.name %></td>
                 <td class="<%= td %>"><%= subscription_label(sub) %></td>
-                <td class="<%= td %>"><%= sub.price_cents ? format_brl(sub.price_cents) : "—" %></td>
+                <td class="<%= td %>"><%= sub.courtesy? ? "cortesia" : (sub.price_cents ? format_brl(sub.price_cents) : "—") %></td>
                 <td class="<%= td %>"><%= admin_date(subscription_end(sub)) %></td>
               </tr>
             <% end %>

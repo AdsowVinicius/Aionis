@@ -6,4 +6,17 @@ namespace :billing do
     Aionis::OpenFinance::Enforcer.all
     puts "billing:sync concluído"
   end
+
+  desc "Libera um plano sem cobrança: bin/rails billing:cortesia EMAIL=a@b.com PLANO=mei [DIAS=365] [ESPACO=id]"
+  task cortesia: :environment do
+    user = User.find_by(email: ENV["EMAIL"].to_s.strip.downcase) or abort "Conta não encontrada."
+    spaces = user.owned_workspaces.order(:id)
+    space = ENV["ESPACO"] ? spaces.find_by(id: ENV["ESPACO"]) : (spaces.sole if spaces.count == 1)
+    abort "Informe ESPACO=id. Espaços desta conta: #{spaces.map(&:id).join(', ')}" unless space
+
+    outcome = Aionis::Billing::Courtesy.call(workspace: space, plan: Plan.find_by(slug: ENV["PLANO"]), days: ENV.fetch("DIAS", 365))
+    abort outcome.error if outcome.error
+
+    puts "cortesia=sim espaco=#{space.id} plano=#{outcome.subscription.plan.slug} ate=#{outcome.subscription.ends_at.to_date}"
+  end
 end

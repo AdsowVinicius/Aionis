@@ -30,6 +30,8 @@
           <p class="mt-1 text-sm text-slate-500">
             <% if sub.canceled? && sub.ends_at&.future? %>
               Cancelada. Acesso até <%= l(sub.ends_at.to_date) %>.
+            <% elsif sub.courtesy? && @access.active? %>
+              Cortesia, sem cobrança. Vale até <%= l(sub.ends_at.to_date) %>.
             <% elsif sub.active? && @access.active? %>
               <%= money.(sub.price_cents) %>/mês ·
               <%= sub.card? ? "cartão, renova sozinho" : "Pix ou boleto, você renova" %> ·
@@ -48,7 +50,7 @@
           <% if sub.next_plan && sub.next_plan_at&.future? %>
             <p class="mt-1 text-sm text-slate-500">Muda para <%= sub.next_plan.name %> em <%= l(sub.next_plan_at.to_date) %>.</p>
           <% end %>
-          <% if sub.active? && !sub.card? && sub.ends_at && sub.ends_at < 5.days.from_now %>
+          <% if sub.active? && !sub.card? && !sub.courtesy? && sub.ends_at && sub.ends_at < 5.days.from_now %>
             <p class="mt-2 text-sm font-medium text-amber-700">Seu período vence em <%= l(sub.ends_at.to_date) %>. Pague o próximo mês abaixo.</p>
           <% end %>
         </div>
@@ -153,7 +155,7 @@
     <div class="text-sm text-slate-500">
       Seus dados são seus: <%= link_to "baixar meus lançamentos (planilha CSV)", workspace_financial_transactions_path(current_workspace, format: :csv), class: "text-teal-700 underline", data: { turbo: false } %>.
     </div>
-    <% if sub && (sub.active? || sub.past_due?) %>
+    <% if sub && (sub.active? || sub.past_due?) && !sub.courtesy? %>
       <%= button_to "Cancelar assinatura", cancel_workspace_billing_path(current_workspace),
             form: { data: { turbo_confirm: "Cancelar a assinatura? O acesso continua até o fim do período pago." } },
             class: "text-sm text-red-600 hover:underline bg-transparent cursor-pointer" %>

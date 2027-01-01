@@ -71,6 +71,9 @@ class Subscription < ApplicationRecord
 
   def card? = billing_method == "card" && mp_preapproval_id.present?
 
+  # Liberado pelo dono do Aionis, sem cobrança (Aionis::Billing::Courtesy).
+  def courtesy? = billing_method == "courtesy"
+
   private
 
   def review_bank_connections
