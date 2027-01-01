@@ -55,7 +55,7 @@ class Users::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Instruções de redefinição de senha", mail.subject
     assert_includes mail.body.decoded, "Criar senha nova"
     follow_redirect!
-    assert_includes response.body, "instruções sobre como redefinir sua senha"
+    assert_includes response.body, "Se o seu e-mail existir"
   end
 
   test "servidor de e-mail fora do ar vira aviso, não erro nem promessa" do
