@@ -55,6 +55,8 @@ module Aionis
 
           tx = build(status: status)
           tx.source_document_id = @document.id if tx
+          # CPF/CNPJ lido vira vínculo com o fornecedor/cliente.
+          CounterpartyLink.new(tx, @extraction).call if tx&.valid?
           Outcome.new(tx, tx.present? && tx.save)
         end
       end

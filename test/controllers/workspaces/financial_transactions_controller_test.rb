@@ -624,4 +624,77 @@ class Workspaces::FinancialTransactionsControllerTest < ActionDispatch::Integrat
     sugestao = Aionis::ClassificationEngine.for_transaction(tx).call
     assert_equal categoria.id, sugestao.category_id
   end
+
+  # "Editar antes de criar": o mesmo cadastro automático da confirmação na tela.
+  def read_document(tax_id: "11.222.333/0001-81")
+    doc = @workspace.documents.new(source: "web", status: "review")
+    doc.save!(validate: false)
+    doc.document_extractions.create!(
+      workspace: @workspace, status: "extracted", processor_name: "fiscal_xml_parser",
+      confidence_score: 100,
+      suggested_transaction_data: {
+        "amount_cents" => 15_000, "description" => "NF 123",
+        "counterparty_name_snapshot" => "Loja Nova", "counterparty_tax_id_snapshot" => tax_id
+      }
+    )
+    doc
+  end
+
+  def submit_from_document(doc, prefilled: nil, **attributes)
+    post workspace_financial_transactions_path(@workspace), params: {
+      prefilled_counterparty_id: prefilled,
+      financial_transaction: {
+        kind: "expense", description: "NF 123", amount_brl: "150,00", status: "confirmed",
+        document_id: doc.id, counterparty_id: "",
+        counterparty_name_snapshot: "Loja Nova",
+        counterparty_tax_id_snapshot: "11.222.333/0001-81", **attributes
+      }.compact
+    }.compact
+  end
+
+  test "editar antes de criar cadastra o fornecedor da nota" do
+    doc = read_document
+
+    get new_workspace_financial_transaction_path(@workspace, document_id: doc.id)
+    assert_match "Vamos cadastrar ao salvar", response.body
+
+    assert_difference -> { @workspace.counterparties.count }, 1 do
+      submit_from_document(doc)
+    end
+
+    cp = @workspace.counterparties.sole
+    assert_equal [ "Loja Nova", "supplier", "xml" ], [ cp.name, cp.kind, cp.tax_id_source ]
+    assert_equal cp, @workspace.financial_transactions.sole.counterparty
+  end
+
+  test "formulário com erro não deixa cadastro sobrando" do
+    doc = read_document
+
+    assert_no_difference -> { Counterparty.count } do
+      submit_from_document(doc, description: "")
+    end
+    assert_response :unprocessable_entity
+    assert_match "Vamos cadastrar ao salvar", response.body
+  end
+
+  test "cadastro sugerido que o usuário tirou não volta" do
+    cp  = @workspace.counterparties.create!(name: "Loja", kind: "supplier", tax_id: "11.222.333/0001-81")
+    doc = read_document
+
+    get new_workspace_financial_transaction_path(@workspace, document_id: doc.id)
+    assert_select "input[name=prefilled_counterparty_id][value=?]", cp.id.to_s
+
+    submit_from_document(doc, prefilled: cp.id)
+
+    assert_nil @workspace.financial_transactions.sole.counterparty_id
+  end
+
+  test "lançamento de nota sem CPF/CNPJ não cadastra ninguém" do
+    doc = read_document(tax_id: nil)
+
+    assert_no_difference -> { Counterparty.count } do
+      submit_from_document(doc, counterparty_tax_id_snapshot: "")
+    end
+    assert_nil @workspace.financial_transactions.sole.counterparty_id
+  end
 end

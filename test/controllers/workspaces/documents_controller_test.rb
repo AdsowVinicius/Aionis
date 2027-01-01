@@ -225,6 +225,18 @@ class Workspaces::DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to workspace_financial_transaction_path(@workspace, tx)
   end
 
+  test "POST confirm cadastra o fornecedor do CNPJ lido" do
+    doc = document_with_extraction
+    extraction = doc.document_extractions.first
+    extraction.update!(suggested_transaction_data: extraction.suggested_transaction_data
+                         .merge("counterparty_tax_id_snapshot" => "11.222.333/0001-81"))
+
+    assert_difference -> { @workspace.counterparties.count }, 1 do
+      post confirm_workspace_document_path(@workspace, doc)
+    end
+    assert_equal @workspace.counterparties.sole, FinancialTransaction.last.counterparty
+  end
+
   # 14. POST confirm sem valor não cria lançamento e volta para revisão
   test "POST confirm sem valor não cria lançamento" do
     doc = @workspace.documents.new(source: "web", status: "review")
