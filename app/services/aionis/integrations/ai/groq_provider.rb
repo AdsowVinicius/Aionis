@@ -37,6 +37,14 @@ module Aionis
           api_key.present?
         end
 
+        # Uma resposta de 1 token: listar modelos não acusa modelo bloqueado.
+        def health
+          return unavailable("IA não configurada") unless configured?
+
+          resp = post_raw(model: agent_model, max_tokens: 1, messages: [ { role: "user", content: "ok" } ])
+          resp.code.to_i == 200 ? Result.ok(provider: provider_key, data: {}) : failure(resp)
+        end
+
         def classify(context:)
           return unavailable("IA não configurada") unless configured?
 

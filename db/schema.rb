@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_000100) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -439,6 +439,14 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_000100) do
     t.index ["bank_transaction_id"], name: "index_reconciliation_matches_on_bank_transaction_id"
     t.index ["financial_transaction_id"], name: "index_reconciliation_matches_on_financial_transaction_id"
     t.index ["workspace_id"], name: "index_reconciliation_matches_on_workspace_id"
+  end
+
+  create_table "service_checks", force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "ok", default: false, null: false
+    t.string "detail"
+    t.datetime "checked_at", null: false
+    t.index ["name"], name: "index_service_checks_on_name", unique: true
   end
 
   create_table "subscriptions", force: :cascade do |t|

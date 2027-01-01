@@ -24,6 +24,13 @@ module Aionis
           api_key.present?
         end
 
+        def health
+          return unavailable("IA não configurada") unless configured?
+
+          resp = post_raw(model: agent_model, max_tokens: 1, messages: [ { role: "user", content: "ok" } ])
+          ok?(resp) ? Result.ok(provider: provider_key, data: {}) : failure(resp)
+        end
+
         def classify(context:)
           return unavailable("IA não configurada") unless configured?
 

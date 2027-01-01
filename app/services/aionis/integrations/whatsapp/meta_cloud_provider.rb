@@ -25,6 +25,18 @@ module Aionis
           app_secret.present?
         end
 
+        # Consulta o número na Meta, sem enviar nada a ninguém.
+        def health
+          cred = creds(nil)
+          return unavailable("Sem access_token/phone_number_id") unless cred[:access_token] && cred[:phone_number_id]
+
+          resp = get("#{base_url}/#{cred[:phone_number_id]}?fields=id", cred[:access_token])
+          return Result.ok(provider: provider_key, data: {}) if ok?(resp)
+
+          message = (JSON.parse(resp.body.to_s).dig("error", "message") rescue nil)
+          Result.error(provider: provider_key, message: "Meta respondeu #{resp.code}: #{message}")
+        end
+
         # --- Envio ---
 
         def send_text(to:, body:, instance: nil, credentials: nil)

@@ -28,6 +28,11 @@ module Aionis
         false
       end
 
+      # O serviço responde agora? Provedores com chave fazem uma chamada real.
+      def health
+        configured? ? Result.ok(provider: provider_key, data: {}) : unavailable
+      end
+
       private
 
       def unavailable(message = nil)

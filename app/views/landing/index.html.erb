@@ -34,7 +34,9 @@
     </div>
   <% end %>
 
-  <header class="sticky top-0 z-40 backdrop-blur bg-white/80 border-b border-black/5">
+  <% wa = service_live?(:whatsapp) %>
+<% ai = service_live?(:ai) %>
+<header class="sticky top-0 z-40 backdrop-blur bg-white/80 border-b border-black/5">
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="/" class="flex items-center" aria-label="Aionis Finance — início">
         <%= aionis_logo :full, css_class: "h-8 w-auto" %>
@@ -68,12 +70,17 @@
         <h1 class="font-display text-5xl md:text-[64px] leading-[1.02] tracking-tight">
           Pare de <span class="line-through text-rose/70 decoration-[3px]">perder dinheiro</span> com planilha bagunçada.
           <br>
-          <span class="text-teal">Manda no WhatsApp.</span> A IA organiza pra você.
+          <% if wa %><span class="text-teal">Manda no WhatsApp.</span> A IA organiza pra você.<% else %><span class="text-teal">Manda a foto da nota.</span> O Aionis organiza pra você.<% end %>
         </h1>
         <p class="mt-6 text-lg text-mist max-w-2xl leading-relaxed">
           Foto da nota vira lançamento, KPI e alerta em <b class="text-ink">menos de 30 segundos</b>.
           Sem digitação, sem ERP, sem planilha. Você manda — o Aionis organiza.
         </p>
+        <% unless wa %>
+          <p class="mt-3 inline-flex items-center gap-2 text-sm text-ink bg-[#FAF1DD] px-3 py-1.5 rounded-full">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Envio pelo WhatsApp em ativação. Hoje você envia pelo site.
+          </p>
+        <% end %>
         <form action="<%= new_user_registration_path %>" method="get" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl">
           <input type="email" name="email" required placeholder="seu@email.com"
                  class="flex-1 h-14 px-5 rounded-[14px] bg-white border border-black/10 focus:border-teal focus:ring-2 focus:ring-teal/30 outline-none text-base" />
@@ -93,7 +100,7 @@
           <div class="relative bg-white rounded-[28px] border border-black/5 shadow-card p-5">
             <div class="flex items-center gap-2 pb-4 border-b border-black/5">
               <div class="w-9 h-9 rounded-full bg-teal flex items-center justify-center text-white"><i data-lucide="message-circle" class="w-4 h-4"></i></div>
-              <div><div class="text-sm font-semibold">Aionis</div><div class="text-[11px] text-teal">online</div></div>
+              <div><div class="text-sm font-semibold">Aionis</div><div class="text-[11px] text-teal"><%= wa ? "online" : "WhatsApp em ativação" %></div></div>
             </div>
             <div class="flex justify-end mt-4">
               <div class="bg-[#E8F4EF] rounded-[16px] rounded-tr-sm px-3 py-2 text-sm max-w-[80%]">
@@ -149,7 +156,7 @@
         <% end %>
         <div class="mt-4 p-5 rounded-[14px] bg-ink text-white flex items-center gap-3">
           <i data-lucide="sparkles" class="w-5 h-5 text-teal"></i>
-          <div class="text-sm"><b class="text-teal">O Aionis ajuda a organizar isso</b> a partir do seu WhatsApp.</div>
+          <div class="text-sm"><b class="text-teal">O Aionis ajuda a organizar isso</b> <%= wa ? "a partir do seu WhatsApp." : "a partir das suas notas e comprovantes." %></div>
         </div>
       </div>
     </div>
@@ -163,8 +170,8 @@
     </div>
     <div class="grid md:grid-cols-3 gap-6">
       <% [
-        { n:"01", icon:"send",       title:"Envie a nota ou comprovante", text:"WhatsApp ou upload no portal. Foto, PDF ou XML de NF-e e NFC-e.", time:"5s" },
-        { n:"02", icon:"sparkles",   title:"A IA interpreta e classifica", text:"Identifica valor, fornecedor, categoria e gera o lançamento sozinha.", time:"15s" },
+        { n:"01", icon:"send",       title:"Envie a nota ou comprovante", text: "#{wa ? "WhatsApp ou upload no portal" : "Upload pelo portal (WhatsApp em ativação)"}. Foto, PDF ou XML de nota.", time:"5s" },
+        { n:"02", icon:"sparkles",   title: (ai ? "A IA interpreta e classifica" : "O Aionis lê e classifica"), text:"Identifica valor, fornecedor, categoria e gera o lançamento sozinha.", time:"15s" },
         { n:"03", icon:"bar-chart-3",title:"Acompanhe KPIs e alertas",     text:"Saúde financeira, fluxo de caixa e vencimentos no painel.", time:"tempo real" },
       ].each do |s| %>
         <div class="group relative bg-white border border-black/5 rounded-[20px] p-7 hover:border-teal/40 hover:shadow-card transition">
@@ -188,7 +195,7 @@
       <div class="rounded-[20px] border-2 border-teal p-7 bg-[#E8F4EF]/40 relative">
         <div class="absolute -top-3 left-7 bg-teal text-white text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full">Com Aionis</div>
         <div class="text-xs uppercase tracking-wider text-teal font-semibold mb-3">Depois do Aionis</div>
-        <% ["Menos digitação: a IA lê a nota","Vencimentos e atrasos à vista no painel","Lucro real em tempo real","Tudo arquivado e buscável"].each do |t| %>
+        <% [(ai ? "Menos digitação: a IA lê a nota" : "Menos digitação: a nota é lida sozinha"),"Vencimentos e atrasos à vista no painel","Lucro real em tempo real","Tudo arquivado e buscável"].each do |t| %>
           <div class="flex items-center gap-2 py-2 text-sm text-ink font-medium"><i data-lucide="check-circle-2" class="w-4 h-4 text-teal"></i> <%= t %></div>
         <% end %>
       </div>
@@ -212,8 +219,8 @@
           </tr></thead>
           <tbody>
             <% [
-              ["Envio por WhatsApp", true, false, false, false],
-              ["IA lê e classifica nota", true, false, false, false],
+              [wa ? "Envio por WhatsApp" : "Envio por WhatsApp (em ativação)", true, false, false, false],
+              [ai ? "IA lê e classifica nota" : "Lê e classifica a nota", true, false, false, false],
               ["Alertas de vencimento", true, false, true, false],
               ["KPIs em tempo real", true, false, true, false],
               ["Setup em 3 minutos", true, true, false, false],
@@ -245,7 +252,7 @@
       </div>
       <div class="lg:col-span-8 grid sm:grid-cols-2 gap-4">
         <% [
-          { icon:"zap",              t:"Menos digitação manual",     d:"A IA extrai dados do documento em segundos." },
+          { icon:"zap",              t:"Menos digitação manual",     d: (ai ? "A IA extrai dados do documento em segundos." : "Valor, data e fornecedor saem do próprio documento.") },
           { icon:"credit-card",      t:"Controle de contas a pagar", d:"Acompanhe vencimentos por status, valor e fornecedor." },
           { icon:"bell",             t:"Alertas de vencimento",      d:"O painel mostra o que está atrasado e o que vence nos próximos dias." },
           { icon:"bar-chart-3",      t:"Indicadores financeiros",    d:"Saúde financeira, fluxo de caixa e gastos por essencialidade." },
@@ -278,7 +285,7 @@
         end
       end %>
       <% [
-        { name: "CPF", key: "cpf", desc: "Para autônomos e pessoa física.", features: [ *limits.("cpf"), "Assistente IA", "Alertas de vencimento" ], badge: nil, highlight: false, icon: "user" },
+        { name: "CPF", key: "cpf", desc: "Para autônomos e pessoa física.", features: [ *limits.("cpf"), (ai ? "Assistente IA" : "Assistente IA (em ativação)"), "Alertas de vencimento" ], badge: nil, highlight: false, icon: "user" },
         { name: "MEI", key: "mei", desc: "Para microempreendedores individuais.", features: [ "Tudo do CPF", *limits.("mei"), "Contas a pagar/receber" ], badge: "Para o seu negócio", highlight: true, icon: "receipt" },
         { name: "Pro", key: "pro", desc: "Para pequenas empresas. Ainda não está à venda.", features: limits.("pro"), badge: "Em breve", highlight: false, icon: "building-2" },
       ].each do |p| %>
@@ -334,7 +341,7 @@
           { q:"Como funciona o preço de fundador?", a:"Os #{@founder_slots_total} primeiros assinantes pagam o preço de fundador por 12 meses. Depois vale o preço cheio, que aparece ao lado de cada plano." },
           { q:"Como funciona o teste grátis?", a:"#{trial["trial_days"]} dias, sem cartão, com até #{trial["trial_documents"]} documentos e #{trial["trial_messages"]} mensagens ao assistente. Depois disso, seus dados e o lançamento manual continuam; a leitura automática volta quando você assinar." },
           ({ q:"Como eu pago?", a:"Pelo Mercado Pago: no cartão, com renovação automática, ou com Pix ou boleto, um mês por vez." } if @billing_enabled),
-          { q:"Preciso instalar alguma coisa?", a:"Não. Funciona pelo WhatsApp e por um portal web. Envie a nota e confira o lançamento." },
+          { q:"Preciso instalar alguma coisa?", a: (wa ? "Não. Funciona pelo WhatsApp e por um portal web. Envie a nota e confira o lançamento." : "Não. Funciona no navegador do celular ou do computador. O envio pelo WhatsApp está em ativação.") },
           { q:"Funciona pra MEI E pra CPF na mesma conta?", a:"Sim. Você cria um espaço para o CPF e outro para o MEI na mesma conta, cada um com o seu plano. Cada número de WhatsApp fica ligado a um deles." },
           { q:"É seguro mandar minhas notas por WhatsApp?", a:"O site usa conexão criptografada (HTTPS) e o seu número de WhatsApp só é vinculado depois que você o confirma por código. Como os dados são tratados está na Política de Privacidade." },
           { q:"E se a IA classificar algo errado?", a:"Você revisa e corrige em um clique. A cada correção, a IA aprende seus padrões e fica mais precisa pra você." },

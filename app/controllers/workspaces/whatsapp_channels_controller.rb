@@ -7,7 +7,7 @@ module Workspaces
     def index
       @channels          = current_workspace.workspace_channels.order(created_at: :desc)
       @provider_key      = Aionis::Integrations.active_provider_key(:whatsapp)
-      @provider_ready    = Aionis::Integrations.configured?(:whatsapp)
+      @provider_ready    = Aionis::Integrations.configured?(:whatsapp) && ServiceCheck.live?(:whatsapp)
       @last_incoming_at  = current_workspace.incoming_messages.maximum(:received_at)
       @aionis_number     = aionis_number
     end

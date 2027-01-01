@@ -81,6 +81,13 @@
     <% end %>
   </section>
 
+  <% unless service_live?(:whatsapp) && service_live?(:ai) %>
+    <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+      <%= [ ("o envio pelo WhatsApp" unless service_live?(:whatsapp)), ("o assistente de IA" unless service_live?(:ai)) ].compact.to_sentence.upcase_first %>
+      <%= service_live?(:whatsapp) || service_live?(:ai) ? "está" : "estão" %> em ativação. Hoje funcionam o envio de documentos pelo site, a leitura automática, os lançamentos e os indicadores.
+    </p>
+  <% end %>
+
   <%# Planos %>
   <% if @enabled %>
     <div class="grid md:grid-cols-2 gap-4">

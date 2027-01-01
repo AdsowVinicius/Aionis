@@ -17,6 +17,12 @@ module ApplicationHelper
     end
   end
 
+  # WhatsApp e IA respondendo? Ver Aionis::ServiceHealth.
+  def service_live?(name)
+    @service_live ||= {}
+    @service_live.fetch(name) { @service_live[name] = ServiceCheck.live?(name) }
+  end
+
   # Dados reais do card de plano da sidebar (nil quando não há assinatura).
   def sidebar_plan
     return @sidebar_plan if defined?(@sidebar_plan)

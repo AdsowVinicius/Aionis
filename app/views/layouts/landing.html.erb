@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <% page_title       = content_for(:title).presence || "Aionis — Manda no WhatsApp, a IA organiza seu financeiro em 30s" %>
+  <% default_title    = service_live?(:whatsapp) ? "Aionis — Manda no WhatsApp, a IA organiza seu financeiro em 30s" : "Aionis — suas notas viram financeiro organizado" %>
+  <% page_title       = content_for(:title).presence || default_title %>
   <% page_description = content_for(:description).presence || "Notas e despesas viram lançamentos, KPIs e alertas em menos de 30 segundos. Sem digitação, sem ERP. Preço de fundador por tempo limitado." %>
   <title><%= page_title %></title>
   <meta name="description" content="<%= page_description %>">

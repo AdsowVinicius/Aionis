@@ -4,7 +4,7 @@ module Workspaces
   class ChatController < Workspaces::BaseController
     def show
       @messages      = current_workspace.agent_messages.for_channel("portal").chronological.last(50)
-      @agent_enabled = Aionis::Agent.enabled?
+      @agent_enabled = Aionis::Agent.enabled? && ServiceCheck.live?(:ai)
     end
 
     def create

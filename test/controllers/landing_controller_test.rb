@@ -10,6 +10,19 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_match(/Manda no WhatsApp/, response.body)
   end
 
+  test "com WhatsApp e IA fora do ar, a página avisa em vez de prometer" do
+    ServiceCheck.create!(name: "whatsapp", ok: false, checked_at: Time.current)
+    ServiceCheck.create!(name: "ai", ok: false, checked_at: Time.current)
+
+    get root_path
+
+    assert_response :success
+    assert_match "Envio pelo WhatsApp em ativação", response.body
+    assert_match "Assistente IA (em ativação)", response.body
+    assert_no_match(/Manda no WhatsApp/, response.body)
+    assert_no_match(/A IA organiza/, response.body)
+  end
+
   # Só entra na página o que o app faz; depoimento, só de cliente real.
   test "não anuncia o que o app não faz nem publica depoimento inventado" do
     get root_path
