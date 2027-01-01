@@ -9,18 +9,10 @@ class LegalController < ApplicationController
   layout "landing"
 
   def privacy
-    @legal = legal_config
+    @legal = Aionis::Legal.config
   end
 
   def terms
-    @legal = legal_config
-  end
-
-  private
-
-  def legal_config
-    YAML.load_file(Rails.root.join("config", "aionis", "legal.yml")) || {}
-  rescue Errno::ENOENT
-    {}
+    @legal = Aionis::Legal.config
   end
 end

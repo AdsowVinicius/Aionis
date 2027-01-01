@@ -37,6 +37,26 @@
     </p>
 
     <div class="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+      <% if current_workspace.owner_id == current_user.id %>
+        <%= link_to workspace_data_export_path(current_workspace), data: { turbo: false },
+              class: "flex items-center justify-between gap-4 py-3 group" do %>
+          <span>
+            <span class="block text-sm font-medium text-slate-700 group-hover:text-slate-900">Baixar meus dados</span>
+            <span class="block text-xs text-slate-500">Lançamentos, fornecedores, categorias, lista de documentos e mensagens deste espaço (arquivo JSON)</span>
+          </span>
+          <span class="text-xs text-slate-400 group-hover:text-slate-600 whitespace-nowrap">Baixar ↓</span>
+        <% end %>
+      <% end %>
+
+      <%= link_to edit_user_registration_path,
+            class: "flex items-center justify-between gap-4 py-3 group" do %>
+        <span>
+          <span class="block text-sm font-medium text-slate-700 group-hover:text-slate-900">Minha conta</span>
+          <span class="block text-xs text-slate-500">Nome, e-mail, senha e exclusão da conta</span>
+        </span>
+        <span class="text-xs text-slate-400 group-hover:text-slate-600 whitespace-nowrap">Abrir →</span>
+      <% end %>
+
       <%= link_to privacy_policy_path, target: "_blank", rel: "noopener",
             class: "flex items-center justify-between gap-4 py-3 group" do %>
         <span>

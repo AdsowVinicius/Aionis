@@ -58,4 +58,14 @@ class LegalControllerTest < ActionDispatch::IntegrationTest
     assert_match(/direitos/i, response.body)
     assert_match(/transferência internacional/i, response.body)
   end
+
+  test "descreve hospedagem, cópias, pagamento, extrato e teste grátis como são" do
+    get privacy_policy_path
+
+    assert_no_match(/Railway/, response.body)
+    [ "Hostinger", "HMAC", "cópia criptografada guardada fora do servidor", "Mercado Pago", "OFX",
+      "com o seu consentimento", "Anthropic ou Groq", "Minha conta" ].each do |trecho|
+      assert_includes response.body.squish, trecho
+    end
+  end
 end

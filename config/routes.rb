@@ -28,6 +28,7 @@ Rails.application.routes.draw do
         member do
           post  :trigger
           get   :review
+          get   :file   # arquivo original, só para quem é do espaço
           post  :confirm
         end
       end
@@ -52,6 +53,7 @@ Rails.application.routes.draw do
         end
       end
       resource :settings,    only: :show
+      resource :data_export, only: :show # "Baixar meus dados" (LGPD)
       resource :billing,     only: :show, controller: "billing" do
         post :checkout
         post :refresh

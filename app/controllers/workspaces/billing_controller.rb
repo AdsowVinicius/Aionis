@@ -20,7 +20,7 @@ module Workspaces
                            alert: "Para assinar, aceite os Termos de Uso."
       end
 
-      current_user.update_columns(terms_accepted_at: Time.current, terms_version: terms_version)
+      current_user.update_columns(terms_accepted_at: Time.current, terms_version: Aionis::Legal.terms_version)
       outcome = Aionis::Billing::Checkout.call(
         workspace: current_workspace,
         plan: Plan.find_by(slug: params[:plan]),
@@ -69,10 +69,6 @@ module Workspaces
 
       Aionis::Billing::Sync.subscription(params[:preapproval_id]) if params[:preapproval_id].present?
       Aionis::Billing::Sync.payment(params[:payment_id]) if params[:payment_id].to_s.match?(/\A\d+\z/)
-    end
-
-    def terms_version
-      YAML.load_file(Rails.root.join("config", "aionis", "legal.yml"))["terms_updated_at"].to_s
     end
   end
 end

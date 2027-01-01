@@ -28,7 +28,7 @@ module Aionis
 
         @verification = NumberVerification.call(from: @data["from"], text: @data["text"])
         @workspace = @verification&.workspace || find_workspace
-        return log("remetente não cadastrado: #{@data['from']}") unless @workspace
+        return log("remetente não cadastrado (final #{@data['from'].to_s.last(4)})") unless @workspace
 
         @channel = WorkspaceChannel.provision(@workspace, provider: @provider)
         @channel.touch_event!
