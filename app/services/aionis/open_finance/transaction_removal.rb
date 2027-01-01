@@ -11,7 +11,11 @@ module Aionis
         scope = BankTransaction.where(workspace_id: consent.workspace_id, api_key: ids,
                                       bank_account_id: consent.bank_accounts.select(:id))
         scope.to_a.each do |transaction|
-          transaction.ofx_key ? transaction.update!(api_key: nil) : transaction.destroy!
+          next transaction.update!(api_key: nil) if transaction.ofx_key
+
+          # A baixa dada por essa linha sai junto, senão a mesma parte conta duas vezes.
+          transaction.reconciliation_matches.each { |match| Settlement.undo(match) }
+          transaction.destroy!
         end.size
       end
     end

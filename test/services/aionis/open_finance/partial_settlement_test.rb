@@ -85,6 +85,26 @@ class Aionis::OpenFinance::PartialSettlementTest < ActiveSupport::TestCase
     assert_equal 88_000, cash
   end
 
+  test "CNPJ no lugar do nome não faz o banco citar a conta" do
+    bill(description: "Venda", counterparty_name_snapshot: "CNPJ 12.345.678/0001-90")
+
+    assert_nil reconcile(bank(4_500, description: "PIX CNPJ 99.888.777/0001-11"))
+  end
+
+  test "linha apagada pelo banco devolve à conta o que ela tinha pago" do
+    conta = bill
+    line  = bank(30_000)
+    line.update!(api_key: "p9")
+    Review.confirm(reconcile(line), mode: "partial")
+    assert_equal 30_000, conta.reload.paid_cents
+
+    Aionis::OpenFinance::TransactionRemoval.call(@consent, [ "p9" ])
+
+    assert_nil conta.reload.paid_cents
+    assert conta.settlement_open?
+    assert_equal 0, cash
+  end
+
   test "perto da data e quase o mesmo valor vira sugestão mesmo sem o banco citar a conta" do
     bill
 

@@ -139,7 +139,8 @@ module Aionis
 
       def cites?(ft)
         words = tokens("#{ft.description} #{ft.counterparty_name_snapshot} #{ft.counterparty&.name}")
-        ((tokens(@bt.description) & words) - WEAK_WORDS).any?
+        # Número solto e "CNPJ"/"CPF" (cadastro sem nome legível) não identificam ninguém.
+        ((tokens(@bt.description) & words) - WEAK_WORDS).any? { |word| !word.match?(/\A(\d+|cnpj)\z/) }
       end
 
       def score_for(ft)
