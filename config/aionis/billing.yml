@@ -1,6 +1,10 @@
 # Regras de cobrança (preços e limites ficam em plans.yml).
+# O teste é pequeno de propósito: cada mensagem e cada leitura por IA custam.
 trial_days: 14
-trial_documents: 20
-trial_messages: 60
+trial_documents: 10
+trial_messages: 30
+# Teto de mensagens de TODOS os testes somados no mês: estourou, o assistente do
+# teste pausa até o mês virar (assinantes não são afetados).
+trial_budget_messages_month: 2500
 founder_slots: 50
 founder_months: 12

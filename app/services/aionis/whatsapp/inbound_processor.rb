@@ -93,6 +93,7 @@ module Aionis
       # Só o que custa dinheiro é barrado; a mensagem atual já está contada.
       def over_plan?
         access = Aionis::Billing::Access.new(@workspace)
+        return true if access.trial_phone_reused?
         return true unless access.allows?(:messages, counted: true)
 
         @incoming.kind.in?(%w[document image]) && !access.allows?(:documents)
@@ -102,7 +103,8 @@ module Aionis
       def answer_blocked
         warned = @channel.outgoing_messages.where(created_at: 1.day.ago..)
                          .where("body LIKE ?", "#{Aionis::Whatsapp::Responder::BLOCKED_PREFIX}%").exists?
-        Aionis::Whatsapp::Responder.reply(incoming: @incoming, kind: :blocked) unless warned
+        kind = Aionis::Billing::Access.new(@workspace).trial_phone_reused? ? :trial_used : :blocked
+        Aionis::Whatsapp::Responder.reply(incoming: @incoming, kind: kind) unless warned
         @incoming.processed!
       end
 

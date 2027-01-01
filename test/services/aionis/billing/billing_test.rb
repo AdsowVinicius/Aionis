@@ -36,8 +36,8 @@ class Aionis::BillingTest < ActiveSupport::TestCase
   test "teste grátis é um por pessoa, com os limites do teste" do
     assert access.allows?(:documents)
     assert subscription.trial?
-    assert_equal 20, access.limit(:documents)
-    assert_equal 60, access.limit(:messages)
+    assert_equal 10, access.limit(:documents)
+    assert_equal 30, access.limit(:messages)
 
     outro = Workspace.create!(name: "Casa", kind: "cpf", owner: @user)
     refute Aionis::Billing::Access.new(outro).allows?(:documents)
@@ -60,7 +60,7 @@ class Aionis::BillingTest < ActiveSupport::TestCase
 
   test "limite do teste conta os documentos enviados" do
     assert access.allows?(:documents)
-    20.times { @workspace.documents.new(source: "web", status: "pending").save!(validate: false) }
+    10.times { @workspace.documents.new(source: "web", status: "pending").save!(validate: false) }
     refute access.allows?(:documents)
     assert access.allows?(:documents, counted: true)
   end
@@ -306,7 +306,7 @@ class Aionis::BillingTest < ActiveSupport::TestCase
 
   test "apagar o documento não devolve a cota" do
     assert access.allows?(:documents)
-    20.times { @workspace.documents.new(source: "web", status: "pending").save!(validate: false) }
+    10.times { @workspace.documents.new(source: "web", status: "pending").save!(validate: false) }
 
     @workspace.documents.destroy_all
 

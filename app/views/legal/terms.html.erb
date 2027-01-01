@@ -21,7 +21,9 @@
     <section>
       <h2>3. Teste, preços e limites</h2>
       <ul>
-        <li>Teste grátis de 14 dias, sem cartão, com até 20 documentos e 60 mensagens. Um por pessoa.</li>
+        <li>Teste grátis de <%= Aionis::Billing.config["trial_days"] %> dias, sem cartão, com até <%= Aionis::Billing.config["trial_documents"] %> documentos e <%= Aionis::Billing.config["trial_messages"] %> mensagens.
+        Um por pessoa e por número de WhatsApp. Se a procura pelos testes passar da capacidade do mês, o assistente
+        do teste pode pausar antes do limite; envio pelo site e lançamento manual continuam.</li>
         <li>Preços e limites mensais são os mostrados no momento da compra. Documento é cada arquivo lido;
         mensagem é cada mensagem enviada ao assistente, no WhatsApp ou no site. Pedir para ler de novo um
         arquivo já lido conta outra vez; excluir o arquivo não devolve o limite.</li>

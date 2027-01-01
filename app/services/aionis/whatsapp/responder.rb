@@ -63,6 +63,9 @@ module Aionis
         when :blocked
           "#{BLOCKED_PREFIX}: o teste terminou ou o limite do plano foi atingido. " \
             "Seus dados continuam salvos. Veja \"Plano e pagamento\" em https://aionisfinance.com.br"
+        when :trial_used
+          "#{BLOCKED_PREFIX}: este número já usou o teste grátis em outra conta. " \
+            "Escolha um plano em https://aionisfinance.com.br para usar o WhatsApp."
         when :audio_unsupported
           "Recebi seu áudio! Por enquanto só processo comprovantes em foto (JPG/PNG) ou PDF."
         when :number_verified

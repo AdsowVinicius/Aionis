@@ -35,7 +35,9 @@ module Aionis
                                          whatsapp_verification_sent_at: nil, updated_at: Time.current)
         return Outcome.new(:invalid, nil) if confirmed.zero?
 
-        Outcome.new(:verified, workspace.reload)
+        workspace.reload
+        TrialPhone.claim!(workspace)
+        Outcome.new(:verified, workspace)
       rescue ActiveRecord::RecordNotUnique
         Outcome.new(:taken, workspace)
       end

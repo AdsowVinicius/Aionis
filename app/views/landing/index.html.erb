@@ -329,9 +329,10 @@
         <h2 class="font-display text-4xl md:text-5xl">Tirando as dúvidas reais.</h2>
       </div>
       <div class="space-y-3">
-        <% [
+      <% trial = Aionis::Billing.config %>
+      <% [
           { q:"Como funciona o preço de fundador?", a:"Os #{@founder_slots_total} primeiros assinantes pagam o preço de fundador por 12 meses. Depois vale o preço cheio, que aparece ao lado de cada plano." },
-          { q:"Como funciona o teste grátis?", a:"14 dias, sem cartão, com até 20 documentos e 60 mensagens ao assistente. Depois disso, seus dados e o lançamento manual continuam; a leitura automática volta quando você assinar." },
+          { q:"Como funciona o teste grátis?", a:"#{trial["trial_days"]} dias, sem cartão, com até #{trial["trial_documents"]} documentos e #{trial["trial_messages"]} mensagens ao assistente. Depois disso, seus dados e o lançamento manual continuam; a leitura automática volta quando você assinar." },
           ({ q:"Como eu pago?", a:"Pelo Mercado Pago: no cartão, com renovação automática, ou com Pix ou boleto, um mês por vez." } if @billing_enabled),
           { q:"Preciso instalar alguma coisa?", a:"Não. Funciona pelo WhatsApp e por um portal web. Envie a nota e confira o lançamento." },
           { q:"Funciona pra MEI E pra CPF na mesma conta?", a:"Sim. Você cria um espaço para o CPF e outro para o MEI na mesma conta, cada um com o seu plano. Cada número de WhatsApp fica ligado a um deles." },
