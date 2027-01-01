@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_210001) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -447,6 +447,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_210001) do
     t.string "status", default: "active", null: false
     t.integer "founder_price_cents"
     t.boolean "self_service", default: true, null: false
+    t.string "segment"
     t.index ["slug"], name: "index_plans_on_slug", unique: true
     t.index ["status"], name: "index_plans_on_status"
   end

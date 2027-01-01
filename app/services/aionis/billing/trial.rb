@@ -5,12 +5,14 @@ module Aionis
     # Garante a assinatura do workspace. O teste grátis é um por PESSOA: criar
     # outro workspace (ou apagar e recriar) não começa um teste novo.
     class Trial
-      PLAN_FOR_KIND = { "cpf" => "cpf", "mei" => "mei", "empresa" => "mei" }.freeze
+      PLAN_FOR_KIND = { "cpf" => "cpf", "mei" => "mei", "empresa" => "empresa" }.freeze
 
       def self.ensure!(workspace)
         return workspace.subscription if workspace.subscription
 
-        plan = Plan.find_by(slug: PLAN_FOR_KIND[workspace.kind])
+        # Sem o plano do perfil cadastrado, vale o mais barato: sem assinatura
+        # nenhuma, nada seria limitado.
+        plan = Plan.find_by(slug: PLAN_FOR_KIND[workspace.kind]) || Plan.for_sale.first
         return nil unless plan
 
         owner = workspace.owner

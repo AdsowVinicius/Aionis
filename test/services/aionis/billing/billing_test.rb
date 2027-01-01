@@ -8,7 +8,8 @@ class Aionis::BillingTest < ActiveSupport::TestCase
     create_plans!
     enable_billing!
     @user = create_user!
-    @workspace = Workspace.create!(name: "Loja", kind: "mei", owner: @user)
+    # Perfil CPF: pode comprar o dele e os maiores, então dá para subir e descer.
+    @workspace = Workspace.create!(name: "Loja", kind: "cpf", owner: @user)
   end
 
   teardown { Aionis::Integrations.reset! }
@@ -291,8 +292,8 @@ class Aionis::BillingTest < ActiveSupport::TestCase
     end
   end
 
-  test "Pro não é vendido pela internet" do
-    outcome = checkout!(@workspace, Plan.find_by!(slug: "pro"), "card")
+  test "Gestão não é vendido pela internet" do
+    outcome = checkout!(@workspace, Plan.find_by!(slug: "gestao"), "card")
 
     assert_equal "Este plano não está à venda.", outcome.error
   end
@@ -420,5 +421,20 @@ class Aionis::BillingOwnerTestPriceTest < ActiveSupport::TestCase
     checkout!(@workspace, @mei, "card")
 
     assert_operator @workspace.billing_checkouts.order(:id).last.amount_cents, :>, 100
+  end
+
+  test "empresa não assina plano de pessoa física nem de MEI" do
+    empresa = Workspace.create!(name: "Firma", kind: "empresa", owner: create_user!)
+
+    assert_equal "Este plano não serve para este tipo de espaço.", checkout!(empresa, Plan.find_by!(slug: "cpf"), "card").error
+    mei = Workspace.create!(name: "Oficina", kind: "mei", owner: create_user!)
+    assert_equal "Este plano não serve para este tipo de espaço.", checkout!(mei, Plan.find_by!(slug: "cpf_plus"), "card").error
+    assert_nil checkout!(mei, Plan.find_by!(slug: "empresa"), "card").error
+  end
+
+  test "teste grátis de empresa começa no plano de empresa" do
+    empresa = Workspace.create!(name: "Firma", kind: "empresa", owner: create_user!)
+
+    assert_equal "empresa", Aionis::Billing::Trial.ensure!(empresa).plan.slug
   end
 end

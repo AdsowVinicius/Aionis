@@ -14,6 +14,7 @@ plans_config.each do |slug, attrs|
   novo = plan.new_record?
   plan.assign_attributes(
     name:                      attrs["name"],
+    segment:                   attrs["segment"],
     monthly_price_cents:       attrs["monthly_price_cents"],
     setup_fee_cents:           attrs["setup_fee_cents"] || 0,
     max_documents_month:       attrs["max_documents_month"],

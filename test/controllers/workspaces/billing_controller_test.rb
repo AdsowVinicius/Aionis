@@ -14,9 +14,9 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
 
   teardown { Aionis::Integrations.reset! }
 
-  def owner_with_workspace
+  def owner_with_workspace(kind: "mei")
     @user = create_user!
-    @workspace = Workspace.create!(name: "Loja", kind: "mei", owner: @user)
+    @workspace = Workspace.create!(name: "Loja", kind: kind, owner: @user)
     sign_in @user
   end
 
@@ -73,7 +73,7 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "pix confirmado na volta libera o plano e aparece no histórico" do
-    owner_with_workspace
+    owner_with_workspace(kind: "cpf")
     post checkout_workspace_billing_path(@workspace),
          params: { plan: "cpf", method_kind: "pix", payer_email: "a@t.test", accept_terms: "1" }
     checkout = @workspace.billing_checkouts.last
@@ -197,5 +197,30 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "59.619.431/0001-83"
+  end
+
+  test "a tela mostra os planos do perfil e guarda os maiores recolhidos" do
+    owner_with_workspace
+
+    get workspace_billing_path(@workspace)
+
+    assert_select "h3", "Aionis MEI"
+    assert_select "h3", "Aionis MEI Plus"
+    assert_select "details h3", "Aionis Empresa"
+    assert_select "details h3", "Aionis Empresa Plus"
+    assert_select "h3", { text: "Aionis CPF", count: 0 }
+  end
+
+  test "plano escolhido que não serve para o perfil dá lugar ao do perfil" do
+    get new_user_registration_path(plan: "cpf", email: "firma@t.test")
+    post user_registration_path, params: { user: { name: "Firma", email: "firma@t.test", terms_of_service: "1",
+                                                   password: "senha1234", password_confirmation: "senha1234" } }
+    get new_workspace_path
+    assert_select "select[name='workspace[kind]'] option[selected][value=cpf]"
+
+    post workspaces_path, params: { workspace: { name: "Firma", kind: "empresa" } }
+
+    workspace = User.find_by!(email: "firma@t.test").workspaces.first
+    assert_redirected_to workspace_billing_path(workspace, plan: "empresa")
   end
 end

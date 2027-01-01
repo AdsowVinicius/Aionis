@@ -38,8 +38,9 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
 
   test "preços e limites são os do app, sem taxa de implantação" do
     get root_path
-    [ "50 documentos/mês", "150 documentos/mês", "500 documentos/mês",
-      "150 mensagens ao assistente/mês", "400 mensagens ao assistente/mês", "1.000 mensagens ao assistente/mês" ].each do |limite|
+    [ "50 documentos/mês", "120 documentos/mês", "150 documentos/mês", "350 documentos/mês", "500 documentos/mês", "1.200 documentos/mês",
+      "150 mensagens ao assistente/mês", "300 mensagens ao assistente/mês", "400 mensagens ao assistente/mês",
+      "800 mensagens ao assistente/mês", "900 mensagens ao assistente/mês", "1.600 mensagens ao assistente/mês" ].each do |limite|
       assert_select "li span", { text: limite, count: 1 }, limite
     end
     plans = YAML.load_file(Rails.root.join("config/aionis/plans.yml"))
@@ -47,8 +48,13 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "R$ 49,90"
     assert_includes response.body, "R$ 59,90"
     assert_equal 1990, plans["cpf"]["founder_price_cents"]
-    assert_select "p", { text: "Sem taxa de implantação", count: 2 }
-    refute_includes response.body, "R$ 197" # Pro ainda não está à venda
+    assert_select "p", { text: "Sem taxa de implantação", count: 6 }
+    [ "R$ 39,90", "R$ 89,90", "R$ 119,90", "R$ 199,90" ].each { |preco| assert_includes response.body, preco }
+    refute_includes response.body, "R$ 497" # Gestão não é vendido pela internet
+    %w[cpf cpf_plus mei mei_plus empresa empresa_plus].each do |slug|
+      assert_select "a[href=?]", new_user_registration_path(plan: slug), minimum: 1
+    end
+    assert_select "input[name=perfil][type=radio]", count: 3
     refute_includes response.body, "ilimitado"
     refute_includes response.body, "pra sempre"
     assert_select "a[href=?]", new_user_registration_path(plan: "mei"), minimum: 1

@@ -9,7 +9,8 @@ module Workspaces
       @enabled      = Aionis::Billing.enabled?
       @access       = Aionis::Billing::Access.new(current_workspace)
       @subscription = @access.subscription
-      @plans        = Plan.for_sale.to_a
+      @plans, @other_plans = Plan.for_sale.to_a.select { |p| p.available_to?(current_workspace.kind) }
+                                 .partition { |p| p.segment.blank? || p.segment == current_workspace.kind }
       @payments     = current_workspace.billing_payments.includes(:plan).order(paid_at: :desc).limit(12)
       @chosen       = params[:plan]
     end

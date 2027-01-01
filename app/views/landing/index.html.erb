@@ -71,7 +71,7 @@
         </button>
       </form>
       <ul class="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70">
-        <% [ "Sem cartão de crédito", "Cancele quando quiser", "Para MEI e para o seu CPF" ].each do |item| %>
+        <% [ "Sem cartão de crédito", "Cancele quando quiser", "Para CPF, MEI e pequena empresa" ].each do |item| %>
           <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-teal"></i> <%= item %></li>
         <% end %>
       </ul>
@@ -280,46 +280,61 @@
           "#{number_with_delimiter(@plans[key][field], delimiter: ".")} #{label}"
         end
       end %>
-      <div class="mt-12 grid md:grid-cols-3 gap-5 items-stretch">
-        <% [
-          { name: "CPF", key: "cpf", desc: "Para autônomos e pessoa física.", features: [ *limits.("cpf"), "Contas a pagar e receber", "Extrato do banco (OFX)", (ai ? "Assistente IA" : "Assistente IA (em ativação)") ], badge: nil, highlight: false },
-          { name: "MEI", key: "mei", desc: "Para o caixa do microempreendedor.", features: [ "Tudo do CPF", *limits.("mei") ], badge: "Para o seu negócio", highlight: true },
-          { name: "Pro", key: "pro", desc: "Para pequenas empresas. Ainda não está à venda.", features: limits.("pro"), badge: "Em breve", highlight: false },
-        ].each do |p| %>
-          <% plan = @plans[p[:key]] %>
-          <% for_sale = plan.fetch("self_service", true) %>
-          <% discounted = for_sale && founder && plan["founder_price_cents"] %>
-          <div class="relative flex flex-col rounded-3xl p-7 border <%= p[:highlight] ? "bg-ink text-white border-ink shadow-plan" : "bg-white border-black/10" %>">
-            <% if p[:badge] %>
-              <span class="absolute -top-3 left-7 text-xs font-bold px-3 py-1 rounded-full <%= p[:highlight] ? "bg-teal text-ink" : "bg-ink text-white" %>"><%= p[:badge] %></span>
+      <% segments = [
+        { key: "cpf", tab: "CPF", plans: [
+          { name: "CPF", key: "cpf", desc: "Para autônomos e pessoa física.", features: [ *limits.("cpf"), "Contas a pagar e receber", "Extrato do banco (OFX)", (ai ? "Assistente IA" : "Assistente IA (em ativação)") ] },
+          { name: "CPF Plus", key: "cpf_plus", desc: "Para quem registra quase todo gasto.", features: [ "Tudo do CPF", *limits.("cpf_plus") ] } ] },
+        { key: "mei", tab: "MEI", plans: [
+          { name: "MEI", key: "mei", desc: "Para o caixa do microempreendedor.", features: [ "Tudo do CPF", *limits.("mei") ], badge: "Para o seu negócio" },
+          { name: "MEI Plus", key: "mei_plus", desc: "Para oficina, lanchonete ou revenda com muito movimento.", features: [ "Tudo do MEI", *limits.("mei_plus") ] } ] },
+        { key: "empresa", tab: "Empresa", plans: [
+          { name: "Empresa", key: "empresa", desc: "Para pequena empresa com uma pessoa no financeiro.", features: [ "Tudo do MEI", *limits.("empresa") ] },
+          { name: "Empresa Plus", key: "empresa_plus", desc: "Para quem tem muitas notas de compra por mês.", features: [ "Tudo da Empresa", *limits.("empresa_plus") ] } ] }
+      ] %>
+      <%# Abas sem JavaScript: os três grupos estão na página e o botão marcado mostra o seu. %>
+      <div class="group/planos mt-10">
+        <fieldset class="mx-auto flex w-fit gap-1 rounded-full bg-white border border-black/10 p-1">
+          <legend class="sr-only">Escolha o seu perfil</legend>
+          <% segments.each do |segment| %>
+            <label class="cursor-pointer">
+              <input type="radio" name="perfil" id="perfil-<%= segment[:key] %>" class="peer sr-only" <%= "checked" if segment[:key] == "mei" %>>
+              <span class="flex min-h-11 items-center rounded-full px-5 sm:px-7 text-sm font-semibold text-mist peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"><%= segment[:tab] %></span>
+            </label>
+          <% end %>
+        </fieldset>
+        <% shown = { "cpf" => "group-has-[#perfil-cpf:checked]/planos:grid", "mei" => "group-has-[#perfil-mei:checked]/planos:grid", "empresa" => "group-has-[#perfil-empresa:checked]/planos:grid" } %>
+        <% segments.each do |segment| %>
+          <div class="hidden <%= shown[segment[:key]] %> mt-10 max-w-3xl mx-auto md:grid-cols-2 gap-5 items-stretch">
+            <% segment[:plans].each_with_index do |p, index| %>
+              <% plan = @plans[p[:key]] %>
+              <% discounted = founder && plan["founder_price_cents"] %>
+              <% highlight = index.zero? %>
+              <div class="relative flex flex-col rounded-3xl p-7 border <%= "mt-5 md:mt-0" if index.positive? %> <%= highlight ? "bg-ink text-white border-ink shadow-plan" : "bg-white border-black/10" %>">
+                <% if p[:badge] %>
+                  <span class="absolute -top-3 left-7 text-xs font-bold px-3 py-1 rounded-full bg-teal text-ink"><%= p[:badge] %></span>
+                <% end %>
+                <h3 class="font-display font-bold text-2xl"><%= p[:name] %></h3>
+                <p class="mt-1 text-sm <%= highlight ? "text-white/70" : "text-mist" %>"><%= p[:desc] %></p>
+                <div class="mt-6 flex items-baseline gap-1.5">
+                  <span class="font-display font-extrabold text-4xl tabular-nums"><%= money.(discounted ? plan["founder_price_cents"] : plan["monthly_price_cents"]) %></span>
+                  <span class="text-sm <%= highlight ? "text-white/70" : "text-mist" %>">/mês</span>
+                </div>
+                <% if discounted %>
+                  <p class="mt-1 text-sm tabular-nums <%= highlight ? "text-white/60" : "text-mist" %>">Preço cheio: <%= money.(plan["monthly_price_cents"]) %>/mês</p>
+                <% end %>
+                <p class="mt-1 text-sm <%= highlight ? "text-white/60" : "text-mist" %>">Sem taxa de implantação</p>
+                <ul class="mt-6 space-y-3 flex-1">
+                  <% p[:features].each do |feature| %>
+                    <li class="flex items-start gap-2.5 text-sm"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 <%= highlight ? "text-teal" : "text-brand" %>"></i><span><%= feature %></span></li>
+                  <% end %>
+                </ul>
+                <a href="<%= new_user_registration_path(plan: p[:key]) %>" class="mt-8 h-12 <%= highlight ? primary : "#{button} border border-ink/20 text-ink hover:bg-cream" %>"><%= cta %></a>
+              </div>
             <% end %>
-            <h3 class="font-display font-bold text-2xl"><%= p[:name] %></h3>
-            <p class="mt-1 text-sm <%= p[:highlight] ? "text-white/70" : "text-mist" %>"><%= p[:desc] %></p>
-            <div class="mt-6 flex items-baseline gap-1.5">
-              <% if for_sale %>
-                <span class="font-display font-extrabold text-4xl tabular-nums"><%= money.(discounted ? plan["founder_price_cents"] : plan["monthly_price_cents"]) %></span>
-                <span class="text-sm <%= p[:highlight] ? "text-white/70" : "text-mist" %>">/mês</span>
-              <% else %>
-                <span class="font-display font-extrabold text-4xl">Em breve</span>
-              <% end %>
-            </div>
-            <% if discounted %>
-              <p class="mt-1 text-sm tabular-nums <%= p[:highlight] ? "text-white/60" : "text-mist" %>">Preço cheio: <%= money.(plan["monthly_price_cents"]) %>/mês</p>
-            <% end %>
-            <% if for_sale %>
-              <p class="mt-1 text-sm <%= p[:highlight] ? "text-white/60" : "text-mist" %>">Sem taxa de implantação</p>
-            <% end %>
-            <ul class="mt-6 space-y-3 flex-1">
-              <% p[:features].each do |feature| %>
-                <li class="flex items-start gap-2.5 text-sm"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 <%= p[:highlight] ? "text-teal" : "text-brand" %>"></i><span><%= feature %></span></li>
-              <% end %>
-            </ul>
-            <% href = for_sale ? new_user_registration_path(plan: p[:key]) : "mailto:#{@contact_email}?subject=Lista%20de%20espera%20Aionis%20Pro" %>
-            <a href="<%= href %>" class="mt-8 h-12 <%= p[:highlight] ? primary : "#{button} border border-ink/20 text-ink hover:bg-cream" %>"><%= for_sale ? cta : "Quero ser avisado" %></a>
           </div>
         <% end %>
       </div>
-      <p class="mt-6 text-center text-sm text-mist">Cada espaço (CPF ou MEI) tem o seu plano. Documento é cada arquivo lido; mensagem é cada mensagem que você envia ao assistente.</p>
+      <p class="mt-6 text-center text-sm text-mist">Cada espaço (CPF, MEI ou empresa) tem o seu plano. Documento é cada arquivo lido; mensagem é cada mensagem que você envia ao assistente.</p>
     </div>
   </section>
 

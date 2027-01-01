@@ -10,7 +10,9 @@ class WorkspacesController < ApplicationController
   end
 
   def new
-    @workspace = Workspace.new
+    # Quem clicou num plano na página de vendas já chega com o perfil marcado.
+    segment = Plan.find_by(slug: session[:chosen_plan])&.segment
+    @workspace = Workspace.new(kind: segment)
   end
 
   def create
@@ -20,6 +22,7 @@ class WorkspacesController < ApplicationController
       Aionis::Billing::Trial.ensure!(@workspace) if Aionis::Billing.enabled?
       # O cadastro termina na escolha do plano: o clicado na venda ou o do tipo do espaço.
       chosen = session.delete(:chosen_plan)
+      chosen = nil unless Plan.find_by(slug: chosen)&.available_to?(@workspace.kind)
       chosen ||= Aionis::Billing::Trial::PLAN_FOR_KIND[@workspace.kind] if Aionis::Billing.enabled?
       target = chosen ? workspace_billing_path(@workspace, plan: chosen) : workspace_dashboard_path(@workspace)
       redirect_to target, notice: "Workspace criado com sucesso."

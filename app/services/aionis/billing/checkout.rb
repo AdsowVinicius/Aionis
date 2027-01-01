@@ -19,6 +19,7 @@ module Aionis
       def call
         return fail_with("O pagamento online ainda não está ativo.") unless Billing.enabled?
         return fail_with("Este plano não está à venda.") unless @plan && Plan.for_sale.include?(@plan)
+        return fail_with("Este plano não serve para este tipo de espaço.") unless @plan.available_to?(@workspace.kind)
         return fail_with("Escolha a forma de pagamento.") unless BillingCheckout::METHODS.include?(@method)
         return fail_with("Informe um e-mail válido.") unless @payer_email.match?(URI::MailTo::EMAIL_REGEXP)
 

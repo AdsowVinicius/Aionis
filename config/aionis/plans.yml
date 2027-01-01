@@ -5,9 +5,13 @@
 # documento = cada arquivo lido; mensagem = cada mensagem enviada ao assistente
 # (WhatsApp ou chat do site). Uma foto no WhatsApp conta como as duas.
 # self_service: false = não é vendido pela internet.
+# segment: perfil do plano. Quem é de um perfil compra o seu ou um maior
+# (CPF < MEI < Empresa), nunca um menor.
+
 
 cpf:
   name: "Aionis CPF"
+  segment: "cpf"
   monthly_price_cents: 2490
   founder_price_cents: 1990
   setup_fee_cents: 0
@@ -20,8 +24,24 @@ cpf:
   self_service: true
   status: "active"
 
+cpf_plus:
+  name: "Aionis CPF Plus"
+  segment: "cpf"
+  monthly_price_cents: 3990
+  founder_price_cents: 3290
+  setup_fee_cents: 0
+  max_documents_month: 120
+  max_whatsapp_messages_month: 300
+  max_users: 1
+  includes_email_channel: false
+  includes_kpi_advanced: false
+  includes_open_finance: false
+  self_service: true
+  status: "active"
+
 mei:
   name: "Aionis MEI"
+  segment: "mei"
   monthly_price_cents: 5990
   founder_price_cents: 4990
   setup_fee_cents: 0
@@ -34,21 +54,54 @@ mei:
   self_service: true
   status: "active"
 
-pro:
-  name: "Aionis Pro"
-  monthly_price_cents: 19700
+mei_plus:
+  name: "Aionis MEI Plus"
+  segment: "mei"
+  monthly_price_cents: 8990
+  founder_price_cents: 7990
   setup_fee_cents: 0
-  max_documents_month: 500
-  max_whatsapp_messages_month: 1000
+  max_documents_month: 350
+  max_whatsapp_messages_month: 800
   max_users: 1
   includes_email_channel: false
-  includes_kpi_advanced: true
+  includes_kpi_advanced: false
   includes_open_finance: false
-  self_service: false
+  self_service: true
+  status: "active"
+
+empresa:
+  name: "Aionis Empresa"
+  segment: "empresa"
+  monthly_price_cents: 11990
+  founder_price_cents: 9990
+  setup_fee_cents: 0
+  max_documents_month: 500
+  max_whatsapp_messages_month: 900
+  max_users: 1
+  includes_email_channel: false
+  includes_kpi_advanced: false
+  includes_open_finance: false
+  self_service: true
+  status: "active"
+
+empresa_plus:
+  name: "Aionis Empresa Plus"
+  segment: "empresa"
+  monthly_price_cents: 19990
+  founder_price_cents: 16990
+  setup_fee_cents: 0
+  max_documents_month: 1200
+  max_whatsapp_messages_month: 1600
+  max_users: 1
+  includes_email_channel: false
+  includes_kpi_advanced: false
+  includes_open_finance: false
+  self_service: true
   status: "active"
 
 gestao:
   name: "Aionis Gestão"
+  segment: "empresa"
   monthly_price_cents: 49700
   setup_fee_cents: 0
   max_documents_month: 1500

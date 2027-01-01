@@ -19,7 +19,9 @@ class ApplicationController < ActionController::Base
 
   # Plano clicado na página de vendas: segue até o pagamento depois do cadastro.
   def remember_chosen_plan
-    session[:chosen_plan] = params[:plan] if request.get? && %w[cpf mei].include?(params[:plan])
+    return unless request.get? && params[:plan].present?
+
+    session[:chosen_plan] = params[:plan] if Plan.for_sale.exists?(slug: params[:plan].to_s)
   end
 
   # Disponibiliza o usuário atual para a auditoria (concern Auditable / AuditLog),

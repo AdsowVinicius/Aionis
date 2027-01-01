@@ -1,0 +1,34 @@
+<%# Cartão de um plano com os botões de pagamento. locals: plan, sub, money, chosen. %>
+<% price = Aionis::Billing.price_for(sub, plan) %>
+<section class="bg-white rounded-xl border p-6 <%= chosen == plan.slug ? "border-teal-600 ring-1 ring-teal-600" : "border-slate-200" %>">
+  <h3 class="text-base font-semibold text-slate-800"><%= plan.name %></h3>
+  <div class="mt-2 flex items-baseline gap-2">
+    <span class="text-2xl font-bold text-slate-900"><%= money.(price) %></span>
+    <span class="text-xs text-slate-500">/mês</span>
+  </div>
+  <% if price < plan.monthly_price_cents %>
+    <p class="text-xs text-slate-500">Preço de fundador por 12 meses. Depois, <%= money.(plan.monthly_price_cents) %>.</p>
+  <% end %>
+  <ul class="mt-3 text-sm text-slate-600 space-y-1">
+    <li><%= number_with_delimiter(plan.max_documents_month, delimiter: ".") %> documentos por mês</li>
+    <li><%= number_with_delimiter(plan.max_whatsapp_messages_month, delimiter: ".") %> mensagens ao assistente por mês</li>
+    <li>Sem taxa de implantação</li>
+  </ul>
+
+  <%= form_with url: checkout_workspace_billing_path(current_workspace), method: :post, data: { turbo: false }, class: "mt-4 space-y-3" do %>
+    <%= hidden_field_tag :plan, plan.slug, id: nil %>
+    <label class="block text-xs text-slate-500">E-mail da sua conta no Mercado Pago
+      <%= email_field_tag :payer_email, current_user.email, id: nil, required: true,
+            class: "mt-1 block w-full rounded-lg border-0 py-2 px-3 text-sm text-slate-900 ring-1 ring-inset ring-slate-300" %>
+    </label>
+    <label class="flex items-start gap-2 text-xs text-slate-600">
+      <%= check_box_tag :accept_terms, "1", false, id: nil, required: true, class: "mt-0.5" %>
+      <span>Li e aceito os <%= link_to "Termos de Uso", terms_path, target: "_blank", rel: "noopener", class: "text-teal-700 underline" %> e a <%= link_to "Política de Privacidade", privacy_policy_path, target: "_blank", rel: "noopener", class: "text-teal-700 underline" %>.</span>
+    </label>
+    <button type="submit" name="method_kind" value="card" class="w-full h-10 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer">Assinar no cartão (renova sozinho)</button>
+    <button type="submit" name="method_kind" value="pix" class="w-full h-10 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Pagar um mês com Pix ou boleto</button>
+    <% if (test_price = Aionis::Billing.test_price_for(current_workspace)) %>
+      <p class="text-xs font-medium text-amber-700">Teste do dono: neste botão você paga <%= money.(test_price) %>. O cliente vê e paga o preço normal.</p>
+    <% end %>
+  <% end %>
+</section>
