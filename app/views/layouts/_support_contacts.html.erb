@@ -1,0 +1,15 @@
+<%# Contatos de suporte de config/aionis/legal.yml. O email_off impede o
+    Cloudflare de esconder o endereço. %>
+<ul class="space-y-1">
+  <li>
+    E-mail:
+    <!--email_off--><%= mail_to Aionis::Support.email, class: "text-teal-600 hover:underline break-all" %><!--/email_off-->
+  </li>
+  <% if Aionis::Support.whatsapp_url %>
+    <li>
+      WhatsApp:
+      <%= link_to Aionis::Support.whatsapp, Aionis::Support.whatsapp_url,
+            target: "_blank", rel: "noopener", class: "text-teal-600 hover:underline" %>
+    </li>
+  <% end %>
+</ul>

@@ -26,6 +26,10 @@ contact_email: "contato@aionissolutions.com.br"
 # Número de WhatsApp do Aionis (o bot), exibido como canal de contato.
 whatsapp_number: "+55 11 92564-7469"
 
+# WhatsApp de atendimento humano, mostrado em "Ajuda". Vazio: só o e-mail.
+# Não use o número do robô aqui.
+support_whatsapp: ""
+
 # Domínio público do produto.
 domain: "aionisfinance.com.br"
 

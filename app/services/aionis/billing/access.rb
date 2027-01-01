@@ -45,6 +45,12 @@ module Aionis
         @workspace.billing_usage_events.where(kind: kind.to_s, created_at: since..).count
       end
 
+      # Consumo de todos os testes grátis no mês (usado no teto e no painel).
+      def self.trial_usage_this_month
+        BillingUsageEvent.where(created_at: Time.current.beginning_of_month..)
+                         .where(workspace_id: Subscription.trial.select(:workspace_id))
+      end
+
       private
 
       # Teto somado de todos os testes no mês: protege o caixa de abuso.
@@ -52,8 +58,7 @@ module Aionis
         budget = Billing.config["trial_budget_messages_month"]
         return false unless budget
 
-        spent = BillingUsageEvent.where(kind: "messages", created_at: Time.current.beginning_of_month..)
-                                 .where(workspace_id: Subscription.trial.select(:workspace_id)).count
+        spent = self.class.trial_usage_this_month.where(kind: "messages").count
         counted ? spent > budget : spent >= budget
       end
     end
