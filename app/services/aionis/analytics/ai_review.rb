@@ -17,7 +17,11 @@ module Aionis
         No máximo 90 palavras. Não use outra formatação.
       TXT
 
-      def self.available? = Aionis::Integrations.ai.configured?
+      # A análise usa a Anthropic: sem a chave dela, o botão não aparece.
+      def self.available?
+        ai = Aionis::Integrations.ai
+        ai.configured? && ai.provider_key == "anthropic"
+      end
 
       def initialize(workspace, subject:, numbers:)
         @workspace = workspace

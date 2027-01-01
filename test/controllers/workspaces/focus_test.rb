@@ -13,6 +13,7 @@ class Workspaces::FocusTest < ActionDispatch::IntegrationTest
     end
 
     def configured? = true
+    def provider_key = "anthropic"
 
     def chat(messages:, **)
       @prompts << messages.first[:content]
