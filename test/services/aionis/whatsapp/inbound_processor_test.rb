@@ -43,6 +43,22 @@ class Aionis::Whatsapp::InboundProcessorTest < ActiveSupport::TestCase
 
   teardown { Aionis::Integrations.reset! }
 
+  test "teste vencido: não lê o documento e avisa uma única vez" do
+    paid = Object.new
+    def paid.configured? = true
+    Aionis::Integrations.override(:payments, paid)
+    Plan.create!(name: "Aionis MEI", slug: "mei", monthly_price_cents: 5990)
+    @user.update!(trial_started_at: 30.days.ago)
+
+    assert_no_difference "Document.count" do
+      run_inbound(media_inbound(id: "B1"))
+      run_inbound(media_inbound(id: "B2"))
+    end
+
+    avisos = @channel.outgoing_messages.where("body LIKE ?", "#{Aionis::Whatsapp::Responder::BLOCKED_PREFIX}%")
+    assert_equal 1, avisos.count
+  end
+
   def media_inbound(id: "M1", type: "image")
     {
       "event" => "message", "type" => type, "wa_message_id" => id, "from" => "5511999",

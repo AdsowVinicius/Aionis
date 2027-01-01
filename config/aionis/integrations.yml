@@ -35,6 +35,17 @@ default: &default
       verify_token:    "<%= ENV['META_VERIFY_TOKEN'] %>"
       graph_version:   "<%= ENV.fetch('META_GRAPH_VERSION', 'v21.0') %>"
 
+  payments:
+    # Cobrança das assinaturas do Aionis. Ligue com PAYMENTS_PROVIDER=mercado_pago.
+    # Sem isso nada é cobrado nem bloqueado (beta aberto).
+    provider: "<%= ENV.fetch('PAYMENTS_PROVIDER', 'null') %>"
+    providers:
+      mercado_pago: "Aionis::Integrations::Payments::MercadoPagoProvider"
+    settings:
+      access_token:   "<%= ENV['MERCADOPAGO_ACCESS_TOKEN'] %>"
+      webhook_secret: "<%= ENV['MERCADOPAGO_WEBHOOK_SECRET'] %>"
+      timeout:        "<%= ENV.fetch('MERCADOPAGO_TIMEOUT', '15') %>"
+
   open_finance:
     # Ative com OPEN_FINANCE_PROVIDER=pluggy. Belvo/Quanto ficam prontos para
     # plugar (basta implementar a classe e apontar aqui).
@@ -79,7 +90,7 @@ default: &default
       # via proxy). Vazio = endpoint oficial do provedor escolhido.
       base_url: "<%= ENV['AI_BASE_URL'] %>"
       # Modelo: em branco = default DO PROVEDOR ATIVO (anthropic ->
-      # claude-haiku-4-5; groq -> llama-3.3-70b-versatile). Assim trocar de
+      # claude-haiku-4-5; groq -> openai/gpt-oss-120b). Assim trocar de
       # provedor não exige mexer no modelo.
       model:        "<%= ENV['AI_MODEL'] %>"
       max_tokens:   "<%= ENV.fetch('AI_MAX_TOKENS', '400') %>"

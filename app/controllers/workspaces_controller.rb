@@ -17,7 +17,10 @@ class WorkspacesController < ApplicationController
     @workspace = Workspace.new(workspace_params)
     @workspace.owner = current_user
     if @workspace.save
-      redirect_to workspace_dashboard_path(@workspace), notice: "Workspace criado com sucesso."
+      Aionis::Billing::Trial.ensure!(@workspace) if Aionis::Billing.enabled?
+      chosen = session.delete(:chosen_plan)
+      target = chosen ? workspace_billing_path(@workspace, plan: chosen) : workspace_dashboard_path(@workspace)
+      redirect_to target, notice: "Workspace criado com sucesso."
     else
       render :new, status: :unprocessable_entity
     end

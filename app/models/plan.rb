@@ -3,6 +3,8 @@ class Plan < ApplicationRecord
 
   enum :status, { active: "active", coming_soon: "coming_soon", archived: "archived" }
 
+  scope :for_sale, -> { active.where(self_service: true).order(:monthly_price_cents) }
+
   validates :name, :slug, :status, presence: true
   validates :slug, uniqueness: true
   validates :monthly_price_cents, presence: true, numericality: { greater_than_or_equal_to: 0 }

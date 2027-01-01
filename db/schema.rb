@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -139,6 +139,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
     t.index ["financial_transaction_id"], name: "index_bank_transactions_on_financial_transaction_id"
     t.index ["reconciliation_status"], name: "index_bank_transactions_on_reconciliation_status"
     t.index ["workspace_id"], name: "index_bank_transactions_on_workspace_id"
+  end
+
+  create_table "billing_checkouts", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.bigint "subscription_id", null: false
+    t.bigint "plan_id", null: false
+    t.string "payment_method", null: false
+    t.integer "amount_cents", null: false
+    t.string "status", default: "pending", null: false
+    t.string "provider_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["plan_id"], name: "index_billing_checkouts_on_plan_id"
+    t.index ["provider_id"], name: "index_billing_checkouts_on_provider_id"
+    t.index ["subscription_id"], name: "index_billing_checkouts_on_subscription_id"
+    t.index ["workspace_id"], name: "index_billing_checkouts_on_workspace_id"
+  end
+
+  create_table "billing_payments", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.bigint "subscription_id", null: false
+    t.bigint "plan_id", null: false
+    t.string "mp_payment_id", null: false
+    t.integer "amount_cents", null: false
+    t.string "status", null: false
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mp_payment_id"], name: "index_billing_payments_on_mp_payment_id", unique: true
+    t.index ["plan_id"], name: "index_billing_payments_on_plan_id"
+    t.index ["subscription_id"], name: "index_billing_payments_on_subscription_id"
+    t.index ["workspace_id"], name: "index_billing_payments_on_workspace_id"
   end
 
   create_table "categories", force: :cascade do |t|
@@ -381,6 +413,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
     t.string "slug", null: false
     t.string "status", default: "active", null: false
     t.datetime "updated_at", null: false
+    t.integer "founder_price_cents"
+    t.boolean "self_service", default: true, null: false
     t.index ["slug"], name: "index_plans_on_slug", unique: true
     t.index ["status"], name: "index_plans_on_status"
   end
@@ -409,9 +443,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
     t.datetime "trial_ends_at"
     t.datetime "updated_at", null: false
     t.bigint "workspace_id", null: false
+    t.integer "price_cents"
+    t.string "billing_method"
+    t.datetime "founder_until"
+    t.string "mp_preapproval_id"
+    t.datetime "canceled_at"
+    t.bigint "next_plan_id"
+    t.datetime "next_plan_at"
+    t.index ["mp_preapproval_id"], name: "index_subscriptions_on_mp_preapproval_id", unique: true
+    t.index ["next_plan_id"], name: "index_subscriptions_on_next_plan_id"
     t.index ["plan_id"], name: "index_subscriptions_on_plan_id"
     t.index ["workspace_id", "status"], name: "index_subscriptions_on_workspace_id_and_status"
-    t.index ["workspace_id"], name: "index_subscriptions_on_workspace_id"
+    t.index ["workspace_id"], name: "index_subscriptions_on_workspace_id", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -423,6 +466,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.datetime "updated_at", null: false
+    t.datetime "trial_started_at"
+    t.datetime "terms_accepted_at"
+    t.string "terms_version"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -497,6 +543,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "agent_messages", "workspaces"
+  add_foreign_key "billing_checkouts", "plans"
+  add_foreign_key "billing_checkouts", "subscriptions"
+  add_foreign_key "billing_checkouts", "workspaces"
+  add_foreign_key "billing_payments", "plans"
+  add_foreign_key "billing_payments", "subscriptions"
+  add_foreign_key "billing_payments", "workspaces"
   add_foreign_key "categories", "workspaces"
   add_foreign_key "category_rules", "workspaces"
   add_foreign_key "counterparties", "workspaces"
@@ -505,6 +557,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120100) do
   add_foreign_key "documents", "workspaces"
   add_foreign_key "financial_transactions", "workspaces"
   add_foreign_key "subscriptions", "plans"
+  add_foreign_key "subscriptions", "plans", column: "next_plan_id"
   add_foreign_key "subscriptions", "workspaces"
   add_foreign_key "workspace_memories", "workspaces"
   add_foreign_key "workspace_users", "users"

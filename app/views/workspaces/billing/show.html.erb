@@ -1,0 +1,144 @@
+<% content_for :title, "Plano e pagamento — #{current_workspace.name}" %>
+<% content_for :page_title, "Plano e pagamento" %>
+
+<% money = ->(cents) { number_to_currency(cents.to_i / 100.0, unit: "R$", separator: ",", delimiter: ".", format: "%u %n") } %>
+<% sub = @subscription %>
+
+<div class="mx-auto max-w-4xl space-y-6">
+
+  <%# Situação atual %>
+  <section class="bg-white rounded-xl border border-slate-200 p-6">
+    <% if !@enabled %>
+      <h2 class="text-base font-semibold text-slate-800">Beta aberto</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        O pagamento online ainda não está ativo. Por enquanto nada é cobrado nem limitado.
+      </p>
+    <% elsif sub.nil? %>
+      <p class="text-sm text-slate-500">Nenhuma assinatura ainda.</p>
+    <% else %>
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-800">
+            <% if sub.trial? && @access.active? %>
+              Teste grátis: <%= pluralize(sub.trial_days_left, "dia restante", "dias restantes") %>
+            <% elsif sub.trial? || sub.expired? %>
+              Sem assinatura ativa
+            <% else %>
+              <%= sub.effective_plan.name %>
+            <% end %>
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            <% if sub.canceled? && sub.ends_at&.future? %>
+              Cancelada. Acesso até <%= l(sub.ends_at.to_date) %>.
+            <% elsif sub.active? && @access.active? %>
+              <%= money.(sub.price_cents) %>/mês ·
+              <%= sub.card? ? "cartão, renova sozinho" : "Pix ou boleto, você renova" %> ·
+              <%= sub.card? ? "próxima cobrança" : "vale até" %> em <%= l(sub.ends_at.to_date) %>
+              <% if sub.founder_until&.future? %> · preço de fundador até <%= l(sub.founder_until.to_date) %><% end %>
+            <% elsif sub.past_due? %>
+              O último pagamento não foi aprovado. Assine de novo para não perder a leitura automática.
+            <% elsif !@access.active? %>
+              A leitura automática e o assistente estão pausados. Seus dados e o lançamento manual continuam.
+            <% end %>
+          </p>
+          <% if sub.next_plan && sub.next_plan_at&.future? %>
+            <p class="mt-1 text-sm text-slate-500">Muda para <%= sub.next_plan.name %> em <%= l(sub.next_plan_at.to_date) %>.</p>
+          <% end %>
+          <% if sub.active? && !sub.card? && sub.ends_at && sub.ends_at < 5.days.from_now %>
+            <p class="mt-2 text-sm font-medium text-amber-700">Seu período vence em <%= l(sub.ends_at.to_date) %>. Pague o próximo mês abaixo.</p>
+          <% end %>
+        </div>
+        <div class="flex gap-2">
+          <%= button_to "Atualizar situação", refresh_workspace_billing_path(current_workspace),
+                class: "h-9 px-3 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 cursor-pointer" %>
+        </div>
+      </div>
+
+      <% if @access.active? %>
+        <div class="mt-5 grid sm:grid-cols-2 gap-4">
+          <% { documents: "Documentos lidos", messages: "Mensagens ao assistente" }.each do |kind, label| %>
+            <% used = @access.used(kind); limit = @access.limit(kind) %>
+            <div>
+              <div class="flex justify-between text-sm text-slate-600">
+                <span><%= label %></span><span class="font-medium"><%= used %> de <%= limit %></span>
+              </div>
+              <div class="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full <%= used * 100 >= limit * 80 ? "bg-amber-500" : "bg-teal-600" %>" style="width: <%= [ (used * 100.0 / limit).round, 100 ].min %>%"></div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+        <p class="mt-2 text-xs text-slate-400"><%= sub.trial? ? "Contados desde o início do teste." : "Contados neste mês." %></p>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%# Planos %>
+  <% if @enabled %>
+    <div class="grid md:grid-cols-2 gap-4">
+      <% @plans.each do |plan| %>
+        <% price = Aionis::Billing.price_for(sub, plan) %>
+        <section class="bg-white rounded-xl border p-6 <%= @chosen == plan.slug ? "border-teal-600 ring-1 ring-teal-600" : "border-slate-200" %>">
+          <h3 class="text-base font-semibold text-slate-800"><%= plan.name %></h3>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900"><%= money.(price) %></span>
+            <span class="text-xs text-slate-500">/mês</span>
+          </div>
+          <% if price < plan.monthly_price_cents %>
+            <p class="text-xs text-slate-500">Preço de fundador por 12 meses. Depois, <%= money.(plan.monthly_price_cents) %>.</p>
+          <% end %>
+          <ul class="mt-3 text-sm text-slate-600 space-y-1">
+            <li><%= number_with_delimiter(plan.max_documents_month, delimiter: ".") %> documentos por mês</li>
+            <li><%= number_with_delimiter(plan.max_whatsapp_messages_month, delimiter: ".") %> mensagens ao assistente por mês</li>
+            <li>Sem taxa de implantação</li>
+          </ul>
+
+          <%= form_with url: checkout_workspace_billing_path(current_workspace), method: :post, data: { turbo: false }, class: "mt-4 space-y-3" do %>
+            <%= hidden_field_tag :plan, plan.slug, id: nil %>
+            <label class="block text-xs text-slate-500">E-mail da sua conta no Mercado Pago
+              <%= email_field_tag :payer_email, current_user.email, id: nil, required: true,
+                    class: "mt-1 block w-full rounded-lg border-0 py-2 px-3 text-sm text-slate-900 ring-1 ring-inset ring-slate-300" %>
+            </label>
+            <label class="flex items-start gap-2 text-xs text-slate-600">
+              <%= check_box_tag :accept_terms, "1", false, id: nil, required: true, class: "mt-0.5" %>
+              <span>Li e aceito os <%= link_to "Termos de Uso", terms_path, target: "_blank", rel: "noopener", class: "text-teal-700 underline" %> e a <%= link_to "Política de Privacidade", privacy_policy_path, target: "_blank", rel: "noopener", class: "text-teal-700 underline" %>.</span>
+            </label>
+            <button type="submit" name="method_kind" value="card" class="w-full h-10 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer">Assinar no cartão (renova sozinho)</button>
+            <button type="submit" name="method_kind" value="pix" class="w-full h-10 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold cursor-pointer">Pagar um mês com Pix ou boleto</button>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+    <p class="text-xs text-slate-500">
+      O pagamento é feito na página do Mercado Pago; o Aionis não vê os dados do seu cartão.
+      Você pode desistir em até 7 dias da compra e receber o valor de volta.
+    </p>
+  <% end %>
+
+  <% if @payments.any? %>
+    <section class="bg-white rounded-xl border border-slate-200 p-6">
+      <h3 class="text-sm font-semibold text-slate-700">Pagamentos</h3>
+      <table class="mt-3 w-full text-sm">
+        <% @payments.each do |payment| %>
+          <tr class="border-t border-slate-100">
+            <td class="py-2"><%= l(payment.paid_at.to_date) if payment.paid_at %></td>
+            <td class="py-2"><%= payment.plan.name %></td>
+            <td class="py-2 text-right"><%= money.(payment.amount_cents) %></td>
+            <td class="py-2 text-right text-slate-500"><%= payment.refunded? ? "Devolvido" : "Pago" %></td>
+          </tr>
+        <% end %>
+      </table>
+    </section>
+  <% end %>
+
+  <section class="bg-white rounded-xl border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="text-sm text-slate-500">
+      Seus dados são seus: <%= link_to "baixar meus lançamentos (planilha CSV)", workspace_financial_transactions_path(current_workspace, format: :csv), class: "text-teal-700 underline", data: { turbo: false } %>.
+    </div>
+    <% if sub && (sub.active? || sub.past_due?) %>
+      <%= button_to "Cancelar assinatura", cancel_workspace_billing_path(current_workspace),
+            form: { data: { turbo_confirm: "Cancelar a assinatura? O acesso continua até o fim do período pago." } },
+            class: "text-sm text-red-600 hover:underline bg-transparent cursor-pointer" %>
+    <% end %>
+  </section>
+</div>

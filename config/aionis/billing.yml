@@ -1,0 +1,6 @@
+# Regras de cobrança (preços e limites ficam em plans.yml).
+trial_days: 14
+trial_documents: 20
+trial_messages: 60
+founder_slots: 50
+founder_months: 12

@@ -32,6 +32,11 @@ module Workspaces
 
       @transactions = @transactions.order(transacted_on: :desc, created_at: :desc)
 
+      if request.format.csv?
+        return send_data Aionis::Exports::TransactionsCsv.call(@transactions),
+                         filename: "aionis-lancamentos-#{Date.current}.csv", type: "text/csv; charset=utf-8"
+      end
+
       # Resumo sempre sobre todos os lançamentos do workspace (sem filtros)
       base = current_workspace.financial_transactions
       @summary_income_cents  = base.where(kind: "income").sum(:amount_cents)

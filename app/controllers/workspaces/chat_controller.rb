@@ -13,6 +13,11 @@ module Workspaces
         redirect_to workspace_chat_path(current_workspace) and return
       end
 
+      unless Aionis::Billing::Access.new(current_workspace).allows?(:messages)
+        redirect_to workspace_billing_path(current_workspace),
+                    alert: "O assistente está pausado: o teste terminou ou o limite do plano foi atingido." and return
+      end
+
       @reply = Aionis::Agent::Conversation.call(
         workspace: current_workspace,
         message:   message,

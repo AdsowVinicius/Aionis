@@ -1,0 +1,68 @@
+<% content_for :title, "Termos de Uso — Aionis" %>
+<% content_for :description, "Condições para usar e assinar o Aionis." %>
+
+<main class="max-w-3xl mx-auto px-6 py-16">
+  <a href="/" class="text-sm text-mist hover:text-ink">← Início</a>
+  <h1 class="font-display text-4xl mt-4">Termos de Uso</h1>
+  <p class="text-sm text-mist mt-2">Atualizado em <%= l(Date.parse(@legal["terms_updated_at"].to_s)) %>.</p>
+
+  <div class="mt-8 space-y-6 text-sm leading-relaxed text-ink [&_h2]:font-display [&_h2]:text-lg [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-5">
+    <section>
+      <h2>1. Quem oferece</h2>
+      <p><%= @legal["company_name"] %>, CNPJ <%= @legal["company_tax_id"] %>, <%= @legal["company_address"] %>.
+      Contato: <a class="underline" href="mailto:<%= @legal["contact_email"] %>"><%= @legal["contact_email"] %></a>.</p>
+    </section>
+    <section>
+      <h2>2. O que o Aionis faz</h2>
+      <p>Organiza o financeiro de pessoa física, MEI e pequena empresa a partir de lançamentos e documentos que
+      você envia pelo site ou pelo WhatsApp. A leitura é automática e pode errar: confira os lançamentos.
+      O Aionis não é contabilidade, não emite nota fiscal, não apura nem paga impostos e não movimenta dinheiro.</p>
+    </section>
+    <section>
+      <h2>3. Teste, preços e limites</h2>
+      <ul>
+        <li>Teste grátis de 14 dias, sem cartão, com até 20 documentos e 60 mensagens. Um por pessoa.</li>
+        <li>Preços e limites mensais são os mostrados no momento da compra. Documento é cada arquivo lido;
+        mensagem é cada mensagem enviada ao assistente, no WhatsApp ou no site.</li>
+        <li>Ao atingir o limite, a leitura automática e o assistente pausam até o mês seguinte ou a troca de plano.
+        Não há cobrança por excesso. Consulta e lançamento manual continuam.</li>
+        <li>O preço de fundador, quando oferecido, vale por 12 meses; depois passa ao preço cheio informado na compra.</li>
+        <li>Ao trocar para um plano maior, o tempo já pago vira dias do plano novo, na proporção dos preços.
+        Ao trocar para um plano menor, a troca vale quando o período pago terminar.</li>
+        <li>Cada espaço (pessoa física, MEI ou empresa) tem o seu próprio plano.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>4. Pagamento</h2>
+      <p>Processado pelo Mercado Pago. No cartão a assinatura renova todo mês até você cancelar. No Pix ou boleto
+      cada pagamento vale um mês e não há renovação automática.</p>
+    </section>
+    <section>
+      <h2>5. Cancelamento e devolução</h2>
+      <ul>
+        <li>Cancele quando quiser em "Plano e pagamento", sem multa. O acesso continua até o fim do período pago.</li>
+        <li>Em até 7 dias da compra você pode desistir e receber de volta o que pagou (Código de Defesa do
+        Consumidor, art. 49). Peça pelo e-mail de contato.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>6. Seus dados</h2>
+      <p>Os dados são seus e podem ser baixados ou excluídos. O tratamento está na
+      <%= link_to "Política de Privacidade", privacy_policy_path, class: "underline" %>.</p>
+    </section>
+    <section>
+      <h2>7. Uso correto</h2>
+      <p>Envie apenas documentos seus ou que você tenha direito de usar. Contas usadas para fraude ou para
+      sobrecarregar o serviço podem ser suspensas, com devolução do período pago e não usado.</p>
+    </section>
+    <section>
+      <h2>8. Disponibilidade e mudanças</h2>
+      <p>O serviço pode ficar indisponível por manutenção ou falha de fornecedores (WhatsApp, inteligência
+      artificial, hospedagem). Mudanças nestes termos ou nos preços são avisadas antes e não alteram o período já pago.</p>
+    </section>
+    <section>
+      <h2>9. Foro</h2>
+      <p>Lei brasileira. Fica eleito o foro do domicílio do consumidor.</p>
+    </section>
+  </div>
+</main>

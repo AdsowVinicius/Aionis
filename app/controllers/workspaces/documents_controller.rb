@@ -21,6 +21,8 @@ module Workspaces
     end
 
     def trigger
+      return blocked unless billing_access.active?
+
       ProcessDocumentJob.perform_later(@document.id)
       redirect_to workspace_document_path(current_workspace, @document),
                   notice: "Documento enviado para processamento."
@@ -69,6 +71,8 @@ module Workspaces
     end
 
     def create
+      return blocked unless billing_access.allows?(:documents)
+
       @document = current_workspace.documents.new(document_params)
       @document.source = "web"
       @document.status = "pending"
@@ -89,6 +93,13 @@ module Workspaces
     end
 
     private
+
+    def billing_access = Aionis::Billing::Access.new(current_workspace)
+
+    def blocked
+      redirect_to workspace_billing_path(current_workspace),
+                  alert: "A leitura automática está pausada: o teste terminou ou o limite do plano foi atingido."
+    end
 
     def set_document
       @document = current_workspace.documents.find(params[:id])

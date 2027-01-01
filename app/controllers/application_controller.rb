@@ -7,6 +7,7 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :set_audit_context
+  before_action :remember_chosen_plan, if: :devise_controller?
 
   layout :choose_layout
 
@@ -15,6 +16,11 @@ class ApplicationController < ActionController::Base
   helper_method :current_workspace
 
   private
+
+  # Plano clicado na página de vendas: segue até o pagamento depois do cadastro.
+  def remember_chosen_plan
+    session[:chosen_plan] = params[:plan] if request.get? && %w[cpf mei].include?(params[:plan])
+  end
 
   # Disponibiliza o usuário atual para a auditoria (concern Auditable / AuditLog),
   # sem acoplar os models ao controller.

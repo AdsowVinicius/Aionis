@@ -23,35 +23,36 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "mailto:contato@aionissolutions.com.br"
   end
 
-  test "limites e implantação dos planos são os do app" do
+  test "preços e limites são os do app, sem taxa de implantação" do
     get root_path
-    # plans.yml: CPF 50 documentos, MEI 150, Pro 500
     [ "50 documentos/mês", "150 documentos/mês", "500 documentos/mês",
-      "150 mensagens de WhatsApp/mês", "400 mensagens de WhatsApp/mês", "1.500 mensagens de WhatsApp/mês" ].each do |limite|
+      "150 mensagens ao assistente/mês", "400 mensagens ao assistente/mês", "1.000 mensagens ao assistente/mês" ].each do |limite|
       assert_select "li span", { text: limite, count: 1 }, limite
     end
-    assert_select "p", "Sem taxa de implantação"
-    assert_select "p", "+ R$ 297 de implantação, uma única vez"
-    assert_select "p", "+ R$ 1.000 de implantação, uma única vez"
+    plans = YAML.load_file(Rails.root.join("config/aionis/plans.yml"))
+    assert_includes response.body, "R$ 19,90"
+    assert_includes response.body, "R$ 49,90"
+    assert_includes response.body, "R$ 59,90"
+    assert_equal 1990, plans["cpf"]["founder_price_cents"]
+    assert_select "p", { text: "Sem taxa de implantação", count: 2 }
+    refute_includes response.body, "R$ 197" # Pro ainda não está à venda
     refute_includes response.body, "ilimitado"
-    refute_includes response.body, "implantação grátis"
+    refute_includes response.body, "pra sempre"
+    assert_select "a[href=?]", new_user_registration_path(plan: "mei"), minimum: 1
+    assert_select "a[href=?]", terms_path
   end
 
-  test "números vêm do config (nada hardcoded na view)" do
-    config = YAML.load_file(Rails.root.join("config/aionis/landing.yml"))
+  test "vagas de fundador contam só quem pagou o preço de fundador" do
     get root_path
-    assert_includes response.body, config["price_now"]
-    assert_includes response.body, config["price_after"]
-  end
+    assert_includes response.body, ">50</b>"
 
-  test "vagas de fundador refletem workspaces reais (total - count)" do
     user = User.create!(name: "L", email: "land_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
-    Workspace.create!(name: "WS1", kind: "mei", owner: user)
-    Workspace.create!(name: "WS2", kind: "cpf", owner: user)
+    workspace = Workspace.create!(name: "WS1", kind: "mei", owner: user)
+    plan = Plan.create!(name: "P", slug: "p-#{SecureRandom.hex(4)}", monthly_price_cents: 5990)
+    workspace.create_subscription!(plan: plan, status: "active", founder_until: 1.year.from_now)
 
     get root_path
-    expected = 500 - Workspace.count
-    assert_includes response.body, ">#{expected}</b>"
+    assert_includes response.body, ">49</b>"
   end
 
   test "formulários de captura apontam para o cadastro Devise" do

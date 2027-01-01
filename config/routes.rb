@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   get "/politica-de-privacidade", to: "legal#privacy", as: :privacy_policy
   get "/politicas-privacidade",   to: redirect("/politica-de-privacidade")
   get "/privacidade",             to: redirect("/politica-de-privacidade")
+  get "/termos-de-uso", to: "legal#terms", as: :terms
 
   resources :workspaces do
     scope module: :workspaces do
@@ -51,6 +52,11 @@ Rails.application.routes.draw do
         end
       end
       resource :settings,    only: :show
+      resource :billing,     only: :show, controller: "billing" do
+        post :checkout
+        post :refresh
+        post :cancel
+      end
     end
   end
 
@@ -60,6 +66,9 @@ Rails.application.routes.draw do
   post "/webhooks/whatsapp/meta", to: "webhooks/whatsapp#receive", as: :whatsapp_meta_webhook
   # Evolution: POST por instância (validado por token).
   post "/webhooks/whatsapp/:instance", to: "webhooks/whatsapp#create", as: :whatsapp_webhook
+
+  # Mercado Pago: confirmação de pagamentos e assinaturas (assinado).
+  post "/webhooks/mercadopago", to: "webhooks/mercadopago#receive", as: :mercadopago_webhook
 
   get "up" => "rails/health#show", as: :rails_health_check
 

@@ -12,6 +12,10 @@ class LegalController < ApplicationController
     @legal = legal_config
   end
 
+  def terms
+    @legal = legal_config
+  end
+
   private
 
   def legal_config

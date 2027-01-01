@@ -47,7 +47,7 @@ class Aionis::Integrations::Ai::GroqProviderTest < ActiveSupport::TestCase
 
     assert_equal "https://api.groq.com/openai/v1/chat/completions", captured[:url]
     assert_equal "Bearer gsk-test", captured[:headers]["authorization"]
-    assert_equal "llama-3.3-70b-versatile", captured[:body]["model"]
+    assert_equal "openai/gpt-oss-120b", captured[:body]["model"]
     # A persona vai como mensagem de sistema (API estilo OpenAI).
     assert_equal "system", captured[:body]["messages"].first["role"]
   end

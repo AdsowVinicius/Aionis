@@ -1,6 +1,12 @@
 class Subscription < ApplicationRecord
+  # Folga para a cobrança do cartão confirmar depois do vencimento.
+  GRACE = 3.days
+
   belongs_to :workspace
   belongs_to :plan
+  belongs_to :next_plan, class_name: "Plan", optional: true
+  has_many :billing_checkouts, dependent: :delete_all
+  has_many :billing_payments, dependent: :delete_all
 
   enum :status, {
     trial: "trial",
@@ -15,4 +21,39 @@ class Subscription < ApplicationRecord
   def active_or_trial?
     trial? || active?
   end
+
+  # Pode usar o que custa dinheiro (leitura de documento, IA, WhatsApp)?
+  # Calculado pelas datas: não depende de nenhuma tarefa agendada.
+  # ends_at = fim do período pago.
+  def access?(now = Time.current)
+    case status
+    when "trial"              then trial_ends_at.present? && now < trial_ends_at
+    when "active", "past_due" then ends_at.present? && now < ends_at + GRACE
+    when "canceled"           then ends_at.present? && now < ends_at
+    else false
+    end
+  end
+
+  # Troca para um plano menor vale só a partir do fim do período já pago.
+  def effective_plan
+    next_plan && next_plan_at && Time.current >= next_plan_at ? next_plan : plan
+  end
+
+  # Troca agendada que já chegou vira o plano atual.
+  def settle_plan(at = Time.current)
+    return unless next_plan && next_plan_at && next_plan_at <= at
+
+    assign_attributes(plan: next_plan, next_plan: nil, next_plan_at: nil)
+  end
+
+  def trial_days_left
+    return 0 unless trial? && trial_ends_at
+
+    [ ((trial_ends_at - Time.current) / 1.day).ceil, 0 ].max
+  end
+
+  # Já pagou e o período pago ainda não acabou.
+  def paid_period? = ends_at.present? && ends_at.future? && billing_payments.approved.exists?
+
+  def card? = billing_method == "card" && mp_preapproval_id.present?
 end

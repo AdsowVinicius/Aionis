@@ -6,6 +6,8 @@ module Aionis
     # ponto de composição de respostas — reutilizado por InboundProcessor,
     # DownloadMediaJob e AutoConfirmJob (DRY). Auditado.
     class Responder
+      BLOCKED_PREFIX = "⚠️ Sua leitura automática está pausada".freeze
+
       def self.reply(incoming:, kind:, transaction: nil) = new(incoming).reply(kind, transaction)
 
       # Resposta com corpo livre (usada pelo Agente Financeiro) — mesmo caminho
@@ -58,6 +60,9 @@ module Aionis
           "Recebi seu arquivo, mas só consigo ler foto (JPG/PNG) ou PDF de comprovantes."
         when :cant_read
           "Não consegui baixar seu arquivo. Pode reenviar, por favor?"
+        when :blocked
+          "#{BLOCKED_PREFIX}: o teste terminou ou o limite do plano foi atingido. " \
+            "Seus dados continuam salvos. Veja \"Plano e pagamento\" em https://aionisfinance.com.br"
         when :audio_unsupported
           "Recebi seu áudio! Por enquanto só processo comprovantes em foto (JPG/PNG) ou PDF."
         when :number_verified

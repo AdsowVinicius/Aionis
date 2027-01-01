@@ -23,7 +23,7 @@ module Aionis
       class GroqProvider < Base
         DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
         # Modelo com suporte a tool calling; troque por ENV (AI_MODEL/AGENT_MODEL).
-        DEFAULT_MODEL    = "llama-3.3-70b-versatile"
+        DEFAULT_MODEL    = "openai/gpt-oss-120b"
 
         # finish_reason (OpenAI) -> stop_reason (contrato interno/Anthropic).
         STOP_REASONS = {
@@ -267,9 +267,9 @@ module Aionis
         def max_tokens       = settings.fetch(:max_tokens, 400).to_i
         def agent_model      = settings[:agent_model].presence || model
         def agent_max_tokens = settings.fetch(:agent_max_tokens, 1024).to_i
-        # Preços US$/1M tokens do llama-3.3-70b-versatile (ENV sobrescreve).
-        def default_input_price  = 0.59
-        def default_output_price = 0.79
+        # Preços US$/1M tokens do openai/gpt-oss-120b em 31/12/2026 (ENV sobrescreve).
+        def default_input_price  = 0.33
+        def default_output_price = 0.71
       end
     end
   end

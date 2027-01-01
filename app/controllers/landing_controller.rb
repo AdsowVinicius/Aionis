@@ -1,5 +1,5 @@
-# Landing page pública (página de vendas). Controller FINO: só carrega os
-# números editáveis de config/aionis/landing.yml — nenhuma regra de negócio.
+# Landing page pública (página de vendas). Controller FINO: preços e limites vêm
+# de config/aionis/plans.yml — os mesmos que o app cobra.
 # Usuário logado nem chega aqui: a rota `authenticated :user` intercepta o root.
 class LandingController < ApplicationController
   skip_before_action :authenticate_user!
@@ -7,27 +7,11 @@ class LandingController < ApplicationController
   layout "landing"
 
   def index
-    config = landing_config
-    @founder_slots_total = config.fetch("founder_slots_total", 500).to_i
-    # Vagas reais por padrão (total - workspaces criados); yml pode fixar.
-    @founder_slots_left  = config["founder_slots_left"]&.to_i || computed_slots_left
-    @price_now           = config.fetch("price_now", "")
-    @price_after         = config.fetch("price_after", "")
-    # limites e implantação: os mesmos que o app cadastra (db/seeds.rb)
     @plans               = YAML.load_file(Rails.root.join("config", "aionis", "plans.yml"))
+    @founder_slots_total = Aionis::Billing.config["founder_slots"]
+    @founder_slots_left  = Aionis::Billing.founder_slots_left
+    @billing_enabled     = Aionis::Billing.enabled?
     # o mesmo contato público da política de privacidade
     @contact_email       = YAML.load_file(Rails.root.join("config", "aionis", "legal.yml"))["contact_email"]
-  end
-
-  private
-
-  def landing_config
-    YAML.load_file(Rails.root.join("config", "aionis", "landing.yml")) || {}
-  rescue Errno::ENOENT
-    {}
-  end
-
-  def computed_slots_left
-    [@founder_slots_total - Workspace.count, 0].max
   end
 end

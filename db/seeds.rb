@@ -22,7 +22,9 @@ plans_config.each do |slug, attrs|
     includes_email_channel:    attrs["includes_email_channel"] || false,
     includes_kpi_advanced:     attrs["includes_kpi_advanced"] || false,
     includes_open_finance:     attrs["includes_open_finance"] || false,
-    status:                    attrs["status"] || "active"
+    status:                    attrs["status"] || "active",
+    founder_price_cents:       attrs["founder_price_cents"],
+    self_service:              attrs.fetch("self_service", true)
   )
   plan.save!
   acao = novo ? "criado" : "atualizado"

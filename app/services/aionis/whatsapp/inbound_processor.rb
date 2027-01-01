@@ -90,7 +90,25 @@ module Aionis
       end
 
       # Enfileira o próximo passo conforme o tipo de mensagem.
+      # Só o que custa dinheiro é barrado; a mensagem atual já está contada.
+      def over_plan?
+        access = Aionis::Billing::Access.new(@workspace)
+        return true unless access.allows?(:messages, counted: true)
+
+        @incoming.kind.in?(%w[document image]) && !access.allows?(:documents)
+      end
+
+      # Um aviso por dia: cada resposta tem custo.
+      def answer_blocked
+        warned = @channel.outgoing_messages.where(created_at: 1.day.ago..)
+                         .where("body LIKE ?", "#{Aionis::Whatsapp::Responder::BLOCKED_PREFIX}%").exists?
+        Aionis::Whatsapp::Responder.reply(incoming: @incoming, kind: :blocked) unless warned
+        @incoming.processed!
+      end
+
       def route
+        return answer_blocked if @incoming.kind.in?(%w[document image text]) && over_plan?
+
         case @incoming.kind
         when "document", "image"
           audit("Documento recebido — download enfileirado")

@@ -26,7 +26,8 @@ module Aionis
         },
         open_finance: { "null" => "Aionis::Integrations::OpenFinance::NullProvider" },
         ocr:          { "null" => "Aionis::Integrations::Ocr::NullProvider" },
-        ai:           { "null" => "Aionis::Integrations::Ai::NullProvider" }
+        ai:           { "null" => "Aionis::Integrations::Ai::NullProvider" },
+        payments:     { "null" => "Aionis::Integrations::Payments::NullProvider" }
       }.freeze
 
       def self.default_path

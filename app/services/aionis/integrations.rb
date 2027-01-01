@@ -18,7 +18,7 @@ module Aionis
   #   Aionis::Integrations.with(ai: FakeAi.new) { ... }
   #   Aionis::Integrations.reset!
   module Integrations
-    TYPES = %i[whatsapp open_finance ocr ai].freeze
+    TYPES = %i[whatsapp open_finance ocr ai payments].freeze
 
     class << self
       # provider: escolhe o provedor por canal (meta_cloud/evolution). Sem arg,
@@ -27,6 +27,7 @@ module Aionis
       def open_finance = registry.resolve(:open_finance)
       def ocr          = registry.resolve(:ocr)
       def ai           = registry.resolve(:ai)
+      def payments     = registry.resolve(:payments)
 
       def resolve(type)     = registry.resolve(type)
       def configured?(type) = registry.configured?(type)

@@ -20,13 +20,18 @@ module ApplicationHelper
   # Dados reais do card de plano da sidebar (nil quando não há assinatura).
   def sidebar_plan
     return @sidebar_plan if defined?(@sidebar_plan)
-    plan = current_workspace&.subscription&.plan
-    return @sidebar_plan = nil unless plan
+    sub = current_workspace&.subscription
+    return @sidebar_plan = nil unless sub
 
-    used  = current_workspace.documents.where(created_at: Time.current.all_month).count
-    limit = plan.max_documents_month
-    @sidebar_plan = { name: plan.name, used: used, limit: limit,
-                      pct: limit.to_i.positive? ? [(used * 100.0 / limit).round, 100].min : 0 }
+    access = Aionis::Billing::Access.new(current_workspace)
+    name   = if !access.active? then "Sem assinatura ativa"
+    elsif sub.trial? then "Teste grátis"
+    else sub.effective_plan.name
+    end
+    used   = access.used(:documents)
+    limit  = access.limit(:documents)
+    @sidebar_plan = { name: name, used: used, limit: limit,
+                      pct: limit.finite? && limit.positive? ? [(used * 100.0 / limit).round, 100].min : 0 }
   end
 
   def workspace_kind_label(workspace)
