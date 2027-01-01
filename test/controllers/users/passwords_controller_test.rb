@@ -26,7 +26,7 @@ class Users::PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "O envio de e-mail está em ativação"
     assert_select "a[href=?]", "mailto:#{Aionis::Support.email}"
-    assert_select "a[href=?]", Aionis::Support.whatsapp_url
+    assert_select "a[href^=?]", "https://wa.me/", count: 0
     assert_select "form[action=?]", user_password_path, count: 0
   end
 
