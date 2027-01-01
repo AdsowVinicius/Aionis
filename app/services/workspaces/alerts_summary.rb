@@ -100,9 +100,10 @@ class Workspaces::AlertsSummary
         n, 0)
     end
 
-    realized = active_transactions.where(settlement_status: [nil, "settled"])
-    income  = realized.where(kind: "income").sum(:amount_cents)
-    expense = realized.where(kind: "expense").sum(:amount_cents)
+    # Mesmo saldo do painel: só o que de fato entrou ou saiu.
+    cash    = @workspace.financial_transactions.cash
+    income  = cash.where(kind: "income").sum(:amount_cents)
+    expense = cash.where(kind: "expense").sum(:amount_cents)
     balance = income - expense
     if balance < 0
       alerts << alert(:critical, :negative_balance,

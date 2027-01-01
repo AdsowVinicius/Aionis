@@ -18,6 +18,7 @@ module Aionis
           reconciliation_status: "matched",
           financial_transaction: @match.financial_transaction
         )
+        Settlement.apply(@match)
         audit("Conciliação confirmada pelo usuário")
         Reconciler.release_competing(@match)
         @match
@@ -30,6 +31,7 @@ module Aionis
         if bt.financial_transaction_id == @match.financial_transaction_id
           bt.update!(reconciliation_status: "pending", financial_transaction: nil)
         end
+        Settlement.undo(@match)
         audit("Conciliação rejeitada pelo usuário")
         @match
       end

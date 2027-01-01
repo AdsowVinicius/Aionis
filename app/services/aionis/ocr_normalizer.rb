@@ -64,7 +64,9 @@ module Aionis
     def extract_fields
       found = tax_ids_in_text
       # O primeiro CNPJ de uma nota é o do emitente: se for o meu, é venda minha.
-      @sale = @text.match?(SALE_RE) && Aionis::TaxId.same_owner?(found.first&.first, @own_tax_id)
+      # Só CNPJ: um CPF num cupom é o do comprador ("CPF na nota"), não o do emitente.
+      @sale = @text.match?(SALE_RE) && found.first&.last == "cnpj" &&
+              Aionis::TaxId.same_owner?(found.first.first, @own_tax_id)
       tax_id, tax_id_type = found.reject { |id, _| Aionis::TaxId.same_owner?(id, @own_tax_id) }.first
       {
         amount_cents:      extract_amount,

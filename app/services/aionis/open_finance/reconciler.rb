@@ -15,6 +15,9 @@ module Aionis
       AUTO_CONFIRM_MIN = 85
       SUGGEST_MIN      = 60
       DATE_WINDOW      = 5 # dias
+      # Conta em aberto: aceita pagamento atrasado ou adiantado em relação ao vencimento.
+      LATE_DAYS        = 30
+      EARLY_DAYS       = 15
 
       STOPWORDS = %w[de da do das dos com para por pix ted doc pagamento compra
                      conta valor ref referente transferencia deposito debito credito].to_set.freeze
@@ -66,7 +69,10 @@ module Aionis
                           .where.not(id: @bt.reconciliation_matches.rejected.select(:financial_transaction_id))
                           .where.not(status: "cancelled")
         if @bt.posted_on
-          scope = scope.where(transacted_on: (@bt.posted_on - DATE_WINDOW)..(@bt.posted_on + DATE_WINDOW))
+          near = scope.where(transacted_on: (@bt.posted_on - DATE_WINDOW)..(@bt.posted_on + DATE_WINDOW))
+          due  = scope.where(settlement_status: "open",
+                             due_on: (@bt.posted_on - LATE_DAYS)..(@bt.posted_on + EARLY_DAYS))
+          scope = near.or(due)
         end
         scope.to_a
       end
@@ -85,6 +91,11 @@ module Aionis
           when 0    then score += 30; reasons << "mesma data"
           when 1..2 then score += 22; reasons << "data próxima"
           when 3..5 then score += 12; reasons << "data aproximada"
+          else
+            if ft.settlement_open?
+              score += 8
+              reasons << "conta em aberto no período"
+            end
           end
         end
 
@@ -96,9 +107,12 @@ module Aionis
         [[score, 100].min, reasons]
       end
 
+      # Numa conta em aberto vale o que estiver mais perto: a emissão ou o vencimento.
       def date_distance(ft)
-        return nil unless ft.transacted_on && @bt.posted_on
-        (ft.transacted_on - @bt.posted_on).abs.to_i
+        return nil unless @bt.posted_on
+
+        dates = [ ft.transacted_on, (ft.due_on if ft.settlement_open?) ].compact
+        dates.map { |date| (date - @bt.posted_on).abs.to_i }.min
       end
 
       def description_overlap?(ft)
@@ -128,6 +142,7 @@ module Aionis
 
         if status == "confirmed"
           @bt.update!(reconciliation_status: "matched", financial_transaction: ft)
+          Settlement.apply(match)
           audit(match, ft)
           self.class.release_competing(match)
         end

@@ -134,6 +134,10 @@
         <%= Date.parse(@document.latest_extraction.suggested_transaction_data["due_on"]).strftime("%d/%m/%Y") %>:
         ela será lançada em aberto, sem mexer no saldo até você marcar como paga.
         Se já pagou, use "Editar antes de criar".
+        <% if (parts = @document.latest_extraction.suggested_transaction_data["installments"]) %>
+          <strong>A nota tem <%= parts %> parcelas:</strong> o valor total vai no primeiro vencimento.
+          Para acompanhar uma a uma, edite o valor e crie as outras como novos lançamentos.
+        <% end %>
       </p>
     <% end %>
 

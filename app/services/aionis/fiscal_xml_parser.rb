@@ -41,6 +41,10 @@ module Aionis
 
     def call
       doc = Nokogiri::XML(@xml)
+      # Nota fiscal não tem DOCTYPE; entidades declaradas nele derrubam o processo
+      # quando os namespaces são removidos. Recusa antes de tocar no documento.
+      return failure("XML com DOCTYPE não é aceito") if doc.internal_subset
+
       # O namespace separa a NFS-e nacional dos leiautes próprios de prefeituras.
       nfse = doc.at_xpath("//n:infNFSe", "n" => NFSE_NAMESPACE).present?
       doc.remove_namespaces!
@@ -85,6 +89,7 @@ module Aionis
         access_key:     inf["Id"].to_s.sub(/\ANFe/, "").presence,
         items:          extract_items(inf),
         due_on:         extract_due_on(inf),
+        installments:   (count = inf.xpath("cobr/dup").size) > 1 ? count : nil,
         reported_ibs_cents: parse_amount(text(inf, "total/IBSCBSTot/gIBS/vIBS")),
         reported_cbs_cents: parse_amount(text(inf, "total/IBSCBSTot/gCBS/vCBS")),
         reported_total_with_taxes_cents: parse_amount(text(inf, "total/vNFTot"))
@@ -166,6 +171,7 @@ module Aionis
       {
         "kind"                       => (@sale ? "income" : @default_kind),
         "due_on"                     => fields[:due_on]&.iso8601,
+        "installments"               => fields[:installments],
         "settlement_status"          => ("open" if fields[:due_on]),
         "description"                => suggested_description(fields),
         "amount_cents"               => fields[:amount_cents],

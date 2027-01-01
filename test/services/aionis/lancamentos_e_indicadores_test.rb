@@ -152,3 +152,35 @@ class Aionis::LancamentosEIndicadoresTest < ActiveSupport::TestCase
     assert_equal 7_000, april[:projected_expense_cents]
   end
 end
+
+class Aionis::EntradasSuspeitasTest < ActiveSupport::TestCase
+  NFE = Rails.root.join("test/fixtures/files/sample_nfe.xml")
+
+  test "XML com DOCTYPE é recusado sem processar" do
+    xml = '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "x"><!ENTITY b "&a;">]><r>&b;</r>'
+
+    result = Aionis::FiscalXmlParser.call(xml)
+
+    assert_not result.success?
+    assert_match "DOCTYPE", result.error
+  end
+
+  test "CPF na nota do comprador não transforma compra em venda" do
+    text = "CUPOM FISCAL\nLOJA\nCPF 529.982.247-25\nTotal R$ 30,00"
+
+    suggestion = Aionis::OcrNormalizer.call(text, own_tax_id: "52998224725").suggested_transaction_data
+
+    assert_equal "expense", suggestion["kind"]
+  end
+
+  test "nota parcelada avisa quantas parcelas são" do
+    first = Date.current + 30
+    dups = [ first, first + 30 ].map { |d| "<dup><dVenc>#{d.iso8601}</dVenc></dup>" }.join
+    xml = File.read(NFE).sub("<total>", "<cobr>#{dups}</cobr><total>")
+
+    suggestion = Aionis::FiscalXmlParser.call(xml).suggested_transaction_data
+
+    assert_equal 2, suggestion["installments"]
+    assert_equal first.iso8601, suggestion["due_on"]
+  end
+end
