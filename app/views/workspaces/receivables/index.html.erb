@@ -1,7 +1,7 @@
 <% content_for :title, "Contas a Receber — #{current_workspace.name}" %>
 <% content_for :page_title, "Contas a Receber" %>
 
-<div class="mx-auto max-w-6xl">
+<div>
 
   <%# Cabeçalho %>
   <div class="flex items-start sm:items-center justify-between mb-4 md:mb-6 gap-3">
@@ -19,24 +19,28 @@
     <% end %>
   </div>
 
+  <% if @focus %>
+    <%= render "shared/focus_panel", focus: @focus, clear_path: workspace_receivables_path(current_workspace) %>
+  <% else %>
   <%# Cards de resumo %>
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-4 md:mb-6">
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Total em aberto</p>
-      <p class="text-lg md:text-xl font-bold text-teal-600"><%= format_brl(@total_open_cents) %></p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Valor a receber</p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-4 md:mb-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Total em aberto</p>
+        <p class="text-lg md:text-xl font-bold text-teal-600"><%= format_brl(@total_open_cents) %></p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Valor a receber</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Vencidas</p>
+        <p class="text-lg md:text-xl font-bold <%= @overdue_count > 0 ? 'text-red-600' : 'text-slate-400' %>"><%= @overdue_count %></p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Com prazo passado</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Vencem em breve</p>
+        <p class="text-lg md:text-xl font-bold <%= @upcoming_count > 0 ? 'text-amber-600' : 'text-slate-400' %>"><%= @upcoming_count %></p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Nos próximos 7 dias</p>
+      </div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Vencidas</p>
-      <p class="text-lg md:text-xl font-bold <%= @overdue_count > 0 ? 'text-red-600' : 'text-slate-400' %>"><%= @overdue_count %></p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Com prazo passado</p>
-    </div>
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Vencem em breve</p>
-      <p class="text-lg md:text-xl font-bold <%= @upcoming_count > 0 ? 'text-amber-600' : 'text-slate-400' %>"><%= @upcoming_count %></p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Nos próximos 7 dias</p>
-    </div>
-  </div>
+  <% end %>
 
   <%# Filtros de abas %>
   <div class="flex gap-1 mb-4 border-b border-slate-200 overflow-x-auto">

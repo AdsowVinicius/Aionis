@@ -17,6 +17,7 @@ module NavHelper
     help: "M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z",
     plus: "M12 4.5v15m7.5-7.5h-15",
     menu: "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5",
+    panel: "M4.5 5.25h15a1.5 1.5 0 011.5 1.5v10.5a1.5 1.5 0 01-1.5 1.5h-15a1.5 1.5 0 01-1.5-1.5V6.75a1.5 1.5 0 011.5-1.5zM9 5.25v13.5",
     switch: "M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9",
     logout: "M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
   }.freeze
@@ -45,11 +46,13 @@ module NavHelper
       "text-white/70 hover:bg-white/5 hover:text-white"
     end
 
-    link_to path, class: classes, "aria-current": ("page" if active) do
+    # Menu recolhido: fica só o ícone, com o nome no balão e para o leitor de tela.
+    classes += " md:group-data-[collapsed=true]/shell:justify-center md:group-data-[collapsed=true]/shell:px-0"
+    link_to path, class: classes, title: label, "aria-current": ("page" if active) do
       safe_join([
         tag.span(nav_icon(icon), class: (active ? "text-teal" : "text-white/60")),
-        tag.span(label),
-        (nav_badge(count, "ml-auto") if count.positive?)
+        tag.span(label, class: "md:group-data-[collapsed=true]/shell:sr-only"),
+        (nav_badge(count, "ml-auto md:group-data-[collapsed=true]/shell:absolute md:group-data-[collapsed=true]/shell:top-0 md:group-data-[collapsed=true]/shell:right-1") if count.positive?)
       ].compact)
     end
   end

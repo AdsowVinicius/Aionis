@@ -126,7 +126,13 @@ module Aionis
             "x-api-key"         => api_key,
             "anthropic-version" => API_VERSION
           }
-          http.call(:post, ENDPOINT, headers, body.to_json)
+          http.call(:post, ENDPOINT, headers, tuned(body).to_json)
+        end
+
+        # O Haiku 5.5 "pensa" por padrão, e isso gasta o limite de saída. As
+        # respostas daqui são curtas: fica desligado, como no Haiku 4.5.
+        def tuned(body)
+          body[:model].to_s.start_with?("claude-haiku-5") ? body.merge(thinking: { type: "disabled" }) : body
         end
 
         def failure(resp)
@@ -162,9 +168,10 @@ module Aionis
         # AGENT_MODEL pode subir para Sonnet) e teto maior de tokens de saída.
         def agent_model      = settings[:agent_model].presence || model
         def agent_max_tokens = settings.fetch(:agent_max_tokens, 1024).to_i
-        # Preços US$/1M tokens do Haiku 4.5 (default quando ENV não define).
-        def default_input_price  = 1.0
-        def default_output_price = 5.0
+        # Preços US$/1M tokens para estimar custo (quando ENV não define):
+        # Haiku 5.5, até 100 mil tokens de entrada, e Haiku 4.5.
+        def default_input_price  = model.start_with?("claude-haiku-5") ? 0.10 : 1.0
+        def default_output_price = model.start_with?("claude-haiku-5") ? 0.50 : 5.0
       end
     end
   end

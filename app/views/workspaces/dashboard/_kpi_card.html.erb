@@ -1,7 +1,7 @@
-<%# Card KPI (Figma Kpi). locals: label, value, icon_path, delta (nil ok), highlight %>
+<%# Card KPI (Figma Kpi). locals: label, value, icon_path, delta (nil ok), highlight, href %>
 <% highlight = local_assigns.fetch(:highlight, false)
    delta     = local_assigns[:delta] %>
-<div class="rounded-[20px] p-4 sm:p-5 border <%= highlight ? "bg-ink text-white border-ink" : "bg-white border-border" %>">
+<%= link_to local_assigns.fetch(:href), class: "block rounded-[20px] p-4 sm:p-5 border transition hover:-translate-y-0.5 hover:shadow-md #{highlight ? "bg-ink text-white border-ink" : "bg-white border-border"}" do %>
   <div class="flex items-center justify-between">
     <div class="text-xs <%= highlight ? "text-white/60" : "text-mist" %>"><%= label %></div>
     <div class="w-8 h-8 rounded-lg flex items-center justify-center <%= highlight ? "bg-teal/20 text-teal" : "bg-[#E8F4EF] text-teal" %>">
@@ -18,4 +18,4 @@
   <% elsif local_assigns[:hint] %>
     <div class="text-xs mt-1 <%= highlight ? "text-white/40" : "text-mist" %>"><%= local_assigns[:hint] %></div>
   <% end %>
-</div>
+<% end %>

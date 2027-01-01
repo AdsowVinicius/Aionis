@@ -1,11 +1,12 @@
 <%# Menu navy. Três blocos: o dia a dia, cadastros e ajustes. Os nomes dos itens
     são os mesmos citados em "Como usar". %>
-<aside class="w-[264px] shrink-0 h-dvh bg-sidebar text-white flex flex-col">
-  <div class="px-5 pt-5 pb-4">
+<aside class="w-[264px] md:group-data-[collapsed=true]/shell:w-[76px] shrink-0 h-dvh bg-sidebar text-white flex flex-col transition-[width] duration-200">
+  <div class="px-5 pt-5 pb-4 md:group-data-[collapsed=true]/shell:px-0 md:group-data-[collapsed=true]/shell:flex md:group-data-[collapsed=true]/shell:justify-center">
     <%# Lockup em fundo navy — variante clara (texto branco + check teal). %>
     <%= link_to current_workspace ? workspace_dashboard_path(current_workspace) : workspaces_path,
           class: "flex items-center", aria: { label: "Aionis Finance — início" } do %>
-      <%= aionis_logo :full_dark, css_class: "h-7 w-auto" %>
+      <span class="md:group-data-[collapsed=true]/shell:hidden"><%= aionis_logo :full_dark, css_class: "h-7 w-auto" %></span>
+      <span class="hidden md:group-data-[collapsed=true]/shell:block"><%= aionis_logo :icon_dark, css_class: "h-7 w-7" %></span>
     <% end %>
   </div>
 
@@ -13,16 +14,17 @@
     <div class="px-3 space-y-2 pb-2">
       <%= link_to workspaces_path, class: "flex items-center gap-3 min-h-12 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors",
             title: "Trocar de espaço" do %>
-        <span class="min-w-0 flex-1">
+        <span class="min-w-0 flex-1 md:group-data-[collapsed=true]/shell:hidden">
           <span class="block text-sm font-semibold truncate"><%= current_workspace.name %></span>
           <span class="block text-xs text-white/60"><%= workspace_kind_label(current_workspace) %></span>
         </span>
-        <span class="text-white/50"><%= nav_icon :switch, css: "w-4 h-4" %></span>
+        <span class="hidden md:group-data-[collapsed=true]/shell:block mx-auto font-display font-bold" aria-hidden="true"><%= current_workspace.name.first.upcase %></span>
+        <span class="text-white/50 md:group-data-[collapsed=true]/shell:hidden"><%= nav_icon :switch, css: "w-4 h-4" %></span>
       <% end %>
 
       <%= link_to new_workspace_document_path(current_workspace),
             class: "flex items-center justify-center gap-2 h-11 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[.97]" do %>
-        <%= nav_icon :plus, css: "w-4 h-4", stroke: 2.4 %> Enviar nota ou boleto
+        <%= nav_icon :plus, css: "w-4 h-4", stroke: 2.4 %> <span class="md:group-data-[collapsed=true]/shell:sr-only">Enviar nota ou boleto</span>
       <% end %>
     </div>
   <% end %>
@@ -36,12 +38,12 @@
       <%= sidebar_nav_link "Conciliação", workspace_reconciliations_path(current_workspace), icon: :bank, count: nav_counts[:bank] %>
       <%= sidebar_nav_link "Assistente", workspace_chat_path(current_workspace), icon: :assistant %>
 
-      <p class="px-3 pt-3 pb-1 text-xs font-semibold text-white/55">Cadastros</p>
+      <p class="px-3 pt-3 pb-1 text-xs font-semibold text-white/55 md:group-data-[collapsed=true]/shell:sr-only">Cadastros</p>
       <%= sidebar_nav_link "Fornecedores", workspace_counterparties_path(current_workspace), icon: :people %>
       <%= sidebar_nav_link "Categorias", workspace_categories_path(current_workspace), icon: :tag %>
       <%= sidebar_nav_link "Regras", workspace_category_rules_path(current_workspace), icon: :rules %>
 
-      <p class="px-3 pt-3 pb-1 text-xs font-semibold text-white/55">Ajustes e ajuda</p>
+      <p class="px-3 pt-3 pb-1 text-xs font-semibold text-white/55 md:group-data-[collapsed=true]/shell:sr-only">Ajustes e ajuda</p>
       <%= sidebar_nav_link "Alertas", workspace_alerts_path(current_workspace), icon: :bell %>
       <%= sidebar_nav_link "WhatsApp", workspace_whatsapp_channels_path(current_workspace), icon: :chat %>
       <%= sidebar_nav_link "Auditoria", workspace_audit_logs_path(current_workspace), icon: :audit %>
@@ -52,11 +54,11 @@
     <% end %>
   </nav>
 
-  <div class="border-t border-white/10 p-3 flex items-center gap-2">
+  <div class="border-t border-white/10 p-3 flex items-center gap-2 md:group-data-[collapsed=true]/shell:justify-center">
     <% if current_workspace %>
       <%# Plano com dados reais da assinatura; sem assinatura = beta. %>
       <% plan = sidebar_plan %>
-      <%= link_to workspace_billing_path(current_workspace), class: "min-w-0 flex-1 block rounded-lg px-3 py-1.5 hover:bg-white/5 transition-colors" do %>
+      <%= link_to workspace_billing_path(current_workspace), class: "min-w-0 flex-1 block rounded-lg px-3 py-1.5 hover:bg-white/5 transition-colors md:group-data-[collapsed=true]/shell:hidden" do %>
         <span class="flex items-center justify-between gap-2 text-xs">
           <span class="font-semibold text-teal truncate"><%= plan ? plan[:name] : "Beta · fundador" %></span>
           <% if plan %><span class="text-white/60 tabular-nums whitespace-nowrap"><%= plan[:used] %>/<%= plan[:limit] %> docs</span><% end %>
@@ -69,7 +71,7 @@
         <span class="block mt-1 text-xs text-white/70 underline">Plano e pagamento</span>
       <% end %>
     <% else %>
-      <span class="flex-1"></span>
+      <span class="flex-1 md:group-data-[collapsed=true]/shell:hidden"></span>
     <% end %>
 
     <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false }, title: "Sair",

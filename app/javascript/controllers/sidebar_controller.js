@@ -15,6 +15,13 @@ export default class extends Controller {
     document.body.classList.remove("overflow-hidden", "md:overflow-auto")
   }
 
+  // No computador o menu encolhe para os ícones e devolve espaço à tela.
+  collapse() {
+    const collapsed = this.element.dataset.collapsed !== "true"
+    this.element.dataset.collapsed = collapsed
+    document.cookie = `menu=${collapsed ? "recolhido" : "aberto"}; path=/; max-age=31536000; samesite=lax`
+  }
+
   toggle() {
     this.panelTarget.classList.contains("-translate-x-full") ? this.open() : this.close()
   }

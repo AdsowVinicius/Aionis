@@ -1,18 +1,26 @@
-<%# Maiores clientes ou fornecedores. locals: rows (name/total_cents), color, empty. %>
+<%# Maiores clientes ou fornecedores. locals: rows (name/total_cents/id), color, empty, param. %>
 <% max = [ rows.map { |r| r[:total_cents].to_i }.max.to_i, 1 ].max %>
 <% if rows.empty? %>
   <div class="h-[200px] flex items-center justify-center text-sm text-mist"><%= empty %></div>
 <% else %>
   <ol class="space-y-3">
     <% rows.each do |r| %>
-      <li>
-        <div class="flex justify-between gap-2 text-xs mb-1.5">
+      <% row = capture do %>
+        <div class="flex justify-between gap-2 text-sm mb-1.5">
           <span class="font-semibold text-ink truncate"><%= r[:name] %></span>
           <span class="tabular-nums text-mist shrink-0"><%= format_brl(r[:total_cents]) %></span>
         </div>
         <div class="h-2 bg-cream rounded-full">
           <div class="h-full rounded-full" style="width: <%= bar_width(r[:total_cents], max) %>; background: <%= color %>"></div>
         </div>
+      <% end %>
+      <li>
+        <%# Com cadastro, a linha abre os lançamentos daquela pessoa. %>
+        <% if r[:id] %>
+          <%= link_to row, workspace_financial_transactions_path(current_workspace, param => r[:id]), class: "block rounded-lg -mx-2 px-2 py-1 hover:bg-cream" %>
+        <% else %>
+          <div class="-mx-2 px-2 py-1"><%= row %></div>
+        <% end %>
       </li>
     <% end %>
   </ol>

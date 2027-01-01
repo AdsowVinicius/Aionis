@@ -1,0 +1,38 @@
+<%# O que resolver agora, e o resto recolhido. locals: items. %>
+<% urgent, later = items.partition { |item| item.severity != "info" } %>
+<section class="bg-white rounded-[20px] border border-border p-5 sm:p-6 <%= local_assigns[:css] %>">
+  <div class="flex items-center justify-between gap-3 mb-2">
+    <h2 class="font-display">Precisa da sua atenção</h2>
+    <%= link_to "Ver todos", workspace_alerts_path(current_workspace), class: "text-sm text-brand font-semibold hover:underline" %>
+  </div>
+
+  <% if urgent.empty? %>
+    <p class="py-6 text-center text-sm text-mist">Nada urgente agora. Tudo em dia.</p>
+  <% else %>
+    <ul class="divide-y divide-slate-100">
+      <%= render partial: "attention_row", collection: urgent.first(4), as: :item %>
+    </ul>
+    <% if urgent.size > 4 %>
+      <details class="group/more border-t border-slate-100">
+        <summary class="list-none cursor-pointer min-h-11 flex items-center text-sm font-semibold text-brand hover:underline [&::-webkit-details-marker]:hidden">
+          <span class="group-open/more:hidden">Mostrar mais <%= urgent.size - 4 %></span>
+          <span class="hidden group-open/more:inline">Recolher</span>
+        </summary>
+        <ul class="divide-y divide-slate-100">
+          <%= render partial: "attention_row", collection: urgent.drop(4), as: :item %>
+        </ul>
+      </details>
+    <% end %>
+  <% end %>
+
+  <% if later.any? %>
+    <details class="border-t border-slate-100">
+      <summary class="cursor-pointer min-h-11 flex items-center gap-2 text-sm text-mist hover:text-ink">
+        Boas notícias e coisas para organizar (<%= later.size %>)
+      </summary>
+      <ul class="divide-y divide-slate-100">
+        <%= render partial: "attention_row", collection: later, as: :item %>
+      </ul>
+    </details>
+  <% end %>
+</section>

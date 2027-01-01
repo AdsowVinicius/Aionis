@@ -1,0 +1,18 @@
+<%# Velocímetro 0..100. locals: health, css. %>
+<% band = health_band(health.band) %>
+<svg viewBox="0 0 240 150" class="mx-auto w-full <%= local_assigns[:css] %>" role="img"
+     aria-label="Velocímetro: <%= health.score ? "nota #{health.score} de 100, #{band[:label]}" : "sem dados ainda" %>">
+  <% [ [ 0, 49, "#F43F5E" ], [ 51, 74, "#F59E0B" ], [ 76, 100, "#14B88A" ] ].each do |from, to, color| %>
+    <path d="<%= gauge_arc(from, to, 90) %>" fill="none" stroke="<%= color %>" stroke-width="20" />
+  <% end %>
+  <% [ 0, 50, 75, 100 ].each do |mark| %>
+    <% x, y = gauge_point(mark, 110) %>
+    <text x="<%= x %>" y="<%= y + 4 %>" text-anchor="middle" font-size="10" fill="#6B7385"><%= mark %></text>
+  <% end %>
+  <% if health.score %>
+    <% tip_x, tip_y = gauge_point(health.score, 74) %>
+    <line x1="120" y1="118" x2="<%= tip_x %>" y2="<%= tip_y %>" stroke="#0E1B2C" stroke-width="4" stroke-linecap="round" />
+    <circle cx="120" cy="118" r="9" fill="#0E1B2C" />
+    <circle cx="120" cy="118" r="3" fill="#fff" />
+  <% end %>
+</svg>

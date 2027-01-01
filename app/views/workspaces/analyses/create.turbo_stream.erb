@@ -1,0 +1,11 @@
+<%= turbo_stream.update "analise-ia" do %>
+  <% if @review.ok %>
+    <div class="rounded-xl border border-border bg-white p-4">
+      <p class="text-xs font-semibold text-brand">Análise da IA</p>
+      <div class="mt-1 text-sm text-ink space-y-2 [&_p]:leading-relaxed"><%= simple_format(@review.text) %></div>
+      <p class="mt-2 text-xs text-mist">Gerada por inteligência artificial a partir dos seus números. Confira antes de decidir.</p>
+    </div>
+  <% else %>
+    <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><%= @review.message %></p>
+  <% end %>
+<% end %>

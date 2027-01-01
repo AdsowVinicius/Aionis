@@ -48,6 +48,7 @@ Rails.application.routes.draw do
         member { patch :settle }
       end
       resources :alerts, only: [:index]
+      resource  :analysis, only: :create, controller: "analyses"
       resources :audit_logs, only: [:index, :show]
       resources :whatsapp_channels, only: [:index] do
         post :verification_code, on: :collection

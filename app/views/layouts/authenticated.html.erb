@@ -42,7 +42,9 @@
   </head>
 
   <body class="antialiased">
-    <div class="flex h-dvh overflow-hidden" data-controller="sidebar" data-action="keydown.esc@window->sidebar#close">
+    <%# O menu recolhido fica guardado num cookie para a tela já vir certa. %>
+    <div class="group/shell flex h-dvh overflow-hidden" data-controller="sidebar" data-action="keydown.esc@window->sidebar#close"
+         data-collapsed="<%= cookies[:menu] == "recolhido" %>">
 
       <%# Overlay mobile — fecha o drawer ao clicar fora %>
       <div class="fixed inset-0 bg-black/50 z-20 hidden md:hidden"
@@ -59,7 +61,7 @@
         <%= render "layouts/topbar" %>
 
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 <%= "pb-28 sm:pb-28 md:pb-8" if current_workspace %>">
-          <div class="mx-auto w-full max-w-7xl">
+          <div class="mx-auto w-full max-w-[100rem]">
             <%= render "layouts/flash" %>
             <%= yield %>
           </div>

@@ -1,7 +1,7 @@
 <% content_for :title, "Lançamentos — #{current_workspace.name}" %>
 <% content_for :page_title, "Lançamentos" %>
 
-<div class="mx-auto max-w-6xl">
+<div>
 
   <%# Cabeçalho %>
   <div class="flex items-start sm:items-center justify-between mb-4 md:mb-6 gap-3">
@@ -19,31 +19,36 @@
     <% end %>
   </div>
 
+  <% if @focus %>
+    <%= render "shared/focus_panel", focus: @focus, clear_path: workspace_financial_transactions_path(current_workspace),
+          ai_params: { category_id: params[:category_id], counterparty_id: params[:counterparty_id] } %>
+  <% else %>
   <%# Cards de resumo %>
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Receitas</p>
-      <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums text-teal-600"><%= format_brl(@summary_income_cents) %></p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total acumulado</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-4 md:mb-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Receitas</p>
+        <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums text-teal-600"><%= format_brl(@summary_income_cents) %></p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total acumulado</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Despesas</p>
+        <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums text-red-600"><%= format_brl(@summary_expense_cents) %></p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total acumulado</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Saldo</p>
+        <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums <%= @summary_balance_cents >= 0 ? 'text-teal-700' : 'text-red-600' %>">
+          <%= format_brl(@summary_balance_cents) %>
+        </p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Receitas − Despesas</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
+        <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Lançamentos</p>
+        <p class="text-lg md:text-xl font-bold text-slate-900"><%= @summary_count %></p>
+        <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total registrado</p>
+      </div>
     </div>
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Despesas</p>
-      <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums text-red-600"><%= format_brl(@summary_expense_cents) %></p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total acumulado</p>
-    </div>
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Saldo</p>
-      <p class="text-lg xl:text-xl font-bold whitespace-nowrap tabular-nums <%= @summary_balance_cents >= 0 ? 'text-teal-700' : 'text-red-600' %>">
-        <%= format_brl(@summary_balance_cents) %>
-      </p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Receitas − Despesas</p>
-    </div>
-    <div class="bg-white rounded-xl border border-slate-200 p-3 md:p-4">
-      <p class="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">Lançamentos</p>
-      <p class="text-lg md:text-xl font-bold text-slate-900"><%= @summary_count %></p>
-      <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Total registrado</p>
-    </div>
-  </div>
+  <% end %>
 
   <%# Filtros %>
   <%= form_with url: workspace_financial_transactions_path(current_workspace), method: :get,

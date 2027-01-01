@@ -26,6 +26,10 @@ module Workspaces
       @total_open_cents = open_scope.sum(FinancialTransaction::OPEN_CENTS)
       @overdue_count    = open_scope.overdue.count
       @upcoming_count   = open_scope.upcoming.count
+      # Chegando pelos vencidos ou a vencer, a tela abre com a análise.
+      if %w[overdue upcoming].include?(@filter)
+        @focus = Aionis::Analytics::FocusAnalysis.new(current_workspace, "#{@filter}_#{collection_scope}").call
+      end
     end
 
     def show; end

@@ -1,8 +1,8 @@
 <%# Termômetro: um número contra a meta. locals: title, value_text, ratio (0..1),
-    status ("good"/"warning"/"bad"), caption, marks [[posição 0..1, rótulo]]. %>
+    status ("good"/"warning"/"bad"), caption, marks [[posição 0..1, rótulo]], href. %>
 <% style = chart_status(status) %>
 <% fill_height = (ratio.to_f.clamp(0, 1) * 112).round(1) %>
-<div class="bg-white rounded-[20px] border border-border p-5 flex gap-4">
+<%= link_to href, class: "bg-white rounded-[20px] border border-border p-5 flex gap-4 transition hover:-translate-y-0.5 hover:shadow-md" do %>
   <svg viewBox="0 0 78 168" class="w-20 shrink-0 self-center" role="img" aria-label="<%= title %>: <%= value_text %>">
     <rect x="8" y="8" width="18" height="128" rx="9" fill="#EEF0F3" />
     <rect x="12" y="<%= 128 - fill_height %>" width="10" height="<%= fill_height + 14 %>" rx="5" fill="<%= style[:color] %>" />
@@ -22,4 +22,4 @@
     </span>
     <p class="mt-2 text-xs text-mist"><%= caption %></p>
   </div>
-</div>
+<% end %>

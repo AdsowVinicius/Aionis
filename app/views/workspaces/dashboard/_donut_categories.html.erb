@@ -14,12 +14,20 @@
   </div>
   <ul class="space-y-2 mt-3">
     <% slices.each do |s| %>
-      <li class="flex items-center justify-between gap-2 text-xs">
+      <% row = capture do %>
         <span class="flex items-center gap-2 min-w-0">
           <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background: <%= s[:color] %>"></span>
           <span class="truncate"><%= s[:name] %></span>
         </span>
         <span class="shrink-0 tabular-nums text-mist"><%= (s[:cents] * 100.0 / total).round %>% · <%= format_brl(s[:cents]) %></span>
+      <% end %>
+      <li>
+        <% css = "flex items-center justify-between gap-2 text-xs rounded -mx-1 px-1 py-1" %>
+        <% if s[:id] %>
+          <%= link_to row, workspace_financial_transactions_path(current_workspace, category_id: s[:id]), class: "#{css} hover:bg-cream" %>
+        <% else %>
+          <div class="<%= css %>"><%= row %></div>
+        <% end %>
       </li>
     <% end %>
   </ul>

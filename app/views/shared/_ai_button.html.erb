@@ -1,0 +1,9 @@
+<%# Botão "Analisar com IA" e o lugar onde a resposta aparece. locals: params (Hash). %>
+<% if Aionis::Analytics::AiReview.available? %>
+  <%= button_to workspace_analysis_path(current_workspace), params: local_assigns.fetch(:params, {}), method: :post,
+        form_class: "inline-block",
+        class: "h-10 px-4 rounded-lg bg-ink text-white text-sm font-semibold cursor-pointer hover:bg-ink/90 active:scale-[.97] transition-[background-color,transform] disabled:opacity-60",
+        data: { turbo_submits_with: "Analisando..." } do %>
+    Analisar com IA
+  <% end %>
+<% end %>

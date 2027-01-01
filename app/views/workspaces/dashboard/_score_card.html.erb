@@ -1,0 +1,14 @@
+<%# A nota no resumo, com o que mais pesa e o caminho para o detalhe. locals: health. %>
+<% band = health_band(health.band) %>
+<% worst = health.factors.min_by { |f| f[:points].fdiv(f[:max]) } %>
+<section class="bg-white rounded-[20px] border border-border p-5 sm:p-6 flex flex-col text-center <%= local_assigns[:css] %>">
+  <h2 class="font-display text-left">Saúde financeira</h2>
+  <%= render "gauge", health: health, css: "mt-2 max-w-[240px]" %>
+  <p class="font-display text-4xl tabular-nums <%= band[:text] %>"><%= health.score || "—" %><span class="text-base text-mist">/100</span></p>
+  <p class="text-sm font-semibold <%= band[:text] %>"><%= band[:label] %></p>
+  <% if worst && worst[:status] != "good" %>
+    <p class="mt-3 text-left text-sm text-slate-600"><span class="font-semibold text-ink">O que mais pesa:</span> <%= worst[:reason] %></p>
+  <% end %>
+  <%= link_to "Ver por que essa nota", workspace_dashboard_path(@workspace, aba: "saude"),
+        class: "mt-auto pt-3 text-sm font-semibold text-brand hover:underline", data: { turbo_prefetch: false } %>
+</section>

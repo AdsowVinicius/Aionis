@@ -96,24 +96,26 @@ module Aionis
         return if share < 25
 
         item("client_concentration", "warning", "Receita concentrada",
-             "#{top[:name]} é #{share.round}% do que entrou em 12 meses. Se esse cliente parar, o caixa sente.", share: share)
+             "#{top[:name]} é #{share.round}% do que entrou em 12 meses. Se esse cliente parar, o caixa sente.",
+             share: share, counterparty_id: top[:id])
       end
 
       # A categoria que mais subiu: últimos 3 meses contra os 3 anteriores.
       def category_growth
         this_month = on.beginning_of_month
         sums = lambda do |from, to|
-          in_range(expenses, from, to).joins(:category).group("categories.name").sum(FinancialTransaction::CASH_CENTS)
+          in_range(expenses, from, to).joins(:category).group("categories.id", "categories.name").sum(FinancialTransaction::CASH_CENTS)
         end
         recent = sums.(this_month << 3, this_month - 1)
         before = sums.(this_month << 6, (this_month << 3) - 1)
 
-        name, increase = recent.filter_map { |n, v| [ n, v - before[n] ] if before[n].to_i.positive? && v >= before[n] * 1.25 }
+        (id, name), increase = recent.filter_map { |n, v| [ n, v - before[n] ] if before[n].to_i.positive? && v >= before[n] * 1.25 }
                                .max_by(&:last)
         return unless name && increase >= 50_000
 
         item("category_growth", "warning", "Despesa subindo",
-             "#{name} subiu #{money(increase)} nos últimos 3 meses contra os 3 anteriores.", increase_cents: increase.to_i)
+             "#{name} subiu #{money(increase)} nos últimos 3 meses contra os 3 anteriores.",
+             increase_cents: increase.to_i, category_id: id)
       end
 
       # Receita dos 12 meses fechados contra os 12 anteriores.

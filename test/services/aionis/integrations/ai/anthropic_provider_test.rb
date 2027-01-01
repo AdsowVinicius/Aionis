@@ -72,4 +72,20 @@ class Aionis::Integrations::Ai::AnthropicProviderTest < ActiveSupport::TestCase
     # (1.00 + 5.00) dólares = 600 centavos
     assert_in_delta 600.0, result.data["usage"]["cost_cents"], 0.01
   end
+
+  test "no Haiku 5.5 o pensamento vai desligado; no 4.5 o pedido não muda" do
+    bodies = []
+    http = lambda do |_method, _url, _headers, body|
+      bodies << JSON.parse(body)
+      Aionis::Integrations::Ai::Base::HttpResponse.new("200", { content: [ { type: "text", text: "ok" } ], usage: {} }.to_json)
+    end
+
+    %w[claude-haiku-5-5 claude-haiku-4-5].each do |model|
+      Aionis::Integrations::Ai::AnthropicProvider.new(api_key: "sk-test", model: model, http: http)
+                                                 .chat(messages: [ { role: "user", content: "oi" } ])
+    end
+
+    assert_equal({ "type" => "disabled" }, bodies.first["thinking"])
+    assert_not bodies.last.key?("thinking")
+  end
 end

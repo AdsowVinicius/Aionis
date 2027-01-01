@@ -15,6 +15,13 @@ module Workspaces
                                     .includes(:document_extractions)
                                     .order(created_at: :desc)
 
+      # Vindo de um aviso: só os documentos naquela situação, com a análise.
+      @status = %w[review pending failed].find { |s| s == params[:status] }
+      if @status
+        @documents = @documents.where(status: @status)
+        @focus = Aionis::Analytics::FocusAnalysis.new(current_workspace, "#{@status}_documents").call
+      end
+
       base = current_workspace.documents
       @total_count     = base.count
       @pending_count   = base.where(status: "pending").count

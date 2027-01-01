@@ -23,8 +23,8 @@ module Aionis
               .group("categories.id", "categories.name")
               .order(Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS}) DESC"))
               .limit(@limit)
-              .pluck("categories.name", Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"))
-              .map { |name, total, count| row(name, total, count) }
+              .pluck("categories.name", Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"), "categories.id")
+              .map { |name, total, count, id| row(name, total, count, id) }
       end
 
       def top_counterparties = ranked_people("expense")
@@ -50,8 +50,9 @@ module Aionis
               .group(name)
               .order(Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS}) DESC"))
               .limit(@limit)
-              .pluck(name, Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"))
-              .map { |label, total, count| row(label, total, count) }
+              .pluck(name, Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"),
+                     Arel.sql("MAX(financial_transactions.counterparty_id)"))
+              .map { |label, total, count, id| row(label, total, count, id) }
       end
 
       def scoped
@@ -61,8 +62,9 @@ module Aionis
         in_range(realized, from, to)
       end
 
-      def row(name, total, count)
-        { name: name, total_cents: total.to_i, count: count.to_i }
+      # id: da categoria ou do cadastro, quando houver (para abrir a lista).
+      def row(name, total, count, id = nil)
+        { name: name, total_cents: total.to_i, count: count.to_i, id: id }
       end
     end
   end

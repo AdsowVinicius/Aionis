@@ -206,20 +206,22 @@ module ApplicationHelper
     @_workspace_alerts_summary.critical_count
   end
 
+  # Cada aviso abre a área dele já filtrada.
   def alert_link_path(alert, workspace)
     case alert.kind
-    when :overdue_payables, :payables_due_soon, :payables_due_7days
-      workspace_payables_path(workspace)
-    when :overdue_receivables, :receivables_due_soon, :receivables_due_7days
-      workspace_receivables_path(workspace)
-    when :failed_documents, :review_documents, :pending_documents
-      workspace_documents_path(workspace)
-    when :pending_transactions, :transactions_no_category, :transactions_no_counterparty
-      workspace_financial_transactions_path(workspace)
-    when :bank_reconnect
-      workspace_reconciliations_path(workspace)
-    else
-      workspace_dashboard_path(workspace)
+    when :overdue_payables then workspace_payables_path(workspace, filter: "overdue")
+    when :payables_due_soon, :payables_due_7days then workspace_payables_path(workspace, filter: "upcoming")
+    when :overdue_receivables then workspace_receivables_path(workspace, filter: "overdue")
+    when :receivables_due_soon, :receivables_due_7days then workspace_receivables_path(workspace, filter: "upcoming")
+    when :failed_documents then workspace_documents_path(workspace, status: "failed")
+    when :review_documents then workspace_documents_path(workspace, status: "review")
+    when :pending_documents then workspace_documents_path(workspace, status: "pending")
+    when :pending_transactions then workspace_financial_transactions_path(workspace, foco: "pending")
+    when :transactions_no_category then workspace_financial_transactions_path(workspace, foco: "no_category")
+    when :transactions_no_counterparty then workspace_financial_transactions_path(workspace, foco: "no_counterparty")
+    when :negative_balance then workspace_dashboard_path(workspace, aba: "graficos")
+    when :bank_reconnect then workspace_reconciliations_path(workspace)
+    else workspace_dashboard_path(workspace)
     end
   end
 

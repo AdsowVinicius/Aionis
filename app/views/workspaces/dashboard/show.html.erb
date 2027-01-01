@@ -24,146 +24,175 @@
   <% labels = flow.map { |m| m[:label] } %>
   <% period_name = { 6 => "últimos 6 meses", 12 => "últimos 12 meses", 36 => "últimos 3 anos" }.fetch(@months) %>
   <% years = @dashboard.history.years %>
-  <div class="space-y-6">
+  <% month = Date.current.strftime("%Y-%m") %>
+  <% attention = attention_items(@dashboard.insights, @alerts_summary) %>
+  <% urgent = attention.count { |item| item.severity != "info" } %>
+  <% tabs = { "resumo" => "Resumo", "saude" => "Saúde", "graficos" => "Gráficos", "pessoas" => "Clientes" } %>
+  <% active = tabs.key?(params[:aba]) ? params[:aba] : (params[:periodo] ? "graficos" : "resumo") %>
 
-    <%# ── Números do mês ─────────────────────────────────────────────────── %>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <%= render "kpi_card", label: "Saldo acumulado", value: format_brl(k.general_balance_cents),
-            hint: "todas as receitas − despesas",
-            icon_path: "M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" %>
-      <%= render "kpi_card", label: "Receitas do mês", value: format_brl(k.income_cents),
-            delta: mom_delta(k.income_cents, k.previous_income_cents),
-            icon_path: "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" %>
-      <%= render "kpi_card", label: "Despesas do mês", value: format_brl(k.expense_cents),
-            delta: mom_delta(k.expense_cents, k.previous_expense_cents),
-            icon_path: "M4.5 4.5l15 15m0 0V8.25m0 11.25H8.25" %>
-      <%= render "kpi_card", label: "Saldo do mês", value: format_brl(k.balance_cents), highlight: true,
-            delta: mom_delta(k.balance_cents, k.previous_income_cents - k.previous_expense_cents),
-            icon_path: "M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" %>
-    </div>
-
-    <%# ── Saúde: velocímetro, porquê da nota e termômetros ──────────────── %>
-    <%= render "health_score", health: health %>
-
-    <% if metrics.present? %>
-      <div class="grid md:grid-cols-3 gap-4">
-        <% spent = metrics[:spent_pct] %>
-        <%= render "thermometer", title: "Quanto do que entrou já saiu",
-              value_text: spent ? "#{spent.round}%" : "—", ratio: spent.to_f / 120,
-              status: spent.nil? ? "warning" : spent <= 80 ? "good" : spent <= 100 ? "warning" : "bad",
-              caption: "Últimos meses. O saudável é até 80%; acima de 100% você está gastando o que guardou.",
-              marks: [ [ 80 / 120.0, "80%" ], [ 100 / 120.0, "100%" ] ] %>
-        <% reserve = metrics[:reserve_months] %>
-        <%= render "thermometer", title: "Fôlego de caixa",
-              value_text: reserve ? "#{number_with_precision(reserve, precision: 1, separator: ',')} #{reserve < 2 ? 'mês' : 'meses'}" : "—",
-              ratio: reserve.to_f / 6,
-              status: reserve.nil? ? "warning" : reserve >= 3 ? "good" : reserve >= 1 ? "warning" : "bad",
-              caption: "Por quanto tempo o saldo paga as despesas se nada mais entrar. O ideal é 3 meses ou mais.",
-              marks: [ [ 1 / 6.0, "1 mês" ], [ 3 / 6.0, "3 meses" ], [ 1.0, "6" ] ] %>
-        <% late = metrics[:late_clients_pct] %>
-        <%= render "thermometer", title: "Clientes em atraso",
-              value_text: "#{late.round}%", ratio: late / 100.0,
-              status: late.zero? ? "good" : late <= 15 ? "warning" : "bad",
-              caption: late.zero? ? "Nada do que você tem a receber está vencido." : "#{format_brl(metrics[:overdue_receivables_cents])} de #{format_brl(metrics[:open_receivables_cents])} a receber já venceu.",
-              marks: [ [ 0.15, "15%" ], [ 0.5, "50%" ], [ 1.0, "100%" ] ] %>
-      </div>
-    <% end %>
-
-    <%# ── Contas e pendências ───────────────────────────────────────────── %>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <%= render "mini_card", label: "Contas a pagar", value: format_brl(k.upcoming_payables_cents),
-            sub: "vencem nos próximos 7 dias", color: "text-ink",
-            icon_path: "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" %>
-      <%= render "mini_card", label: "A receber", value: format_brl(k.upcoming_receivables_cents),
-            sub: "nos próximos 7 dias", color: "text-teal",
-            icon_path: "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" %>
-      <%= render "mini_card", label: "Contas vencidas", value: k.overdue_payables_count,
-            sub: k.overdue_payables_count.zero? ? "nada atrasado" : "somam #{format_brl(metrics[:overdue_payables_cents])}", color: "text-rose",
-            icon_path: "M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" %>
-      <%= render "mini_card", label: "Documentos pendentes", value: k.pending_docs + k.review_docs,
-            sub: "aguardando revisão", color: "text-amber",
-            icon_path: "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" %>
-    </div>
-
-    <%# ── Alertas ───────────────────────────────────────────────────────── %>
-    <% if @dashboard.insights.any? %>
-      <div>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="font-display">Alertas inteligentes</h2>
-          <%= link_to workspace_alerts_path(@workspace), class: "text-sm text-teal flex items-center gap-1 hover:underline" do %>
-            Ver todos
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+  <div data-controller="tabs">
+    <div role="tablist" aria-label="Seções do painel"
+         class="sticky top-0 z-[5] mb-4 flex gap-1 overflow-x-auto rounded-2xl border border-border bg-white p-1 shadow-sm">
+      <% tabs.each do |key, label| %>
+        <%= link_to workspace_dashboard_path(@workspace, aba: key, periodo: params[:periodo].presence),
+              id: "aba-#{key}", role: "tab", tabindex: key == active ? 0 : -1,
+              aria: { selected: (key == active).to_s, controls: "painel-#{key}" },
+              data: { tabs_target: "tab", action: "tabs#select keydown->tabs#move", tabs_name_param: key, turbo_prefetch: false },
+              class: "flex min-h-11 flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-xl px-2 sm:px-4 text-sm font-semibold text-mist hover:text-ink aria-selected:bg-ink aria-selected:text-white" do %>
+          <%= label %><% if key == "pessoas" %><span class="hidden sm:inline -ml-1">e fornecedores</span><% end %>
+          <% if key == "resumo" && urgent.positive? %>
+            <span class="min-w-5 h-5 px-1.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold tabular-nums inline-flex items-center justify-center" title="Avisos para resolver"><%= urgent %></span>
+          <% elsif key == "saude" && health.score %>
+            <% band_css = { "healthy" => "bg-[#E8F4EF] text-[#04221A]", "attention" => "bg-amber-100 text-amber-900" }.fetch(health.band, "bg-rose-100 text-rose-900") %>
+            <span class="h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums inline-flex items-center <%= band_css %>" title="Nota de saúde"><%= health.score %></span>
           <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# ══ Resumo: o mês e o que resolver ═══════════════════════════════ %>
+    <div role="tabpanel" id="painel-resumo" aria-labelledby="aba-resumo" data-tabs-target="panel" data-name="resumo" class="space-y-4" <%= "hidden" unless active == "resumo" %>>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <%= render "kpi_card", label: "Saldo acumulado", value: format_brl(k.general_balance_cents),
+              hint: "todas as receitas − despesas", href: workspace_dashboard_path(@workspace, aba: "graficos"),
+              icon_path: "M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" %>
+        <%= render "kpi_card", label: "Receitas do mês", value: format_brl(k.income_cents),
+              delta: mom_delta(k.income_cents, k.previous_income_cents),
+              href: workspace_financial_transactions_path(@workspace, kind: "income", period: month),
+              icon_path: "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" %>
+        <%= render "kpi_card", label: "Despesas do mês", value: format_brl(k.expense_cents),
+              delta: mom_delta(k.expense_cents, k.previous_expense_cents),
+              href: workspace_financial_transactions_path(@workspace, kind: "expense", period: month),
+              icon_path: "M4.5 4.5l15 15m0 0V8.25m0 11.25H8.25" %>
+        <%= render "kpi_card", label: "Saldo do mês", value: format_brl(k.balance_cents), highlight: true,
+              delta: mom_delta(k.balance_cents, k.previous_income_cents - k.previous_expense_cents),
+              href: workspace_financial_transactions_path(@workspace, period: month),
+              icon_path: "M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" %>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-3">
+        <%= render "attention", items: attention, css: "lg:col-span-2" %>
+        <%= render "score_card", health: health, css: "" %>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <%= render "mini_card", label: "A pagar", value: format_brl(k.upcoming_payables_cents),
+              sub: "vencem em 7 dias", color: "text-ink", href: workspace_payables_path(@workspace, filter: "upcoming"),
+              icon_path: "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" %>
+        <%= render "mini_card", label: "A receber", value: format_brl(k.upcoming_receivables_cents),
+              sub: "nos próximos 7 dias", color: "text-teal", href: workspace_receivables_path(@workspace, filter: "upcoming"),
+              icon_path: "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" %>
+        <%= render "mini_card", label: "Contas vencidas", value: k.overdue_payables_count,
+              sub: k.overdue_payables_count.zero? ? "nada atrasado" : "somam #{format_brl(metrics[:overdue_payables_cents])}", color: "text-rose",
+              href: workspace_payables_path(@workspace, filter: "overdue"),
+              icon_path: "M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" %>
+        <%= render "mini_card", label: "Documentos", value: k.pending_docs + k.review_docs,
+              sub: "aguardando você", color: "text-amber",
+              href: workspace_documents_path(@workspace, status: (k.review_docs.positive? ? "review" : ("pending" if k.pending_docs.positive?))),
+              icon_path: "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" %>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <%= render layout: "chart_card", locals: { title: "Sobrou ou faltou em cada mês", subtitle: period_name, css: "lg:col-span-2" } do %>
+          <%= render "result_bars", rows: @dashboard.monthly_evolution %>
+        <% end %>
+        <%= render layout: "chart_card", locals: { title: "Próximos 3 meses", subtitle: "saldo previsto" } do %>
+          <%= render "forecast", rows: @dashboard.forecast %>
+        <% end %>
+      </div>
+    </div>
+
+    <%# ══ Saúde: a nota explicada e os termômetros ═════════════════════ %>
+    <div role="tabpanel" id="painel-saude" aria-labelledby="aba-saude" data-tabs-target="panel" data-name="saude" class="space-y-4" <%= "hidden" unless active == "saude" %>>
+      <%= render "health_score", health: health %>
+      <% if metrics.present? %>
+        <div class="grid md:grid-cols-3 gap-4">
+          <% spent = metrics[:spent_pct] %>
+          <%= render "thermometer", title: "Quanto do que entrou já saiu",
+                value_text: spent ? "#{spent.round}%" : "—", ratio: spent.to_f / 120,
+                status: spent.nil? ? "warning" : spent <= 80 ? "good" : spent <= 100 ? "warning" : "bad",
+                caption: "Últimos meses. O saudável é até 80%; acima de 100% você está gastando o que guardou.",
+                marks: [ [ 80 / 120.0, "80%" ], [ 100 / 120.0, "100%" ] ],
+                href: workspace_financial_transactions_path(@workspace, kind: "expense") %>
+          <% reserve = metrics[:reserve_months] %>
+          <%= render "thermometer", title: "Fôlego de caixa",
+                value_text: reserve ? "#{number_with_precision(reserve, precision: 1, separator: ',')} #{reserve < 2 ? 'mês' : 'meses'}" : "—",
+                ratio: reserve.to_f / 6,
+                status: reserve.nil? ? "warning" : reserve >= 3 ? "good" : reserve >= 1 ? "warning" : "bad",
+                caption: "Por quanto tempo o saldo paga as despesas se nada mais entrar. O ideal é 3 meses ou mais.",
+                marks: [ [ 1 / 6.0, "1 mês" ], [ 3 / 6.0, "3 meses" ], [ 1.0, "6" ] ],
+                href: workspace_dashboard_path(@workspace, aba: "graficos") %>
+          <% late = metrics[:late_clients_pct] %>
+          <%= render "thermometer", title: "Clientes em atraso",
+                value_text: "#{late.round}%", ratio: late / 100.0,
+                status: late.zero? ? "good" : late <= 15 ? "warning" : "bad",
+                caption: late.zero? ? "Nada do que você tem a receber está vencido." : "#{format_brl(metrics[:overdue_receivables_cents])} de #{format_brl(metrics[:open_receivables_cents])} a receber já venceu.",
+                marks: [ [ 0.15, "15%" ], [ 0.5, "50%" ], [ 1.0, "100%" ] ],
+                href: workspace_receivables_path(@workspace, filter: "overdue") %>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <% @dashboard.insights.first(6).each do |insight| %>
-            <%= render "insight_alert", insight: insight %>
+      <% end %>
+    </div>
+
+    <%# ══ Gráficos ═════════════════════════════════════════════════════ %>
+    <div role="tabpanel" id="painel-graficos" aria-labelledby="aba-graficos" data-tabs-target="panel" data-name="graficos" class="space-y-4" <%= "hidden" unless active == "graficos" %>>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display">Sua história em gráficos</h2>
+        <nav class="flex rounded-full bg-white border border-border p-1 text-sm" aria-label="Período dos gráficos">
+          <% { 6 => "6 meses", 12 => "12 meses", 36 => "3 anos" }.each do |months, label| %>
+            <%= link_to label, workspace_dashboard_path(@workspace, aba: "graficos", periodo: months),
+                  aria: { current: @months == months ? "true" : nil },
+                  class: "px-4 h-9 flex items-center rounded-full #{@months == months ? 'bg-ink text-white font-semibold' : 'text-mist hover:text-ink'}" %>
           <% end %>
-        </div>
+        </nav>
       </div>
-    <% end %>
 
-    <%# ── Gráficos do período escolhido ─────────────────────────────────── %>
-    <div id="graficos" class="flex flex-wrap items-center justify-between gap-3 scroll-mt-24">
-      <h2 class="font-display">Sua história em gráficos</h2>
-      <nav class="flex rounded-full bg-white border border-border p-1 text-sm" aria-label="Período dos gráficos">
-        <% { 6 => "6 meses", 12 => "12 meses", 36 => "3 anos" }.each do |months, label| %>
-          <%= link_to label, workspace_dashboard_path(@workspace, periodo: months, anchor: "graficos"),
-                aria: { current: @months == months ? "true" : nil },
-                class: "px-4 h-9 flex items-center rounded-full #{@months == months ? 'bg-ink text-white font-semibold' : 'text-mist hover:text-ink'}" %>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <%= render layout: "chart_card", locals: { title: "Fluxo de caixa", subtitle: period_name, css: "lg:col-span-2" } do %>
+          <%= render "area_chart", labels: labels, title: "Receitas e despesas por mês",
+                series: [ { name: "Receitas", color: "#14B88A", values: flow.map { |m| m[:inflow_cents] } },
+                          { name: "Despesas", color: "#0E1B2C", values: flow.map { |m| m[:outflow_cents] } } ] %>
         <% end %>
-      </nav>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <%= render layout: "chart_card", locals: { title: "Fluxo de caixa", subtitle: period_name, css: "lg:col-span-2" } do %>
-        <%= render "area_chart", labels: labels, title: "Receitas e despesas por mês",
-              series: [ { name: "Receitas", color: "#14B88A", values: flow.map { |m| m[:inflow_cents] } },
-                        { name: "Despesas", color: "#0E1B2C", values: flow.map { |m| m[:outflow_cents] } } ] %>
-      <% end %>
-      <%= render layout: "chart_card", locals: { title: "Despesas por categoria", subtitle: period_name } do %>
-        <%= render "donut_categories", rows: @dashboard.top_categories, total_cents: @dashboard.essentiality.total_cents %>
-      <% end %>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <%= render layout: "chart_card", locals: { title: "Quanto você tem guardado", subtitle: "saldo acumulado, #{period_name}", css: "lg:col-span-2" } do %>
-        <%= render "area_chart", labels: labels, title: "Saldo acumulado mês a mês",
-              series: [ { name: "Saldo", color: "#0E8261", values: flow.map { |m| m[:total_cents] } } ] %>
-      <% end %>
-      <%= render layout: "chart_card", locals: { title: "Para onde vai o dinheiro", subtitle: period_name } do %>
-        <%= render "essentiality", breakdown: @dashboard.essentiality %>
-      <% end %>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <%= render layout: "chart_card", locals: { title: "Sobrou ou faltou em cada mês", subtitle: period_name, css: "lg:col-span-2" } do %>
-        <%= render "result_bars", rows: @dashboard.monthly_evolution %>
-      <% end %>
-      <%= render layout: "chart_card", locals: { title: "Próximos 3 meses", subtitle: "previsão" } do %>
-        <%= render "forecast", rows: @dashboard.forecast %>
-      <% end %>
-    </div>
-
-    <% if years.size > 1 %>
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <%= render layout: "chart_card", locals: { title: "Mapa dos seus meses", subtitle: "verde sobrou, vermelho faltou", css: "lg:col-span-2" } do %>
-          <%= render "heatmap", years: years %>
+        <%= render layout: "chart_card", locals: { title: "Despesas por categoria", subtitle: period_name } do %>
+          <%= render "donut_categories", rows: @dashboard.top_categories, total_cents: @dashboard.essentiality.total_cents %>
         <% end %>
-        <%= render layout: "chart_card", locals: { title: "Ano contra ano", subtitle: "entrou e saiu" } do %>
-          <%= render "years", years: years.last(4) %>
+        <%= render layout: "chart_card", locals: { title: "Quanto você tem guardado", subtitle: "saldo acumulado, #{period_name}", css: "lg:col-span-2" } do %>
+          <%= render "area_chart", labels: labels, title: "Saldo acumulado mês a mês",
+                series: [ { name: "Saldo", color: "#0E8261", values: flow.map { |m| m[:total_cents] } } ] %>
+        <% end %>
+        <%= render layout: "chart_card", locals: { title: "Para onde vai o dinheiro", subtitle: period_name } do %>
+          <%= render "essentiality", breakdown: @dashboard.essentiality %>
         <% end %>
       </div>
-    <% end %>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <%= render layout: "chart_card", locals: { title: "Maiores clientes", subtitle: period_name } do %>
-        <%= render "ranking_bars", rows: @dashboard.top_clients, color: "#14B88A", empty: "Sem clientes ainda." %>
-      <% end %>
-      <%= render layout: "chart_card", locals: { title: "Top fornecedores", subtitle: period_name, id: "top-fornecedores" } do %>
-        <%= render "ranking_bars", rows: @dashboard.top_counterparties, color: "#0E1B2C", empty: "Sem fornecedores ainda." %>
+      <% if years.size > 1 %>
+        <details class="group/years rounded-[20px] border border-border bg-white">
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-display [&::-webkit-details-marker]:hidden">
+            Comparar os anos
+            <span class="text-sm font-sans font-semibold text-brand"><span class="group-open/years:hidden">Abrir</span><span class="hidden group-open/years:inline">Recolher</span></span>
+          </summary>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 px-2 pb-2 sm:px-4 sm:pb-4">
+            <%= render layout: "chart_card", locals: { title: "Mapa dos seus meses", subtitle: "verde sobrou, vermelho faltou", css: "lg:col-span-2" } do %>
+              <%= render "heatmap", years: years %>
+            <% end %>
+            <%= render layout: "chart_card", locals: { title: "Ano contra ano", subtitle: "entrou e saiu" } do %>
+              <%= render "years", years: years.last(4) %>
+            <% end %>
+          </div>
+        </details>
       <% end %>
     </div>
 
+    <%# ══ Clientes e fornecedores ══════════════════════════════════════ %>
+    <div role="tabpanel" id="painel-pessoas" aria-labelledby="aba-pessoas" data-tabs-target="panel" data-name="pessoas" class="space-y-4" <%= "hidden" unless active == "pessoas" %>>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <%= render layout: "chart_card", locals: { title: "Maiores clientes", subtitle: period_name } do %>
+          <%= render "ranking_bars", rows: @dashboard.top_clients, color: "#14B88A", empty: "Sem clientes ainda.", param: :counterparty_id %>
+        <% end %>
+        <%= render layout: "chart_card", locals: { title: "Top fornecedores", subtitle: period_name, id: "top-fornecedores" } do %>
+          <%= render "ranking_bars", rows: @dashboard.top_counterparties, color: "#0E1B2C", empty: "Sem fornecedores ainda.", param: :counterparty_id %>
+        <% end %>
+      </div>
+      <p class="text-sm text-mist">Toque em um nome para ver os lançamentos. Os números seguem o período escolhido em Gráficos.</p>
+    </div>
   </div>
 <% end %>

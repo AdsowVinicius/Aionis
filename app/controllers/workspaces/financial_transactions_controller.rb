@@ -20,6 +20,19 @@ module Workspaces
         @transactions = @transactions.where(category_id: params[:category_id])
       end
 
+      if params[:counterparty_id].present?
+        @transactions = @transactions.where(counterparty_id: params[:counterparty_id])
+      end
+
+      # Vindo de um aviso: a lista e a análise usam a mesma regra.
+      foco = Aionis::Analytics::FocusAnalysis::TRANSACTIONS.find { |key| key.to_s == params[:foco] }
+      if foco
+        analysis = Aionis::Analytics::FocusAnalysis.new(current_workspace, foco, category_id: params[:category_id],
+                                                                                 counterparty_id: params[:counterparty_id])
+        @transactions = @transactions.where(id: analysis.scope.select(:id))
+        @focus = analysis.call
+      end
+
       if params[:q].present?
         @transactions = @transactions.where("description ILIKE ?", "%#{params[:q]}%")
       end

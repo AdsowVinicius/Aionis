@@ -73,7 +73,7 @@ module ChartsHelper
   # Fatias do donut: até cinco categorias e o resto em "Outras".
   def donut_slices(rows, total_cents)
     top = Array(rows).first(5).each_with_index.map do |row, i|
-      { name: row[:name], cents: row[:total_cents].to_i, color: CATEGORY_COLORS[i] }
+      { name: row[:name], cents: row[:total_cents].to_i, color: CATEGORY_COLORS[i], id: row[:id] }
     end
     rest = total_cents.to_i - top.sum { |s| s[:cents] }
     top << { name: "Outras", cents: rest, color: OTHERS_COLOR } if rest.positive?
