@@ -144,7 +144,7 @@ class Workspaces::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_match "MaterialEspecialABC", response.body
   end
 
-  # 11. Top fornecedores/clientes do mês aparecem pelo nome
+  # 11. "Top fornecedores" só conta despesa: cliente não entra
   test "exibe top fornecedores do mês" do
     cp_a = @workspace.counterparties.create!(name: "FornecedorAlphaUnique", kind: "supplier")
     cp_b = @workspace.counterparties.create!(name: "ClienteBetaUnique",     kind: "client")
@@ -154,8 +154,8 @@ class Workspaces::DashboardControllerTest < ActionDispatch::IntegrationTest
 
     get workspace_dashboard_path(@workspace)
     assert_response :success
-    assert_match "FornecedorAlphaUnique", response.body
-    assert_match "ClienteBetaUnique",     response.body
+    assert_match    "FornecedorAlphaUnique", response.body
+    assert_no_match "ClienteBetaUnique",     response.body
   end
 
   # 13. Conta a pagar em aberto NÃO entra nos KPIs de despesa realizada

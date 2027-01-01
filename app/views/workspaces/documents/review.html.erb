@@ -128,6 +128,15 @@
       </details>
     <% end %>
 
+    <% if @document.latest_extraction&.suggested_transaction_data&.dig("due_on") %>
+      <p class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800">
+        Parece uma conta com vencimento em
+        <%= Date.parse(@document.latest_extraction.suggested_transaction_data["due_on"]).strftime("%d/%m/%Y") %>:
+        ela será lançada em aberto, sem mexer no saldo até você marcar como paga.
+        Se já pagou, use "Editar antes de criar".
+      </p>
+    <% end %>
+
     <%# Ações %>
     <div class="flex flex-wrap items-center gap-3">
       <%= button_to confirm_workspace_document_path(current_workspace, @document),

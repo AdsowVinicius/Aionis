@@ -24,13 +24,13 @@
             hint: "todas as receitas − despesas",
             icon_path: "M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" %>
       <%= render "kpi_card", label: "Receitas do mês", value: format_brl(k.income_cents),
-            delta: mom_delta(evolution, :income_cents),
+            delta: mom_delta(k.income_cents, k.previous_income_cents),
             icon_path: "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" %>
       <%= render "kpi_card", label: "Despesas do mês", value: format_brl(k.expense_cents),
-            delta: mom_delta(evolution, :expense_cents),
+            delta: mom_delta(k.expense_cents, k.previous_expense_cents),
             icon_path: "M4.5 4.5l15 15m0 0V8.25m0 11.25H8.25" %>
       <%= render "kpi_card", label: "Saldo do mês", value: format_brl(k.balance_cents), highlight: true,
-            delta: mom_delta(evolution, :balance_cents),
+            delta: mom_delta(k.balance_cents, k.previous_income_cents - k.previous_expense_cents),
             icon_path: "M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" %>
     </div>
 
@@ -46,7 +46,7 @@
             sub: "aguardando revisão", color: "text-amber",
             icon_path: "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" %>
       <% health = @dashboard.health %>
-      <%= render "mini_card", label: "Saúde financeira", value: "#{health.score}/100",
+      <%= render "mini_card", label: "Saúde financeira", value: health.score ? "#{health.score}/100" : "—",
             sub: health_band(health.band)[:label].downcase, color: "text-teal",
             icon_path: "M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" %>
     </div>

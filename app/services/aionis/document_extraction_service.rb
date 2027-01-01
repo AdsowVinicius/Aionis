@@ -68,7 +68,7 @@ module Aionis
     # --- XML fiscal ---
 
     def process_xml
-      result = Aionis::FiscalXmlParser.call(document.file.download)
+      result = Aionis::FiscalXmlParser.call(document.file.download, own_tax_id: document.workspace.tax_id)
 
       unless result.success?
         extraction.update!(
@@ -115,7 +115,8 @@ module Aionis
         return process_placeholder(message, provider: result.provider)
       end
 
-      normalized = Aionis::OcrNormalizer.call(text, ocr_confidence: result.data["confidence"].to_i)
+      normalized = Aionis::OcrNormalizer.call(text, ocr_confidence: result.data["confidence"].to_i,
+                                                     own_tax_id: document.workspace.tax_id)
       classification = classify(normalized, extra_text: text)
 
       extraction.update!(

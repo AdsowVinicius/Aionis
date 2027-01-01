@@ -50,6 +50,20 @@
           <%= @transaction.transacted_on&.strftime("%d/%m/%Y") || "—" %>
         </dd>
       </div>
+      <% if @transaction.settlement_status.present? %>
+        <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
+          <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Pagamento</dt>
+          <dd class="text-sm font-medium text-slate-800">
+            <% if @transaction.settlement_open? %>
+              <%= @transaction.income? ? "A receber" : "A pagar" %> até <%= @transaction.due_on&.strftime("%d/%m/%Y") %>
+            <% elsif @transaction.settlement_settled? %>
+              Quitado<%= " em #{@transaction.settled_on.strftime('%d/%m/%Y')}" if @transaction.settled_on %>
+            <% else %>
+              Conta cancelada
+            <% end %>
+          </dd>
+        </div>
+      <% end %>
       <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
         <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Categoria</dt>
         <dd class="text-sm font-medium text-slate-800">
@@ -146,6 +160,17 @@
           </p>
         </div>
       <% end %>
+    </div>
+  <% end %>
+
+  <% if @transaction.pending? %>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <p class="text-sm text-amber-800">
+        Pendente de confirmação.<%= " Só entra no saldo depois de confirmado." if @transaction.document? %>
+      </p>
+      <%= button_to "Confirmar", workspace_financial_transaction_path(current_workspace, @transaction),
+            method: :patch, params: { financial_transaction: { status: "confirmed" } },
+            class: "px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 cursor-pointer" %>
     </div>
   <% end %>
 

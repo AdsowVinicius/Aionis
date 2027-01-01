@@ -22,18 +22,20 @@ module Aionis
 
         rows.map do |name, value|
           value = value.to_i
+          before = pct(cumulative, total)
           cumulative += value
           cum_pct = pct(cumulative, total)
           { name: name, total_cents: value, share_pct: pct(value, total),
-            cumulative_pct: cum_pct, klass: klass_for(cum_pct) }
+            cumulative_pct: cum_pct, klass: klass_for(before) }
         end
       end
 
       private
 
-      def klass_for(cumulative_pct)
-        return "A" if cumulative_pct <= 80
-        return "B" if cumulative_pct <= 95
+      # Pela faixa em que a categoria COMEÇA: a maior é sempre A, mesmo sozinha.
+      def klass_for(before_pct)
+        return "A" if before_pct < 80
+        return "B" if before_pct < 95
         "C"
       end
 

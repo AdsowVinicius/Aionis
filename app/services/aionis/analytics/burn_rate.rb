@@ -14,9 +14,12 @@ module Aionis
 
       def call
         # meses completos anteriores ao mês corrente
-        nets = MonthlyEvolution.new(workspace, on: on.prev_month, months: @months).call.map { |m| m[:balance_cents] }
+        nets = MonthlyEvolution.new(workspace, on: on.prev_month, months: @months).call
+                               .select { |m| m[:income_cents].positive? || m[:expense_cents].positive? }
+                               .map { |m| m[:balance_cents] }
+        # Mês bom compensa mês ruim: consumo é a saída líquida média.
         burns = nets.map { |n| n.negative? ? -n : 0 }
-        avg_burn = burns.empty? ? 0 : (burns.sum / burns.size)
+        avg_burn = nets.empty? ? 0 : [ -(nets.sum / nets.size), 0 ].max
 
         cash = Kpis.new(workspace, on: on).call.general_balance_cents
         runway = avg_burn.positive? && cash.positive? ? (cash.to_f / avg_burn).round(1) : nil

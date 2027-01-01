@@ -11,7 +11,7 @@
               stroke-linecap="round" stroke-dasharray="<%= circ %>" stroke-dashoffset="<%= offset %>" />
     </svg>
     <div class="absolute inset-0 flex flex-col items-center justify-center">
-      <span class="text-4xl font-bold <%= band[:text] %>"><%= health.score %></span>
+      <span class="text-4xl font-bold <%= band[:text] %>"><%= health.score || "—" %></span>
       <span class="text-xs text-slate-400">de 100</span>
     </div>
   </div>

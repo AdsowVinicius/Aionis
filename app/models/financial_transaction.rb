@@ -45,6 +45,12 @@ class FinancialTransaction < ApplicationRecord
   validate :counterparty_belongs_to_workspace, if: -> { counterparty_id.present? }
   validate :category_allowed_for_workspace,    if: -> { category_id.present? }
 
+  # Dinheiro que de fato entrou ou saiu: não cancelado, sem conta em aberto e,
+  # se veio da leitura de um documento, já confirmado.
+  scope :cash, -> {
+    where.not(status: "cancelled").where(settlement_status: [ nil, "settled" ])
+         .where.not(origin: "document", status: "pending")
+  }
   # Lançamentos realizados (sem settlement_status ou já liquidados)
   scope :realized,   -> { where(settlement_status: [nil, "settled"]) }
   # Contas a pagar (despesas abertas/programadas)

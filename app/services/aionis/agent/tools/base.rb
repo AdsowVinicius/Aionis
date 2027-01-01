@@ -31,11 +31,7 @@ module Aionis
         attr_reader :workspace
 
         # Mesmo conceito de Analytics::Base — lançamentos que valem para o caixa.
-        def realized
-          workspace.financial_transactions
-                   .where.not(status: "cancelled")
-                   .where(settlement_status: [nil, "settled"])
-        end
+        def realized = workspace.financial_transactions.cash
 
         DATE_SQL = Aionis::Analytics::Base::DATE_SQL
 

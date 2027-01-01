@@ -5,7 +5,11 @@ module DashboardHelper
     "critical"  => { label: "Crítico",   stroke: "#dc2626", text: "text-red-700",   soft: "text-red-600" }
   }.freeze
 
-  def health_band(band) = HEALTH_BANDS[band.to_s] || HEALTH_BANDS["attention"]
+  NO_DATA_BAND = { label: "Sem dados ainda", stroke: "#cbd5e1", text: "text-slate-500", soft: "text-slate-500" }.freeze
+
+  def health_band(band)
+    band.to_s == "no_data" ? NO_DATA_BAND : HEALTH_BANDS.fetch(band.to_s, HEALTH_BANDS["attention"])
+  end
 
   INSIGHT_SEVERITY = {
     "critical" => { dot: "bg-red-500",   ring: "border-red-200 bg-red-50",     text: "text-red-700" },
@@ -56,17 +60,12 @@ module DashboardHelper
     { "up" => "em alta", "down" => "em queda", "stable" => "estável" }[trend.to_s] || "estável"
   end
 
-  # Variação % mês atual vs. anterior, calculada da evolução mensal REAL.
+  # Variação do mês até hoje contra o mesmo período do mês anterior.
   # Retorna nil quando não há base de comparação (aí o card omite o delta).
-  def mom_delta(evolution, key)
-    rows = Array(evolution)
-    return nil if rows.size < 2
+  def mom_delta(current, previous)
+    return nil if previous.to_i.zero?
 
-    current  = rows[-1][key].to_i
-    previous = rows[-2][key].to_i
-    return nil if previous.zero?
-
-    pct = ((current - previous) * 100.0 / previous.abs).round(1)
+    pct = ((current.to_i - previous.to_i) * 100.0 / previous.to_i.abs).round(1)
     { pct: pct, text: "#{pct.positive? ? '+' : ''}#{number_with_precision(pct, precision: 1, separator: ',')}%" }
   end
 

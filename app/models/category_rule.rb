@@ -52,7 +52,7 @@ class CategoryRule < ApplicationRecord
 
   # Dígitos do CPF/CNPJ (sem máscara) — usado para casar/deduplicar regras.
   def tax_id_digits
-    tax_id.to_s.gsub(/\D/, "").presence
+    Aionis::TaxId.normalize(tax_id)
   end
 
   # Keywords normalizadas e ordenadas, unidas — assinatura estável de uma regra
@@ -112,7 +112,7 @@ class CategoryRule < ApplicationRecord
 
   def tax_id_matches?(context)
     ctx = context.tax_id_digits.to_s
-    ctx.present? && ctx == tax_id.to_s.gsub(/\D/, "")
+    ctx.present? && ctx == tax_id_digits
   end
 
   def keywords_match?(context)

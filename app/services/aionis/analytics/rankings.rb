@@ -26,7 +26,7 @@ module Aionis
       end
 
       def top_counterparties
-        scoped.where.not(counterparty_id: nil)
+        scoped.where(kind: "expense").where.not(counterparty_id: nil)
               .joins(:counterparty)
               .group("counterparties.id", "counterparties.name")
               .order(Arel.sql("SUM(financial_transactions.amount_cents) DESC"))

@@ -22,11 +22,7 @@ module Aionis
 
       # Lançamentos que realmente entraram no caixa: não cancelados e
       # (sem settlement_status OU já liquidados).
-      def realized
-        workspace.financial_transactions
-                 .where.not(status: "cancelled")
-                 .where(settlement_status: [nil, "settled"])
-      end
+      def realized = workspace.financial_transactions.cash
 
       def expenses = realized.where(kind: "expense")
       def incomes  = realized.where(kind: "income")

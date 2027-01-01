@@ -38,7 +38,7 @@ module Workspaces
       end
 
       # Resumo sempre sobre todos os lançamentos do workspace (sem filtros)
-      base = current_workspace.financial_transactions
+      base = current_workspace.financial_transactions.cash
       @summary_income_cents  = base.where(kind: "income").sum(:amount_cents)
       @summary_expense_cents = base.where(kind: "expense").sum(:amount_cents)
       @summary_balance_cents = @summary_income_cents - @summary_expense_cents
@@ -161,6 +161,11 @@ module Workspaces
         @transaction.transacted_on = Date.parse(suggestion["transacted_on"]) rescue nil
       end
 
+      if suggestion["due_on"].present?
+        @transaction.settlement_status = "open"
+        @transaction.due_on = Date.parse(suggestion["due_on"]) rescue nil
+      end
+
       @transaction.counterparty_name_snapshot   = suggestion["counterparty_name_snapshot"]
       @transaction.counterparty_tax_id_snapshot = suggestion["counterparty_tax_id_snapshot"]
       @transaction.counterparty_tax_id_status   = suggestion["counterparty_tax_id_status"]
@@ -172,10 +177,10 @@ module Workspaces
     def link_existing_counterparty(doc, tax_id_formatted)
       return if @transaction.counterparty_id.present?
 
-      digits = tax_id_formatted.to_s.gsub(/\D/, "")
+      digits = Aionis::TaxId.normalize(tax_id_formatted)
       if digits.present?
         cp = current_workspace.counterparties.find do |c|
-          c.tax_id.to_s.gsub(/\D/, "") == digits
+          Aionis::TaxId.normalize(c.tax_id) == digits
         end
         @transaction.counterparty = cp if cp
       end
@@ -297,7 +302,7 @@ module Workspaces
       params.require(:financial_transaction).permit(
         :kind, :description, :amount_brl, :transacted_on, :status,
         :category_id, :counterparty_id, :document_id,
-        :cost_type, :essentiality, :scope, :recurrence, :cost_center,
+        :cost_type, :essentiality, :scope, :recurrence, :cost_center, :settlement_status, :due_on,
         :counterparty_name_snapshot, :counterparty_tax_id_snapshot, :counterparty_tax_id_status
       )
     end

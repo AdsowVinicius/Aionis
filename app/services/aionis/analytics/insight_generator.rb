@@ -8,7 +8,7 @@ module Aionis
     class InsightGenerator < Base
       def build
         kpis = Kpis.new(workspace, on: on).call
-        ess  = EssentialityBreakdown.new(workspace, on: on).call
+        ess  = EssentialityBreakdown.new(workspace, on: on, period: :month).call
         burn = BurnRate.new(workspace, on: on).call
         hs   = HealthScore.new(workspace, on: on).call
 

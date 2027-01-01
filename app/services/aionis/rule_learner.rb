@@ -104,7 +104,7 @@ module Aionis
 
       raw = transaction.counterparty&.tax_id.presence ||
             transaction.counterparty_tax_id_snapshot.presence
-      @tax_digits = raw.to_s.gsub(/\D/, "").presence
+      @tax_digits = Aionis::TaxId.normalize(raw)
     end
 
     # Tokens significativos da descrição, normalizados (minúsculo, sem acento),

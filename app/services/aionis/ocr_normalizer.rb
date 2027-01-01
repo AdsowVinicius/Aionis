@@ -20,8 +20,13 @@ module Aionis
     MONEY_RE = /(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/
     DATE_BR  = %r{\b(\d{2})/(\d{2})/(\d{2,4})\b}
     DATE_ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/
-    CNPJ_RE  = %r{\b\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}\b}
+    # O CNPJ pode ter letras (em vigor desde julho de 2026).
+    CNPJ_RE  = %r{\b[A-Z0-9]{2}\.?[A-Z0-9]{3}\.?[A-Z0-9]{3}/?[A-Z0-9]{4}-?\d{2}\b}
     CPF_RE   = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/
+    SALE_RE  = /danfe|nfc-?e|nota\s+fiscal|cupom\s+fiscal/i
+    BILL_RE  = /boleto|linha\s+digit[aá]vel|ficha\s+de\s+compensa|vencimento/i
+    # "Recibo do pagador/sacado" é parte do boleto, não prova de pagamento.
+    PAID_RE  = /comprovante|pagamento\s+(efetuado|realizado|confirmado|aprovado)|transa[cç][aã]o\s+aprovada|\brecibo\b(?!\s+d[oe]\s+(pagador|sacado))|\bpago\s+em\b|\bquitado\b/i
 
     Result = Struct.new(
       :success, :confidence, :fields, :suggested_transaction_data, :error,
@@ -30,7 +35,8 @@ module Aionis
       def success? = success
     end
 
-    def initialize(text, ocr_confidence: 0, default_kind: "expense")
+    def initialize(text, ocr_confidence: 0, default_kind: "expense", own_tax_id: nil)
+      @own_tax_id     = own_tax_id
       @text           = text.to_s
       @ocr_confidence = ocr_confidence.to_i.clamp(0, 100)
       @default_kind   = default_kind
@@ -56,15 +62,35 @@ module Aionis
     private
 
     def extract_fields
-      tax_id, tax_id_type = extract_tax_id
+      found = tax_ids_in_text
+      # O primeiro CNPJ de uma nota é o do emitente: se for o meu, é venda minha.
+      @sale = @text.match?(SALE_RE) && Aionis::TaxId.same_owner?(found.first&.first, @own_tax_id)
+      tax_id, tax_id_type = found.reject { |id, _| Aionis::TaxId.same_owner?(id, @own_tax_id) }.first
       {
         amount_cents:      extract_amount,
         issued_on:         extract_date,
-        counterparty_name: extract_counterparty_name,
+        counterparty_name: (extract_counterparty_name unless @sale),
         tax_id:            tax_id,
         tax_id_type:       tax_id_type,
+        due_on:            extract_due_on,
         ocr_confidence:    @ocr_confidence
       }
+    end
+
+    # Boleto ou cobrança sem sinal de pagamento: conta em aberto.
+    def extract_due_on
+      return unless @text.match?(BILL_RE) && !@text.match?(PAID_RE)
+
+      at = lines.index { |l| l.match?(/vencimento/i) }
+      return unless at
+
+      match = lines[at, 3].join(" ").match(DATE_BR)
+      return unless match
+
+      d, m, y = match.captures
+      y = "20#{y}" if y.length == 2
+      due = safe_date(y.to_i, m.to_i, d.to_i)
+      due if due && due >= Date.current - 30
     end
 
     # Prefere o valor na linha que menciona "total"; senão o maior valor achado.
@@ -86,14 +112,13 @@ module Aionis
       end
     end
 
-    def extract_tax_id
-      if (cnpj = @text[CNPJ_RE])
-        [cnpj.gsub(/\D/, ""), "cnpj"]
-      elsif (cpf = @text[CPF_RE])
-        [cpf.gsub(/\D/, ""), "cpf"]
-      else
-        [nil, nil]
-      end
+    # CNPJs primeiro (na ordem do texto), depois CPFs. Com letras, só vale se os
+    # dígitos verificadores fecharem — senão qualquer código viraria CNPJ.
+    def tax_ids_in_text
+      cnpjs = @text.scan(CNPJ_RE).map { |m| Aionis::TaxId.normalize(m) }
+                   .select { |id| id.match?(/\A\d{14}\z/) || Aionis::TaxId.valid?(id) }
+      cpfs = @text.scan(CPF_RE).map { |m| Aionis::TaxId.normalize(m) }
+      cnpjs.map { |id| [ id, "cnpj" ] } + cpfs.map { |id| [ id, "cpf" ] }
     end
 
     # Heurística: primeira linha "de nome" — com letras, tamanho razoável, sem
@@ -110,7 +135,9 @@ module Aionis
 
     def build_suggestion(fields)
       {
-        "kind"                         => @default_kind,
+        "kind"                         => (@sale ? "income" : @default_kind),
+        "due_on"                       => fields[:due_on]&.iso8601,
+        "settlement_status"            => ("open" if fields[:due_on]),
         "description"                  => suggested_description(fields),
         "amount_cents"                 => fields[:amount_cents],
         "transacted_on"                => fields[:issued_on]&.iso8601,
@@ -130,7 +157,7 @@ module Aionis
       field_score  = 0
       field_score += 40 if fields[:amount_cents].present?
       field_score += 20 if fields[:issued_on].present?
-      field_score += 20 if fields[:counterparty_name].present?
+      field_score += 20 if fields[:counterparty_name].present? || @sale
       field_score += 10 if valid_tax_id?(fields)
 
       factor = 0.5 + (0.5 * @ocr_confidence / 100.0)

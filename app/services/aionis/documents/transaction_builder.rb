@@ -34,6 +34,9 @@ module Aionis
           counterparty_tax_id_snapshot: suggestion["counterparty_tax_id_snapshot"],
           counterparty_tax_id_status:   suggestion["counterparty_tax_id_status"]
         )
+        if (due_on = parse_date(suggestion["due_on"]))
+          tx.assign_attributes(settlement_status: "open", due_on: due_on)
+        end
 
         classification = Aionis::ClassificationEngine.for_transaction(tx, extra_text: @extraction&.raw_text).call
         tx.apply_classification(classification, only_blank: true) if classification.present?

@@ -8,8 +8,13 @@ module Aionis
       Result = Struct.new(:score, :band, :factors, keyword_init: true)
 
       def call
+        # Sem movimento nenhum não há o que avaliar: nem "crítico", nem nota.
+        if realized.none? && workspace.financial_transactions.payables.overdue.none?
+          return Result.new(score: nil, band: "no_data", factors: [])
+        end
+
         kpis = Kpis.new(workspace, on: on).call
-        ess  = EssentialityBreakdown.new(workspace, on: on).call
+        ess  = EssentialityBreakdown.new(workspace, on: on, period: :month).call
 
         factors = []
         score = 50
@@ -37,6 +42,8 @@ module Aionis
       end
 
       def score_delta_savings(kpis)
+        return -10 if kpis.income_cents.zero? && kpis.expense_cents.positive?
+
         rate = kpis.savings_rate
         return [rate / 100.0 * 15, 15].min if rate.positive?
         [-10, rate / 100.0 * 10].max # taxa negativa penaliza (limitado a -10)

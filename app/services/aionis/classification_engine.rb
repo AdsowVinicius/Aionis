@@ -59,7 +59,7 @@ module Aionis
         description:     description.to_s,
         kind:            kind.to_s,
         counterparty_id: counterparty_id,
-        tax_id_digits:   tax_id.to_s.gsub(/\D/, "").presence,
+        tax_id_digits:   Aionis::TaxId.normalize(tax_id),
         exclude_id:      exclude_id,
         extra_text:      extra_text.to_s
       )
@@ -193,7 +193,7 @@ module Aionis
       else
         # Sem fornecedor vinculado: casa pelo snapshot de CPF/CNPJ (só dígitos)
         digits = context.tax_id_digits
-        rel.where("regexp_replace(COALESCE(counterparty_tax_id_snapshot, ''), '\\D', '', 'g') = ?", digits)
+        rel.where("upper(regexp_replace(COALESCE(counterparty_tax_id_snapshot, ''), '[^A-Za-z0-9]', '', 'g')) = ?", digits)
       end
     end
 

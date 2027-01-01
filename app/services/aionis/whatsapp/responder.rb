@@ -50,7 +50,8 @@ module Aionis
         case kind
         when :confirmed
           "✅ Lançamento registrado: #{tx.description} — #{brl(tx.amount_cents)}" \
-            "#{" · #{tx.category.name}" if tx.category}. (confiança alta)"
+            "#{" · #{tx.category.name}" if tx.category}" \
+            "#{" · #{tx.income? ? 'a receber' : 'a pagar'} em #{tx.due_on.strftime('%d/%m')}" if tx.settlement_open?}. (confiança alta)"
         when :review
           "📄 Recebi seu comprovante e criei um lançamento de #{brl(tx.amount_cents)} " \
             "pendente de confirmação. Confira no app."
