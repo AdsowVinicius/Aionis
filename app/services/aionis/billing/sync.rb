@@ -111,7 +111,8 @@ module Aionis
             # Só o teste ou o que já foi pago dá acesso antes da primeira cobrança.
             # Sem isso a data não anda: quem libera é o pagamento aprovado.
             free = Billing.free_until(sub, checkout.plan)
-            ends_at = free&.future? ? free : (sub.ends_at || Time.current)
+            # A data da cortesia não passa para o plano comprado: senão ele sairia de graça.
+            ends_at = free&.future? ? free : ((sub.ends_at unless sub.courtesy?) || Time.current)
             if sub.paid_period? && checkout.plan.monthly_price_cents < sub.plan.monthly_price_cents
               sub.assign_attributes(next_plan: checkout.plan, next_plan_at: sub.next_plan_at || sub.ends_at)
             else

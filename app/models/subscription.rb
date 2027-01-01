@@ -67,7 +67,8 @@ class Subscription < ApplicationRecord
   end
 
   # Já pagou e o período pago ainda não acabou.
-  def paid_period? = ends_at.present? && ends_at.future? && billing_payments.approved.exists?
+  # Tempo de cortesia nunca conta como pago, mesmo em conta que já pagou antes.
+  def paid_period? = !courtesy? && ends_at.present? && ends_at.future? && billing_payments.approved.exists?
 
   def card? = billing_method == "card" && mp_preapproval_id.present?
 

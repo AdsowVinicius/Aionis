@@ -1,6 +1,11 @@
 require "test_helper"
+require_relative "../../../support/billing_helpers"
 
 class Aionis::Billing::CourtesyTest < ActiveSupport::TestCase
+  include BillingHelpers
+
+  teardown { Aionis::Integrations.reset! }
+
   setup do
     user = User.create!(name: "C", email: "c_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
     @ws = Workspace.create!(name: "Cortesia", kind: "mei", owner: user)
@@ -31,5 +36,31 @@ class Aionis::Billing::CourtesyTest < ActiveSupport::TestCase
 
     assert_match "assinatura paga", outcome.error
     assert_equal "card", @ws.reload.subscription.billing_method
+  end
+
+  test "cartão autorizado num plano maior não herda o tempo de cortesia" do
+    create_plans!
+    enable_billing!
+    Aionis::Billing::Courtesy.call(workspace: @ws, plan: @cpf)
+
+    checkout!(@ws, @mei, "card")
+    checkout = @ws.billing_checkouts.last
+    @mp.authorize!(checkout.provider_id)
+    Aionis::Billing::Sync.subscription(checkout.provider_id)
+
+    sub = @ws.reload.subscription
+    assert_equal @mei, sub.plan
+    assert_not sub.access?(1.minute.from_now), "sem pagamento aprovado não há acesso"
+  end
+
+  test "cortesia não vira período pago para quem já pagou um dia" do
+    sub = @ws.create_subscription!(plan: @plan, status: "canceled", billing_method: "pix", ends_at: 2.months.ago)
+    sub.billing_payments.create!(workspace: @ws, plan: @plan, mp_payment_id: "velho", amount_cents: 9900,
+                                 status: "approved", paid_at: 3.months.ago)
+
+    outcome = Aionis::Billing::Courtesy.call(workspace: @ws, plan: @plan)
+
+    assert_nil outcome.error
+    assert_not outcome.subscription.paid_period?
   end
 end

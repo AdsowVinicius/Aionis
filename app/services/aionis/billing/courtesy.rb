@@ -21,7 +21,7 @@ module Aionis
 
         sub.assign_attributes(plan: plan, status: "active", billing_method: METHOD, price_cents: 0,
                               starts_at: now, ends_at: now + days.to_i.days, next_plan: nil, next_plan_at: nil,
-                              mp_preapproval_id: nil, founder_until: nil, canceled_at: nil)
+                              mp_preapproval_id: nil, canceled_at: nil)
         sub.save!
         Outcome.new(subscription: sub)
       end
