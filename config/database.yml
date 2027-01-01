@@ -23,11 +23,11 @@ default: &default
 
 development:
   <<: *default
-  database: aionis_development
+  database: aionis_development<%= ENV["DB_SUFFIX"] %>
 
 test:
   <<: *default
-  database: aionis_test
+  database: aionis_test<%= ENV["DB_SUFFIX"] %>
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
