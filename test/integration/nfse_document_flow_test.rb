@@ -14,13 +14,14 @@ class NfseDocumentFlowTest < ActionDispatch::IntegrationTest
   end
 
   def upload_and_read
-    post workspace_documents_path(@workspace), params: {
-      document: { file: Rack::Test::UploadedFile.new(NFSE, "text/xml") }
-    }
+    perform_enqueued_jobs do # o envio já dispara a leitura
+      post workspace_documents_path(@workspace), params: {
+        document: { file: Rack::Test::UploadedFile.new(NFSE, "text/xml") }
+      }
+    end
     document = @workspace.documents.order(:id).last
     assert_redirected_to workspace_document_path(@workspace, document)
-    perform_enqueued_jobs { post trigger_workspace_document_path(@workspace, document) }
-    document.reload
+    document
   end
 
   test "NFS-e enviada é lida, revisada e confirmada" do

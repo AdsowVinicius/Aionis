@@ -111,7 +111,9 @@ module Workspaces
 
       @document = current_workspace.documents.new(document_params)
       @document.source = "web"
-      @document.status = "pending"
+      # Já nasce "em leitura": ninguém dispara uma segunda leitura (fora da cota)
+      # enquanto a primeira está na fila.
+      @document.status = "processing"
 
       if @document.save
         ProcessDocumentJob.perform_later(@document.id) # enviou, já começa a ler

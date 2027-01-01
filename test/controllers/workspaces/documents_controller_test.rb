@@ -99,14 +99,14 @@ class Workspaces::DocumentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # 9. Source e status são sempre definidos pelo sistema
-  test "source é web e status é pending independente de parâmetros" do
+  test "source é web e status é definido pelo servidor independente de parâmetros" do
     pdf = Rack::Test::UploadedFile.new(PDF_PATH, "application/pdf")
     post workspace_documents_path(@workspace), params: {
       document: { file: pdf, source: "whatsapp", status: "processed" }
     }
     doc = Document.last
-    assert_equal "web",     doc.source
-    assert_equal "pending", doc.status
+    assert_equal "web",        doc.source
+    assert_equal "processing", doc.status
   end
 
   # GET show renderiza com sucesso (documento sem arquivo — testa apenas a rota/view)
@@ -160,8 +160,8 @@ class Workspaces::DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Document.count") do
       post workspace_documents_path(@workspace), params: { document: { file: pdf } }
     end
-    assert_equal "web",     Document.last.source
-    assert_equal "pending", Document.last.status
+    assert_equal "web",        Document.last.source
+    assert_equal "processing", Document.last.status
   end
 
   # 10. CPF/CNPJ não é exigido em nenhum ponto do fluxo de documentos
@@ -273,6 +273,10 @@ class Workspaces::DocumentsAutoReadTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "[data-controller=refresh]"
+
+    assert_no_enqueued_jobs(only: ProcessDocumentJob) do
+      post trigger_workspace_document_path(@workspace, @workspace.documents.last)
+    end
   end
 end
 
