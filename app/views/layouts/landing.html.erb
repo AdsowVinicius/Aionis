@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <% default_title    = service_live?(:whatsapp) ? "Aionis — Manda no WhatsApp, a IA organiza seu financeiro em 30s" : "Aionis — suas notas viram financeiro organizado" %>
+  <% default_title    = "Aionis Finance: suas notas e boletos viram financeiro organizado" %>
   <% page_title       = content_for(:title).presence || default_title %>
-  <% page_description = content_for(:description).presence || "Notas e despesas viram lançamentos, KPIs e alertas em menos de 30 segundos. Sem digitação, sem ERP. Preço de fundador por tempo limitado." %>
+  <% page_description = content_for(:description).presence || "Envie a foto ou o XML da nota e acompanhe contas a pagar, extrato do banco e o caixa do mês. Para MEI e CPF. 14 dias grátis, sem cartão." %>
   <title><%= page_title %></title>
   <meta name="description" content="<%= page_description %>">
 
@@ -16,12 +16,12 @@
   <meta property="og:title" content="<%= page_title %>">
   <meta property="og:description" content="<%= page_description %>">
   <meta property="og:url" content="<%= request.original_url %>">
-  <meta property="og:image" content="<%= "#{request.base_url}#{asset_path(%q(icon.png))}" %>">
+  <meta property="og:image" content="<%= "#{request.base_url}#{asset_path(%q(landing/compartilhar.jpg))}" %>">
   <meta property="og:locale" content="pt_BR">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<%= page_title %>">
   <meta name="twitter:description" content="<%= page_description %>">
-  <meta name="twitter:image" content="<%= "#{request.base_url}#{asset_path(%q(icon.png))}" %>">
+  <meta name="twitter:image" content="<%= "#{request.base_url}#{asset_path(%q(landing/compartilhar.jpg))}" %>">
 
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
@@ -46,18 +46,16 @@
   <%= javascript_include_tag "lucide.min" %>
 
   <style>
-    body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;background-color:#F5F4EF;color:#0E1B2C;
-      background-image:radial-gradient(circle at 15% 10%, rgba(20,184,138,0.05) 0%, transparent 40%),radial-gradient(circle at 85% 90%, rgba(14,27,44,0.04) 0%, transparent 45%);background-attachment:fixed;}
-    .font-display{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em}
+    body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;background:#fff;color:#0E1B2C}
+    .font-display{font-family:'Plus Jakarta Sans',sans-serif}
     .font-mono{font-family:'JetBrains Mono',monospace}
     ::selection{background:rgba(20,184,138,0.25)}
-    .shadow-teal{box-shadow:0 16px 40px -12px rgba(16,185,129,0.6)}
-    .shadow-teal-sm{box-shadow:0 8px 24px -8px rgba(16,185,129,0.6)}
-    .shadow-card{box-shadow:0 8px 40px -12px rgba(11,26,47,0.12)}
-    .shadow-plan{box-shadow:0 24px 60px -20px rgba(11,26,47,0.4)}
-    @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-    /* Foco de teclado visível (a11y) — anel teal consistente com a marca */
-    a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #14B88A;outline-offset:2px;border-radius:6px}
+    input,textarea{caret-color:#0E8261}
+    .shadow-card{box-shadow:0 8px 40px -12px rgba(11,26,47,0.18)}
+    .shadow-plan{box-shadow:0 24px 60px -20px rgba(11,26,47,0.45)}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+    /* Foco de teclado visível (a11y): anel da marca */
+    a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #14B88A;outline-offset:2px;border-radius:12px}
   </style>
 </head>
 <body>

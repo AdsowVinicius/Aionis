@@ -6,6 +6,8 @@
 @theme {
   --color-ink: #0E1B2C;
   --color-teal: #14B88A;
+  --color-brand: #0E8261;      /* verde de botão: texto branco legível */
+  --color-brand-dark: #0B6E52;
   --color-sky: #38BDF8;
   --color-amber: #F59E0B;
   --color-rose: #DC2657;

@@ -1,437 +1,316 @@
 <%#
-  ============================================================
-  AIONIS — Landing Page v2  (vendas agressivas honestas)
-  ------------------------------------------------------------
-  MELHORIAS vs v1:
-  1. CTA ÚNICO dominante ("Começar grátis") repetido; "Falar com vendas"
-     virou link secundário discreto.
-  2. Captura de e-mail no hero e no CTA final (reduz atrito, gera lead).
-  3. Ângulo "Preço de Fundador / Beta" — agressivo E verdadeiro.
-  4. Escassez REAL: vagas de fundador restantes (não timer falso).
-  5. Ancoragem pela DOR, sem valores que não tenham fonte.
-  6. Prova = produto funcionando (mock do fluxo WhatsApp em destaque).
-
-  ⚠️ NÚMEROS: preços e limites vêm de config/aionis/plans.yml e billing.yml.
-     NUNCA publique estatística ou depoimento inventado (CDC/CONAR proíbem
-     publicidade enganosa no Brasil).
-
-  Head/SEO/fontes/estilos: app/views/layouts/landing.html.erb
-  Cores e fontes Tailwind:  app/assets/tailwind/application.css (@theme)
-  ============================================================
+  Página de vendas.
+  Preços e limites vêm de config/aionis/plans.yml e billing.yml.
+  Só entra o que o app faz: sem estatística, prazo ou depoimento inventado (CDC/CONAR).
+  As telas em app/assets/images/landing são do próprio app, com dados fictícios.
+  Head, SEO e estilos: app/views/layouts/landing.html.erb
 %>
-  <% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$", separator: ",", delimiter: ".", format: "%u %n") } %>
-  <% founder = @founder_slots_left.positive? %>
-  <% if founder %>
-    <div class="bg-ink text-white text-xs">
-      <div class="max-w-7xl mx-auto px-6 min-h-10 py-2 flex items-center justify-center gap-3 flex-wrap">
-        <i data-lucide="flame" class="w-3.5 h-3.5 text-amber"></i>
-        <span class="font-semibold">PREÇO DE FUNDADOR:</span>
-        <span class="text-white/80">MEI por <b class="text-teal"><%= money.(@plans["mei"]["founder_price_cents"]) %>/mês</b> por 12 meses (preço cheio: <%= money.(@plans["mei"]["monthly_price_cents"]) %>)</span>
-        <span class="text-white/40 hidden sm:inline">·</span>
-        <span class="text-white/80 hidden sm:inline">restam <b class="text-amber"><%= @founder_slots_left %></b> de <%= @founder_slots_total %> vagas</span>
-        <a href="<%= new_user_registration_path(plan: "mei") %>" class="ml-1 underline hover:text-teal">Garantir vaga →</a>
-      </div>
-    </div>
-  <% end %>
-
-  <% wa = service_live?(:whatsapp) %>
+<% money = ->(cents) { number_to_currency(cents / 100.0, unit: "R$", separator: ",", delimiter: ".", format: "%u %n") } %>
+<% founder = @founder_slots_left.positive? %>
+<% founder_sold = @founder_slots_total - @founder_slots_left %>
+<% wa = service_live?(:whatsapp) %>
 <% ai = service_live?(:ai) %>
-<header class="sticky top-0 z-40 backdrop-blur bg-white/80 border-b border-black/5">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="/" class="flex items-center" aria-label="Aionis Finance — início">
-        <%= aionis_logo :full, css_class: "h-8 w-auto" %>
-      </a>
-      <nav class="hidden md:flex items-center gap-8 text-sm text-mist">
-        <a href="#dor" class="hover:text-ink transition">Por que Aionis</a>
-        <a href="#fluxo" class="hover:text-ink transition">Como funciona</a>
-        <a href="#planos" class="hover:text-ink transition">Planos</a>
-        <a href="#faq" class="hover:text-ink transition">FAQ</a>
-      </nav>
-      <div class="flex items-center gap-3">
-        <a href="<%= new_user_session_path %>" class="text-sm text-ink hover:opacity-70 transition">Entrar</a>
-        <a href="<%= new_user_registration_path %>" class="bg-teal hover:bg-[#0ea273] text-white text-sm px-4 h-10 rounded-[14px] flex items-center gap-2 transition shadow-teal-sm">
-          Começar grátis <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-      </div>
-    </div>
-  </header>
+<% trial = Aionis::Billing.config %>
+<% cta = "Testar #{trial["trial_days"]} dias grátis" %>
 
-  <section class="relative overflow-hidden">
-    <div class="absolute inset-0 -z-10">
-      <div class="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full opacity-30" style="background:radial-gradient(circle,#14B88A 0%,transparent 60%)"></div>
-      <div class="absolute top-40 -left-20 w-[420px] h-[420px] rounded-full opacity-20" style="background:radial-gradient(circle,#38BDF8 0%,transparent 60%)"></div>
+<% button = "inline-flex items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[.97]" %>
+<% primary = "#{button} bg-brand hover:bg-brand-dark text-white" %>
+
+<% if founder %>
+  <a href="#planos" class="block bg-[#08111D] text-center text-[13px] text-white/75 hover:text-white px-4 py-3">
+    PREÇO DE FUNDADOR: MEI por <b class="text-teal tabular-nums"><%= money.(@plans["mei"]["founder_price_cents"]) %>/mês</b><span class="hidden sm:inline"> por 12 meses</span>
+  </a>
+<% end %>
+
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-black/5">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center min-h-11" aria-label="Aionis Finance, início">
+      <%= aionis_logo :full, css_class: "h-7 sm:h-8 w-auto" %>
+    </a>
+    <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-mist" aria-label="Seções da página">
+      <a href="#como-funciona" class="hover:text-ink py-3">Como funciona</a>
+      <a href="#recursos" class="hover:text-ink py-3">Recursos</a>
+      <a href="#planos" class="hover:text-ink py-3">Planos</a>
+      <a href="#duvidas" class="hover:text-ink py-3">Dúvidas</a>
+    </nav>
+    <div class="flex items-center gap-1 sm:gap-3">
+      <a href="<%= new_user_session_path %>" class="inline-flex items-center h-11 px-3 text-sm font-semibold text-ink hover:opacity-70">Entrar</a>
+      <a href="<%= new_user_registration_path %>" class="<%= primary %> h-11 px-4 text-sm">Testar grátis</a>
     </div>
-    <div class="max-w-7xl mx-auto px-6 pt-16 pb-24 grid lg:grid-cols-12 gap-12 items-center">
-      <div class="lg:col-span-7">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink text-white text-xs mb-6">
-          <i data-lucide="rocket" class="w-3 h-3 text-teal"></i>
-          <span>Beta aberto · preço de fundador para os <%= @founder_slots_total %> primeiros</span>
-        </div>
-        <h1 class="font-display text-5xl md:text-[64px] leading-[1.02] tracking-tight">
-          Pare de <span class="line-through text-rose/70 decoration-[3px]">perder dinheiro</span> com planilha bagunçada.
-          <br>
-          <% if wa %><span class="text-teal">Manda no WhatsApp.</span> A IA organiza pra você.<% else %><span class="text-teal">Manda a foto da nota.</span> O Aionis organiza pra você.<% end %>
-        </h1>
-        <p class="mt-6 text-lg text-mist max-w-2xl leading-relaxed">
-          Foto da nota vira lançamento, KPI e alerta em <b class="text-ink">menos de 30 segundos</b>.
-          Sem digitação, sem ERP, sem planilha. Você manda — o Aionis organiza.
-        </p>
-        <% unless wa %>
-          <p class="mt-3 inline-flex items-center gap-2 text-sm text-ink bg-[#FAF1DD] px-3 py-1.5 rounded-full">
-            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Envio pelo WhatsApp em ativação. Hoje você envia pelo site.
-          </p>
+  </div>
+</header>
+
+<main>
+  <section id="topo" class="relative overflow-hidden bg-ink text-white">
+    <div class="absolute inset-0" aria-hidden="true" style="background:radial-gradient(60% 55% at 50% 0%, rgba(20,184,138,.28) 0%, transparent 70%)"></div>
+    <div class="relative max-w-6xl mx-auto px-5 sm:px-6 pt-14 sm:pt-20 text-center">
+      <h1 class="font-display font-extrabold tracking-tight text-[38px] leading-[1.08] sm:text-6xl sm:leading-[1.05] max-w-4xl mx-auto text-balance">
+        Suas notas e boletos viram um <span class="text-teal">financeiro organizado</span>
+      </h1>
+      <p class="mt-6 text-lg sm:text-xl leading-relaxed text-white/75 max-w-2xl mx-auto text-pretty">
+        <% if wa %>Manda no WhatsApp ou envie pelo site a foto ou o XML da nota.<% else %>Envie a foto ou o XML da nota.<% end %>
+        Você confere e pronto: lançamento, conta a pagar e o caixa do mês, sem digitar em planilha.
+      </p>
+      <form id="cadastro" action="<%= new_user_registration_path %>" method="get" class="mt-9 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+        <input type="email" name="email" required placeholder="Seu e-mail" aria-label="Seu e-mail" autocomplete="email"
+               class="w-full sm:flex-1 h-14 px-5 rounded-xl bg-white text-ink text-base placeholder-mist outline-none" />
+        <button type="submit" class="<%= primary %> h-14 px-7 text-base">
+          <%= cta %> <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </form>
+      <ul class="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70">
+        <% [ "Sem cartão de crédito", "Cancele quando quiser", "Para MEI e para o seu CPF" ].each do |item| %>
+          <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-teal"></i> <%= item %></li>
         <% end %>
-        <form action="<%= new_user_registration_path %>" method="get" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl">
-          <input type="email" name="email" required placeholder="seu@email.com"
-                 class="flex-1 h-14 px-5 rounded-[14px] bg-white border border-black/10 focus:border-teal focus:ring-2 focus:ring-teal/30 outline-none text-base" />
-          <button type="submit" class="bg-teal hover:bg-[#0ea273] text-white h-14 px-7 rounded-[14px] flex items-center justify-center gap-2 transition shadow-teal whitespace-nowrap font-semibold">
-            Começar grátis <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          </button>
-        </form>
-        <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-mist">
-          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Sem cartão de crédito</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Cancele quando quiser</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Pronto em 3 minutos</span>
-        </div>
-      </div>
-      <div class="lg:col-span-5 relative">
-        <div class="relative mx-auto max-w-sm">
-          <div class="absolute -inset-4 rounded-[32px] opacity-30" style="background:radial-gradient(circle,#14B88A 0%,transparent 70%)"></div>
-          <div class="relative bg-white rounded-[28px] border border-black/5 shadow-card p-5">
-            <div class="flex items-center gap-2 pb-4 border-b border-black/5">
-              <div class="w-9 h-9 rounded-full bg-teal flex items-center justify-center text-white"><i data-lucide="message-circle" class="w-4 h-4"></i></div>
-              <div><div class="text-sm font-semibold">Aionis</div><div class="text-[11px] text-teal"><%= wa ? "online" : "WhatsApp em ativação" %></div></div>
-            </div>
-            <div class="flex justify-end mt-4">
-              <div class="bg-[#E8F4EF] rounded-[16px] rounded-tr-sm px-3 py-2 text-sm max-w-[80%]">
-                <div class="flex items-center gap-2 text-mist text-xs mb-1"><i data-lucide="paperclip" class="w-3 h-3"></i> nota-mercado.jpg</div>
-                Comprei material R$ 340
-              </div>
-            </div>
-            <div class="flex justify-start mt-3">
-              <div class="bg-cream rounded-[16px] rounded-tl-sm px-3 py-3 text-sm max-w-[85%]">
-                <div class="flex items-center gap-1.5 text-teal text-xs font-semibold mb-2"><i data-lucide="sparkles" class="w-3 h-3"></i> Lançamento criado</div>
-                <div class="space-y-1.5 text-xs">
-                  <div class="flex justify-between"><span class="text-mist">Valor</span><span class="font-mono font-medium">R$ 340,00</span></div>
-                  <div class="flex justify-between"><span class="text-mist">Categoria</span><span class="font-medium">Insumos</span></div>
-                  <div class="flex justify-between"><span class="text-mist">Tipo</span><span class="font-medium">Despesa</span></div>
-                  <div class="flex justify-between items-center"><span class="text-mist">Confiança</span>
-                    <span class="inline-flex items-center gap-1 bg-teal/10 text-teal px-2 py-0.5 rounded-full font-semibold"><i data-lucide="check" class="w-3 h-3"></i> 94%</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="mt-4 text-center text-[11px] text-mist flex items-center justify-center gap-1"><i data-lucide="timer" class="w-3 h-3"></i> processado em 18 segundos</div>
+      </ul>
+
+      <div class="mt-14 max-w-5xl mx-auto flex justify-center items-end gap-4">
+        <div class="w-full max-w-[290px] md:max-w-none md:flex-1 md:min-w-0 rounded-t-[28px] md:rounded-t-2xl bg-white/10 ring-1 ring-white/15 p-2 pb-0">
+          <div class="hidden md:flex gap-1.5 px-2 pt-1 pb-3" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/25"></span><span class="w-2.5 h-2.5 rounded-full bg-white/25"></span><span class="w-2.5 h-2.5 rounded-full bg-white/25"></span>
           </div>
+          <picture>
+            <source media="(min-width: 768px)" srcset="<%= asset_path("landing/painel-largo.webp") %>" width="1600" height="1000">
+            <%= image_tag "landing/painel.webp", width: 600, height: 1169, fetchpriority: "high",
+                  alt: "Painel do Aionis no celular com saldo, receitas, despesas e contas a pagar",
+                  class: "block w-full h-[420px] md:h-auto object-cover object-top rounded-t-[22px] md:rounded-t-xl" %>
+          </picture>
         </div>
+        <%= image_tag "landing/extrato.webp", width: 600, height: 1169, loading: "lazy",
+              alt: "Conciliação do extrato no celular, com a baixa sugerida",
+              class: "hidden lg:block w-52 h-[405px] shrink-0 object-cover object-top rounded-t-[28px] ring-1 ring-white/20 shadow-2xl" %>
       </div>
     </div>
   </section>
 
-  <section id="dor" class="bg-white">
-    <div class="max-w-7xl mx-auto px-6 py-24 grid lg:grid-cols-2 gap-16 items-center">
-      <div>
-        <div class="text-xs uppercase tracking-[0.18em] text-rose mb-3">A conta que ninguém faz</div>
-        <h2 class="font-display text-4xl md:text-5xl leading-tight">
-          A planilha bagunçada te custa <span class="text-rose">dinheiro</span> — e você nem percebe.
-        </h2>
-        <p class="mt-5 text-mist text-lg">
-          Multa por conta esquecida, desconto perdido, hora gasta digitando.
-          <b class="text-ink">Todo mês que você adia, esse dinheiro escapa.</b>
-        </p>
-      </div>
-      <div class="space-y-3">
-        <% [
-          "Você esquece contas vencendo e paga multa.",
-          "Não sabe quanto sobra de verdade no fim do mês.",
-          "Mistura CPF e CNPJ e o contador cobra extra.",
-          "Comprovantes somem ou vencem no e-mail.",
-          "Gasta horas digitando nota em planilha.",
-          "Não tem visão real do caixa pros próximos 30 dias.",
-        ].each do |t| %>
-          <div class="flex items-start gap-3 p-4 rounded-[14px] bg-[#FBEBEE]/40 border border-rose/15">
-            <div class="w-6 h-6 rounded-full bg-rose/15 text-rose flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></div>
-            <div class="text-sm font-medium text-ink"><%= t %></div>
-          </div>
-        <% end %>
-        <div class="mt-4 p-5 rounded-[14px] bg-ink text-white flex items-center gap-3">
-          <i data-lucide="sparkles" class="w-5 h-5 text-teal"></i>
-          <div class="text-sm"><b class="text-teal">O Aionis ajuda a organizar isso</b> <%= wa ? "a partir do seu WhatsApp." : "a partir das suas notas e comprovantes." %></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="fluxo" class="max-w-7xl mx-auto px-6 py-24">
-    <div class="text-center max-w-2xl mx-auto mb-14">
-      <div class="text-xs uppercase tracking-[0.18em] text-teal mb-3">Como funciona</div>
-      <h2 class="font-display text-4xl md:text-5xl">3 passos. Zero planilha. 30 segundos.</h2>
-      <p class="mt-4 text-mist text-lg">Mais rápido que escrever um e-mail.</p>
-    </div>
-    <div class="grid md:grid-cols-3 gap-6">
+  <section class="border-b border-black/5" aria-label="Segurança e pagamento">
+    <ul class="max-w-6xl mx-auto px-5 sm:px-6 py-8 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6">
       <% [
-        { n:"01", icon:"send",       title:"Envie a nota ou comprovante", text: "#{wa ? "WhatsApp ou upload no portal" : "Upload pelo portal (WhatsApp em ativação)"}. Foto, PDF ou XML de nota.", time:"5s" },
-        { n:"02", icon:"sparkles",   title: (ai ? "A IA interpreta e classifica" : "O Aionis lê e classifica"), text:"Identifica valor, fornecedor, categoria e gera o lançamento sozinha.", time:"15s" },
-        { n:"03", icon:"bar-chart-3",title:"Acompanhe KPIs e alertas",     text:"Saúde financeira, fluxo de caixa e vencimentos no painel.", time:"tempo real" },
-      ].each do |s| %>
-        <div class="group relative bg-white border border-black/5 rounded-[20px] p-7 hover:border-teal/40 hover:shadow-card transition">
-          <div class="flex items-center justify-between mb-6">
-            <div class="font-mono text-xs text-teal"><%= s[:n] %></div>
-            <div class="flex items-center gap-1 text-[10px] uppercase tracking-wider text-mist bg-cream px-2 py-1 rounded-full"><i data-lucide="timer" class="w-2.5 h-2.5"></i> <%= s[:time] %></div>
+        [ "lock", "Conexão criptografada", "O site usa HTTPS." ],
+        [ "landmark", "Sem senha do banco", "O extrato entra por arquivo OFX." ],
+        [ "download", "Os dados são seus", "Baixe ou apague quando quiser." ],
+        (@billing_enabled ? [ "credit-card", "Pagamento Mercado Pago", "Cartão, Pix ou boleto." ] : [ "calendar", "Sem fidelidade", "Cancele quando quiser." ]),
+      ].each do |icon, title, text| %>
+        <li class="flex flex-col sm:flex-row items-start gap-3">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-[#E6F4EF] text-brand flex items-center justify-center"><i data-lucide="<%= icon %>" class="w-5 h-5"></i></span>
+          <span>
+            <span class="block text-sm font-bold text-ink"><%= title %></span>
+            <span class="block text-sm text-mist"><%= text %></span>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section id="como-funciona" class="scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+      <h2 class="font-display font-extrabold tracking-tight text-3xl sm:text-5xl text-center max-w-3xl mx-auto text-balance">
+        Da nota ao caixa do mês em três passos
+      </h2>
+
+      <% [
+        { image: "leitura", alt: "Nota lida pelo Aionis, com valor, data e fornecedor para conferir",
+          title: "Envie a nota, o boleto ou o cupom",
+          text: "Foto, PDF ou XML. O Aionis lê valor, data, fornecedor e CNPJ e mostra o que entendeu antes de lançar.",
+          points: [ "Boleto vira conta a pagar, com o vencimento", "O fornecedor se cadastra pelo CNPJ lido na nota", "A categoria que você corrige vale para as próximas notas" ] },
+        { image: "extrato", alt: "Extrato do banco com valor menor que a nota e as opções de baixa",
+          title: "Suba o extrato e veja o que já foi pago",
+          text: "Baixe o arquivo OFX no seu banco e importe. O Aionis sugere a baixa de cada conta e você confirma.",
+          points: [ "Veio menos que a nota, por retenção, taxa ou split payment? Registre a diferença", "Recebeu em partes? Veja quanto ainda falta", "Confirmou errado? Dá para desfazer" ] },
+        { image: "painel", alt: "Painel com saldo do mês, contas a pagar e saúde financeira",
+          title: "Acompanhe o mês sem abrir planilha",
+          text: "Quanto entrou, quanto saiu, o que há a pagar e a receber e o que está para vencer.",
+          points: [ "Fluxo de caixa e despesas por categoria", "Alertas de contas vencidas e a vencer", "Lançamentos exportados em planilha (CSV)" ] },
+      ].each_with_index do |step, i| %>
+        <div class="mt-16 sm:mt-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div class="<%= "lg:order-2" if i.odd? %>">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-ink text-white font-display font-bold tabular-nums"><%= i + 1 %></span>
+            <h3 class="mt-5 font-display font-bold tracking-tight text-2xl sm:text-3xl text-balance"><%= step[:title] %></h3>
+            <p class="mt-4 text-lg text-mist leading-relaxed"><%= step[:text] %></p>
+            <ul class="mt-6 space-y-3">
+              <% step[:points].each do |point| %>
+                <li class="flex items-start gap-3 text-ink"><i data-lucide="check" class="w-5 h-5 mt-0.5 shrink-0 text-brand"></i> <span><%= point %></span></li>
+              <% end %>
+            </ul>
           </div>
-          <div class="w-12 h-12 rounded-[14px] bg-ink text-white flex items-center justify-center mb-5 group-hover:bg-teal transition"><i data-lucide="<%= s[:icon] %>" class="w-5 h-5"></i></div>
-          <h3 class="font-display text-xl mb-2"><%= s[:title] %></h3>
-          <p class="text-mist text-sm leading-relaxed"><%= s[:text] %></p>
+          <div class="rounded-[32px] bg-cream px-6 pt-10 flex justify-center">
+            <%= image_tag "landing/#{step[:image]}.webp", width: 600, height: 1169, loading: "lazy", alt: step[:alt],
+                  class: "w-full max-w-[300px] h-[530px] object-cover object-top rounded-t-[28px] ring-[6px] ring-ink shadow-card" %>
+          </div>
         </div>
       <% end %>
-    </div>
-    <div class="mt-16 grid md:grid-cols-2 gap-5">
-      <div class="rounded-[20px] border-2 border-dashed border-rose/30 p-7 bg-[#FBEBEE]/20">
-        <div class="text-xs uppercase tracking-wider text-rose font-semibold mb-3">Antes do Aionis</div>
-        <% ["Horas digitando planilha","Contas esquecidas","Não sabe se está no lucro","Contador recebe tudo bagunçado","Comprovantes perdidos"].each do |t| %>
-          <div class="flex items-center gap-2 py-2 text-sm text-ink"><i data-lucide="x" class="w-4 h-4 text-rose"></i> <%= t %></div>
-        <% end %>
-      </div>
-      <div class="rounded-[20px] border-2 border-teal p-7 bg-[#E8F4EF]/40 relative">
-        <div class="absolute -top-3 left-7 bg-teal text-white text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full">Com Aionis</div>
-        <div class="text-xs uppercase tracking-wider text-teal font-semibold mb-3">Depois do Aionis</div>
-        <% [(ai ? "Menos digitação: a IA lê a nota" : "Menos digitação: a nota é lida sozinha"),"Vencimentos e atrasos à vista no painel","Lucro real em tempo real","Tudo arquivado e buscável"].each do |t| %>
-          <div class="flex items-center gap-2 py-2 text-sm text-ink font-medium"><i data-lucide="check-circle-2" class="w-4 h-4 text-teal"></i> <%= t %></div>
-        <% end %>
-      </div>
+      <p class="mt-6 text-center text-xs text-mist">Telas reais do sistema, com dados de exemplo.</p>
     </div>
   </section>
 
-  <section class="bg-white border-y border-black/5">
-    <div class="max-w-6xl mx-auto px-6 py-24">
-      <div class="text-center max-w-2xl mx-auto mb-14">
-        <div class="text-xs uppercase tracking-[0.18em] text-teal mb-3">Por que Aionis vence</div>
-        <h2 class="font-display text-4xl md:text-5xl">Aionis vs. o que você usa hoje.</h2>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead><tr>
-            <th class="text-left p-4"></th>
-            <th class="p-4"><div class="inline-flex items-center gap-2 bg-ink text-white px-4 py-2 rounded-[14px] font-display font-bold">Aionis</div></th>
-            <th class="p-4 font-display text-mist">Planilha</th>
-            <th class="p-4 font-display text-mist">ERP tradicional</th>
-            <th class="p-4 font-display text-mist">Contador só</th>
-          </tr></thead>
-          <tbody>
-            <% [
-              [wa ? "Envio por WhatsApp" : "Envio por WhatsApp (em ativação)", true, false, false, false],
-              [ai ? "IA lê e classifica nota" : "Lê e classifica a nota", true, false, false, false],
-              ["Alertas de vencimento", true, false, true, false],
-              ["KPIs em tempo real", true, false, true, false],
-              ["Setup em 3 minutos", true, true, false, false],
-              ["Separação CPF/CNPJ", true, false, false, true],
-              ["Custa menos de R$ 100/mês", true, true, false, false],
-            ].each do |row| %>
-              <tr class="border-t border-black/5">
-                <td class="p-4 font-medium"><%= row[0] %></td>
-                <% [1,2,3,4].each do |j| %>
-                  <td class="p-4 text-center">
-                    <% if row[j] %><i data-lucide="check-circle-2" class="w-5 h-5 mx-auto <%= j==1 ? "text-teal" : "text-mist" %>"></i>
-                    <% else %><i data-lucide="minus" class="w-4 h-4 mx-auto text-rose/40"></i><% end %>
-                  </td>
-                <% end %>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="beneficios" class="bg-white">
-    <div class="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-4">
-        <div class="text-xs uppercase tracking-[0.18em] text-teal mb-3">Benefícios</div>
-        <h2 class="font-display text-4xl leading-tight">Tudo o que falta na sua rotina financeira.</h2>
-        <p class="mt-5 text-mist">Pensado para quem não tem tempo, nem paciência, para sistema de contador.</p>
-      </div>
-      <div class="lg:col-span-8 grid sm:grid-cols-2 gap-4">
+  <section id="recursos" class="scroll-mt-16 bg-cream">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+      <h2 class="font-display font-extrabold tracking-tight text-3xl sm:text-5xl text-center text-balance">Feito para quem cuida do próprio dinheiro</h2>
+      <p class="mt-4 text-lg text-mist text-center max-w-2xl mx-auto">Sem cara de sistema de contador: o que você usa no dia a dia, em um lugar só.</p>
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <% [
-          { icon:"zap",              t:"Menos digitação manual",     d: (ai ? "A IA extrai dados do documento em segundos." : "Valor, data e fornecedor saem do próprio documento.") },
-          { icon:"credit-card",      t:"Controle de contas a pagar", d:"Acompanhe vencimentos por status, valor e fornecedor." },
-          { icon:"bell",             t:"Alertas de vencimento",      d:"O painel mostra o que está atrasado e o que vence nos próximos dias." },
-          { icon:"bar-chart-3",      t:"Indicadores financeiros",    d:"Saúde financeira, fluxo de caixa e gastos por essencialidade." },
-          { icon:"users",            t:"Separação CPF / CNPJ",       d:"Uma única conta, finanças bem separadas." },
-        ].each do |b| %>
-          <div class="flex items-start gap-4 p-5 rounded-[14px] border border-black/5 hover:bg-[#E8F4EF]/40 transition">
-            <div class="w-10 h-10 rounded-lg bg-[#E8F4EF] text-teal flex items-center justify-center shrink-0"><i data-lucide="<%= b[:icon] %>" class="w-4 h-4"></i></div>
-            <div><div class="font-display font-semibold text-ink"><%= b[:t] %></div><div class="text-sm text-mist mt-1"><%= b[:d] %></div></div>
+          [ "calendar", "Contas a pagar e receber", "Cada vencimento com valor, fornecedor e situação." ],
+          [ "bell", "Alertas no painel", "O que venceu e o que vence nos próximos dias aparece assim que você entra." ],
+          [ "tag", "Categorias que aprendem", "Corrigiu uma vez, a regra vale para os próximos do mesmo fornecedor." ],
+          [ "users", "Fornecedores e clientes", "Cadastro com ou sem CPF/CNPJ, que é sempre opcional." ],
+          [ "layers", "CPF e MEI separados", "Um espaço para cada um na mesma conta, sem misturar o pessoal com o negócio." ],
+          [ "pencil", "Lançamento na mão", "Não tem nota? Lance em poucos campos e siga." ],
+        ].each do |icon, title, text| %>
+          <div class="bg-white rounded-2xl border border-black/5 p-6">
+            <span class="w-11 h-11 rounded-xl bg-[#E6F4EF] text-brand flex items-center justify-center"><i data-lucide="<%= icon %>" class="w-5 h-5"></i></span>
+            <h3 class="mt-4 font-display font-bold text-lg text-ink"><%= title %></h3>
+            <p class="mt-2 text-mist leading-relaxed"><%= text %></p>
           </div>
         <% end %>
       </div>
     </div>
   </section>
 
-  <section id="planos" class="max-w-7xl mx-auto px-6 py-24">
-    <div class="text-center max-w-2xl mx-auto mb-12">
-      <div class="text-xs uppercase tracking-[0.18em] text-teal mb-3">Planos</div>
-      <h2 class="font-display text-4xl md:text-5xl">Preço simples, sem taxa de entrada.</h2>
-      <p class="mt-4 text-mist text-lg">14 dias grátis. <b class="text-ink">Sem cartão de crédito.</b><% if founder %> O preço de fundador vale por 12 meses.<% end %></p>
+  <section id="planos" class="scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+      <h2 class="font-display font-extrabold tracking-tight text-3xl sm:text-5xl text-center">Preço simples, por mês</h2>
+      <p class="mt-4 text-lg text-mist text-center max-w-2xl mx-auto"><%= trial["trial_days"] %> dias grátis, sem cartão. Sem taxa de implantação e sem fidelidade.</p>
       <% if founder %>
-        <div class="mt-5 inline-flex items-center gap-2 bg-[#FAF1DD] text-[#B26B00] px-4 py-2 rounded-full text-sm">
-          <i data-lucide="flame" class="w-3.5 h-3.5"></i> Restam <b><%= @founder_slots_left %></b> vagas de fundador
-        </div>
+        <p class="mt-5 text-center">
+          <span class="inline-block rounded-full bg-[#FFF3D6] text-[#7A4A00] text-sm px-4 py-2">
+            <% if founder_sold.positive? %>
+              Restam <b class="tabular-nums"><%= @founder_slots_left %></b> de <%= @founder_slots_total %> vagas com preço de fundador por 12 meses
+            <% else %>
+              Preço de fundador por 12 meses para os <b class="tabular-nums"><%= @founder_slots_total %></b> primeiros assinantes
+            <% end %>
+          </span>
+        </p>
       <% end %>
-    </div>
-    <div class="grid md:grid-cols-3 gap-5">
+
       <% limits = ->(key) do
         { "max_documents_month" => "documentos/mês", "max_whatsapp_messages_month" => "mensagens ao assistente/mês" }.map do |field, label|
           "#{number_with_delimiter(@plans[key][field], delimiter: ".")} #{label}"
         end
       end %>
-      <% [
-        { name: "CPF", key: "cpf", desc: "Para autônomos e pessoa física.", features: [ *limits.("cpf"), (ai ? "Assistente IA" : "Assistente IA (em ativação)"), "Alertas de vencimento" ], badge: nil, highlight: false, icon: "user" },
-        { name: "MEI", key: "mei", desc: "Para microempreendedores individuais.", features: [ "Tudo do CPF", *limits.("mei"), "Contas a pagar/receber" ], badge: "Para o seu negócio", highlight: true, icon: "receipt" },
-        { name: "Pro", key: "pro", desc: "Para pequenas empresas. Ainda não está à venda.", features: limits.("pro"), badge: "Em breve", highlight: false, icon: "building-2" },
-      ].each do |p| %>
-        <% plan = @plans[p[:key]] %>
-        <% for_sale = plan.fetch("self_service", true) %>
-        <% discounted = for_sale && founder && plan["founder_price_cents"] %>
-        <div class="relative rounded-[20px] p-7 border transition <%= p[:highlight] ? "bg-ink text-white border-ink shadow-plan" : "bg-white border-black/5 hover:border-teal/40" %>">
-          <% if p[:badge] %>
-            <div class="absolute -top-3 left-7 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full <%= p[:highlight] ? "bg-teal text-white" : "bg-ink text-white" %>"><%= p[:badge] %></div>
-          <% end %>
-          <div class="flex items-center justify-between">
-            <div class="text-xs uppercase tracking-wider opacity-70">Aionis</div>
-            <i data-lucide="<%= p[:icon] %>" class="w-4 h-4 <%= p[:highlight] ? "text-teal" : "text-mist" %>"></i>
-          </div>
-          <div class="font-display text-3xl mt-1"><%= p[:name] %></div>
-          <% if discounted %>
-            <div class="mt-4 text-sm <%= p[:highlight] ? "text-white/60" : "text-mist" %>">Preço cheio: <%= money.(plan["monthly_price_cents"]) %>/mês</div>
-          <% end %>
-          <div class="<%= discounted ? "mt-1" : "mt-5" %> flex items-baseline gap-1">
+      <div class="mt-12 grid md:grid-cols-3 gap-5 items-stretch">
+        <% [
+          { name: "CPF", key: "cpf", desc: "Para autônomos e pessoa física.", features: [ *limits.("cpf"), "Contas a pagar e receber", "Extrato do banco (OFX)", (ai ? "Assistente IA" : "Assistente IA (em ativação)") ], badge: nil, highlight: false },
+          { name: "MEI", key: "mei", desc: "Para o caixa do microempreendedor.", features: [ "Tudo do CPF", *limits.("mei") ], badge: "Para o seu negócio", highlight: true },
+          { name: "Pro", key: "pro", desc: "Para pequenas empresas. Ainda não está à venda.", features: limits.("pro"), badge: "Em breve", highlight: false },
+        ].each do |p| %>
+          <% plan = @plans[p[:key]] %>
+          <% for_sale = plan.fetch("self_service", true) %>
+          <% discounted = for_sale && founder && plan["founder_price_cents"] %>
+          <div class="relative flex flex-col rounded-3xl p-7 border <%= p[:highlight] ? "bg-ink text-white border-ink shadow-plan" : "bg-white border-black/10" %>">
+            <% if p[:badge] %>
+              <span class="absolute -top-3 left-7 text-xs font-bold px-3 py-1 rounded-full <%= p[:highlight] ? "bg-teal text-ink" : "bg-ink text-white" %>"><%= p[:badge] %></span>
+            <% end %>
+            <h3 class="font-display font-bold text-2xl"><%= p[:name] %></h3>
+            <p class="mt-1 text-sm <%= p[:highlight] ? "text-white/70" : "text-mist" %>"><%= p[:desc] %></p>
+            <div class="mt-6 flex items-baseline gap-1.5">
+              <% if for_sale %>
+                <span class="font-display font-extrabold text-4xl tabular-nums"><%= money.(discounted ? plan["founder_price_cents"] : plan["monthly_price_cents"]) %></span>
+                <span class="text-sm <%= p[:highlight] ? "text-white/70" : "text-mist" %>">/mês</span>
+              <% else %>
+                <span class="font-display font-extrabold text-4xl">Em breve</span>
+              <% end %>
+            </div>
+            <% if discounted %>
+              <p class="mt-1 text-sm tabular-nums <%= p[:highlight] ? "text-white/60" : "text-mist" %>">Preço cheio: <%= money.(plan["monthly_price_cents"]) %>/mês</p>
+            <% end %>
             <% if for_sale %>
-              <span class="font-display text-3xl"><%= money.(discounted ? plan["founder_price_cents"] : plan["monthly_price_cents"]) %></span>
-              <span class="opacity-60 text-xs"><%= discounted ? "/mês · fundador" : "/mês" %></span>
-            <% else %>
-              <span class="font-display text-3xl">Em breve</span>
+              <p class="mt-1 text-sm <%= p[:highlight] ? "text-white/60" : "text-mist" %>">Sem taxa de implantação</p>
             <% end %>
-          </div>
-          <% if for_sale %>
-            <p class="mt-1 text-xs <%= p[:highlight] ? "text-white/70" : "text-mist" %>">Sem taxa de implantação</p>
-          <% end %>
-          <p class="mt-3 text-sm <%= p[:highlight] ? "text-white/70" : "text-mist" %>"><%= p[:desc] %></p>
-          <ul class="mt-6 space-y-2.5">
-            <% p[:features].each do |f| %>
-              <li class="flex items-start gap-2 text-sm"><i data-lucide="check" class="w-4 h-4 text-teal mt-0.5 shrink-0"></i><span class="<%= p[:highlight] ? "text-white/90" : "text-ink" %>"><%= f %></span></li>
-            <% end %>
-          </ul>
-          <% href = for_sale ? new_user_registration_path(plan: p[:key]) : "mailto:#{@contact_email}?subject=Lista%20de%20espera%20Aionis%20Pro" %>
-          <a href="<%= href %>" class="mt-7 w-full h-11 rounded-[14px] text-sm font-semibold transition flex items-center justify-center <%= p[:highlight] ? "bg-teal hover:bg-[#0ea273] text-white" : "bg-ink hover:bg-[#15243d] text-white" %>"><%= for_sale ? "Começar grátis" : "Quero ser avisado" %></a>
-        </div>
-      <% end %>
-    </div>
-    <p class="mt-6 text-center text-xs text-mist">Cada espaço (CPF ou MEI) tem o seu plano. Documento é cada arquivo lido; mensagem é cada mensagem que você envia ao assistente.</p>
-  </section>
-
-  <section id="faq" class="bg-white border-t border-black/5">
-    <div class="max-w-4xl mx-auto px-6 py-24">
-      <div class="text-center mb-12">
-        <div class="text-xs uppercase tracking-[0.18em] text-teal mb-3">FAQ</div>
-        <h2 class="font-display text-4xl md:text-5xl">Tirando as dúvidas reais.</h2>
-      </div>
-      <div class="space-y-3">
-      <% trial = Aionis::Billing.config %>
-      <% [
-          { q:"Como funciona o preço de fundador?", a:"Os #{@founder_slots_total} primeiros assinantes pagam o preço de fundador por 12 meses. Depois vale o preço cheio, que aparece ao lado de cada plano." },
-          { q:"Como funciona o teste grátis?", a:"#{trial["trial_days"]} dias, sem cartão, com até #{trial["trial_documents"]} documentos e #{trial["trial_messages"]} mensagens ao assistente. Depois disso, seus dados e o lançamento manual continuam; a leitura automática volta quando você assinar." },
-          ({ q:"Como eu pago?", a:"Pelo Mercado Pago: no cartão, com renovação automática, ou com Pix ou boleto, um mês por vez." } if @billing_enabled),
-          { q:"Preciso instalar alguma coisa?", a: (wa ? "Não. Funciona pelo WhatsApp e por um portal web. Envie a nota e confira o lançamento." : "Não. Funciona no navegador do celular ou do computador. O envio pelo WhatsApp está em ativação.") },
-          { q:"Funciona pra MEI E pra CPF na mesma conta?", a:"Sim. Você cria um espaço para o CPF e outro para o MEI na mesma conta, cada um com o seu plano. Cada número de WhatsApp fica ligado a um deles." },
-          { q:"É seguro mandar minhas notas por WhatsApp?", a:"O site usa conexão criptografada (HTTPS) e o seu número de WhatsApp só é vinculado depois que você o confirma por código. Como os dados são tratados está na Política de Privacidade." },
-          { q:"E se a IA classificar algo errado?", a:"Você revisa e corrige em um clique. A cada correção, a IA aprende seus padrões e fica mais precisa pra você." },
-          { q:"Posso cancelar quando quiser?", a:"Sim. Sem multa e sem fidelidade." },
-        ].compact.each_with_index do |it, i| %>
-          <div class="rounded-[20px] border border-black/5 bg-white hover:border-ink/20 transition" data-faq>
-            <button type="button" class="w-full text-left p-5 flex items-center justify-between gap-4" data-faq-toggle>
-              <span class="font-display font-semibold text-ink"><%= it[:q] %></span>
-              <span class="w-8 h-8 rounded-lg flex items-center justify-center transition bg-cream text-mist" data-faq-icon><i data-lucide="chevron-down" class="w-4 h-4"></i></span>
-            </button>
-            <div class="px-5 pb-5 text-sm text-mist leading-relaxed <%= i==0 ? "" : "hidden" %>" data-faq-body><%= it[:a] %></div>
+            <ul class="mt-6 space-y-3 flex-1">
+              <% p[:features].each do |feature| %>
+                <li class="flex items-start gap-2.5 text-sm"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 <%= p[:highlight] ? "text-teal" : "text-brand" %>"></i><span><%= feature %></span></li>
+              <% end %>
+            </ul>
+            <% href = for_sale ? new_user_registration_path(plan: p[:key]) : "mailto:#{@contact_email}?subject=Lista%20de%20espera%20Aionis%20Pro" %>
+            <a href="<%= href %>" class="mt-8 h-12 <%= p[:highlight] ? primary : "#{button} border border-ink/20 text-ink hover:bg-cream" %>"><%= for_sale ? cta : "Quero ser avisado" %></a>
           </div>
         <% end %>
       </div>
-      <div class="mt-10 p-6 rounded-[20px] bg-ink text-white flex items-center justify-between gap-5 flex-wrap">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-[14px] bg-teal flex items-center justify-center"><i data-lucide="mail" class="w-5 h-5"></i></div>
-          <div><div class="font-display font-semibold">Ainda tem dúvida?</div><div class="text-sm text-white/60">Escreva para a gente por e-mail.</div></div>
-        </div>
-        <a href="mailto:<%= @contact_email %>" class="bg-teal hover:bg-[#0ea273] h-11 px-5 rounded-[14px] flex items-center gap-2 text-sm"><i data-lucide="mail" class="w-4 h-4"></i> Enviar e-mail</a>
-      </div>
+      <p class="mt-6 text-center text-sm text-mist">Cada espaço (CPF ou MEI) tem o seu plano. Documento é cada arquivo lido; mensagem é cada mensagem que você envia ao assistente.</p>
     </div>
   </section>
 
-  <section class="px-6 pb-24">
-    <div class="max-w-6xl mx-auto rounded-[28px] bg-ink text-white px-10 py-20 relative overflow-hidden">
-      <div class="absolute inset-0 opacity-50" style="background:radial-gradient(circle at 80% 30%, rgba(16,185,129,0.5) 0%, transparent 50%)"></div>
-      <div class="absolute -bottom-20 -left-20 w-80 h-80 rounded-full opacity-20" style="background:radial-gradient(circle,#38BDF8 0%,transparent 60%)"></div>
-      <div class="relative max-w-3xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal/20 text-teal text-xs font-semibold uppercase tracking-wider mb-6">
-          <i data-lucide="flame" class="w-3 h-3"></i> <%= founder ? "Restam #{@founder_slots_left} vagas de fundador" : "14 dias grátis" %>
-        </div>
-        <h2 class="font-display text-4xl md:text-6xl leading-[1.05] tracking-tight">
-          Comece pelo <span class="text-teal">teste grátis</span>.
-        </h2>
-        <p class="mt-6 text-white/70 text-lg leading-relaxed">
-          Comece hoje em 3 minutos — <b class="text-white">14 dias grátis</b>, sem cartão.
-        </p>
-        <form action="<%= new_user_registration_path %>" method="get" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl">
-          <input type="email" name="email" required placeholder="seu@email.com"
-                 class="flex-1 h-14 px-5 rounded-[14px] bg-white/10 border border-white/20 focus:border-teal focus:ring-2 focus:ring-teal/40 outline-none text-base text-white placeholder-white/50" />
-          <button type="submit" class="bg-teal hover:bg-[#0ea273] text-white h-14 px-7 rounded-[14px] flex items-center justify-center gap-2 shadow-teal whitespace-nowrap font-semibold">
-            Começar grátis <i data-lucide="arrow-right" class="w-5 h-5"></i>
-          </button>
-        </form>
-        <div class="mt-6 flex flex-wrap items-center gap-5 text-xs text-white/60">
-          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Sem cartão de crédito</span>
-          <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-teal"></i> Cancele quando quiser</span>
-        </div>
-        <div class="mt-6 text-sm text-white/50">
-          Empresa maior? <a href="mailto:<%= @contact_email %>" class="text-teal underline hover:text-white">Falar com a gente</a>
-        </div>
+  <section id="duvidas" class="scroll-mt-16 bg-cream">
+    <div class="max-w-3xl mx-auto px-5 sm:px-6 py-20 sm:py-28">
+      <h2 class="font-display font-extrabold tracking-tight text-3xl sm:text-5xl text-center">Dúvidas comuns</h2>
+      <div class="mt-10 space-y-3">
+        <% [
+          [ "Como funciona o teste grátis?", "#{trial["trial_days"]} dias, sem cartão, com até #{trial["trial_documents"]} documentos e #{trial["trial_messages"]} mensagens ao assistente. Depois disso, seus dados e o lançamento manual continuam; a leitura automática volta quando você assinar." ],
+          [ "Preciso instalar alguma coisa?", "Não. Funciona no navegador do celular ou do computador." ],
+          [ "Dá para enviar pelo WhatsApp?", (wa ? "Sim. Confirme seu número no sistema e mande a foto ou o PDF da nota." : "Envio pelo WhatsApp em ativação. Hoje você envia pelo site, no celular ou no computador.") ],
+          [ "Preciso informar CPF ou CNPJ?", "Não. Ele ajuda a identificar notas e evitar duplicidade, mas é sempre opcional." ],
+          [ "E se a leitura vier errada?", "Você confere e corrige antes de confirmar. A categoria corrigida vale para os próximos documentos do mesmo fornecedor." ],
+          [ "O Aionis calcula imposto ou emite nota?", "Não. Ele organiza o seu financeiro: notas, contas, extrato e caixa. Imposto e emissão continuam com o seu emissor e o seu contador." ],
+          ([ "Como funciona o preço de fundador?", "Os #{@founder_slots_total} primeiros assinantes pagam o preço de fundador por 12 meses. Depois vale o preço cheio, que aparece em cada plano." ] if founder),
+          ([ "Como eu pago?", "Pelo Mercado Pago: no cartão, com renovação automática, ou com Pix ou boleto, um mês por vez." ] if @billing_enabled),
+          [ "Meus dados ficam seguros?", "O site usa conexão criptografada (HTTPS), cada espaço só é visto pela própria conta e você pode baixar ou apagar os seus dados. Os detalhes estão na Política de Privacidade." ],
+          [ "Posso cancelar quando quiser?", "Sim. Sem multa e sem fidelidade." ],
+        ].compact.each_with_index do |(question, answer), i| %>
+          <details class="group rounded-2xl bg-white border border-black/5" <%= "open" if i.zero? %>>
+            <summary class="flex items-center justify-between gap-4 p-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+              <span class="font-display font-bold text-ink"><%= question %></span>
+              <span class="shrink-0 text-mist group-open:rotate-180"><i data-lucide="chevron-down" class="w-5 h-5"></i></span>
+            </summary>
+            <p class="px-5 pb-5 text-mist leading-relaxed"><%= answer %></p>
+          </details>
+        <% end %>
       </div>
+      <p class="mt-8 text-center text-mist">
+        Outra dúvida? <a href="mailto:<%= @contact_email %>" class="inline-block py-2 font-semibold text-brand underline">Escreva para a gente</a>
+      </p>
     </div>
   </section>
 
-  <footer class="border-t border-black/5 bg-white">
-    <div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3 text-sm text-mist">
-        <%= aionis_logo :full, css_class: "h-6 w-auto shrink-0" %>
-        <span>— seu financeiro organizado, inteligente e sem complicação.</span>
-      </div>
-      <div class="flex items-center gap-5 text-xs text-mist">
-        <%= link_to "Termos de Uso", terms_path, class: "hover:text-ink transition" %>
-        <%= link_to "Política de Privacidade", privacy_policy_path, class: "hover:text-ink transition" %>
-        <span>© <%= Date.current.year %> Aionis. Todos os direitos reservados.</span>
-      </div>
+  <section id="comecar" class="bg-ink text-white relative overflow-hidden">
+    <div class="absolute inset-0" aria-hidden="true" style="background:radial-gradient(60% 90% at 50% 100%, rgba(20,184,138,.3) 0%, transparent 70%)"></div>
+    <div class="relative max-w-3xl mx-auto px-5 sm:px-6 py-20 sm:py-24 text-center">
+      <h2 class="font-display font-extrabold tracking-tight text-3xl sm:text-5xl text-balance">Comece pelas notas deste mês</h2>
+      <p class="mt-4 text-lg text-white/75"><%= trial["trial_days"] %> dias grátis, sem cartão. Envie o primeiro documento hoje.</p>
+      <form action="<%= new_user_registration_path %>" method="get" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+        <input type="email" name="email" required placeholder="Seu e-mail" aria-label="Seu e-mail" autocomplete="email"
+               class="w-full sm:flex-1 h-14 px-5 rounded-xl bg-white text-ink text-base placeholder-mist outline-none" />
+        <button type="submit" class="<%= primary %> h-14 px-7 text-base">
+          <%= cta %> <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </form>
+      <p class="mt-5 text-sm text-white/60">
+        Empresa maior? <a href="mailto:<%= @contact_email %>" class="inline-block py-3 underline hover:text-white">Fale com a gente</a>
+      </p>
     </div>
-  </footer>
+  </section>
+</main>
 
-  <script>
-    lucide.createIcons();
-    document.querySelectorAll('[data-faq]').forEach(faq=>{
-      const btn=faq.querySelector('[data-faq-toggle]');
-      const body=faq.querySelector('[data-faq-body]');
-      const icon=faq.querySelector('[data-faq-icon]');
-      btn.addEventListener('click',()=>{
-        const open=!body.classList.contains('hidden');
-        document.querySelectorAll('[data-faq]').forEach(f=>{
-          f.querySelector('[data-faq-body]').classList.add('hidden');
-          f.classList.remove('border-teal');
-          const ic=f.querySelector('[data-faq-icon]');
-          ic.classList.remove('bg-teal','text-white','rotate-180');
-          ic.classList.add('bg-cream','text-mist');
-        });
-        if(open) return;
-        body.classList.remove('hidden');
-        faq.classList.add('border-teal');
-        icon.classList.remove('bg-cream','text-mist');
-        icon.classList.add('bg-teal','text-white','rotate-180');
-      });
-    });
-  </script>
+<footer class="bg-white pb-24 md:pb-0">
+  <div class="max-w-6xl mx-auto px-5 sm:px-6 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div>
+      <%= aionis_logo :full, css_class: "h-7 w-auto" %>
+      <p class="mt-3 text-sm text-mist">CNPJ <%= @company_tax_id %></p>
+      <a href="mailto:<%= @contact_email %>" class="inline-block py-3 text-sm text-mist hover:text-ink"><%= @contact_email %></a>
+      <p class="mt-1 text-sm text-mist">© <%= Date.current.year %> Aionis. Todos os direitos reservados.</p>
+    </div>
+    <div class="flex items-center gap-6 text-sm text-mist">
+      <%= link_to "Termos de Uso", terms_path, class: "inline-block py-3 hover:text-ink" %>
+      <%= link_to "Política de Privacidade", privacy_policy_path, class: "inline-block py-3 hover:text-ink" %>
+    </div>
+  </div>
+</footer>
+
+<%# Botão fixo no celular: aparece depois do topo e some no último formulário. %>
+<div data-fixed-cta hidden class="md:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur border-t border-black/10 p-3">
+  <a href="<%= new_user_registration_path %>" class="<%= primary %> w-full h-12 text-base"><%= cta %></a>
+</div>
+
+<script>
+  lucide.createIcons();
+  (() => {
+    const bar = document.querySelector("[data-fixed-cta]")
+    const watched = [document.getElementById("cadastro"), document.getElementById("comecar")]
+    if (!bar || !("IntersectionObserver" in window)) return
+    const visible = new Set()
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))
+      bar.hidden = visible.size > 0
+    })
+    watched.forEach((el) => el && observer.observe(el))
+  })()
+</script>

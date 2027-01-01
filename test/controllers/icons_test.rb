@@ -51,11 +51,11 @@ class IconsTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "og:image aponta para o ícone versionado, em URL absoluta" do
+  test "og:image aponta para a imagem de compartilhamento, versionada e em URL absoluta" do
     get root_path
     og = response.body[/property="og:image" content="([^"]+)"/, 1]
 
-    assert_match(%r{\Ahttps?://.+/assets/icon-[0-9a-f]+\.png\z}, og)
+    assert_match(%r{\Ahttps?://.+/assets/landing/compartilhar-[0-9a-f]+\.jpg\z}, og)
   end
 
   test "manifest do PWA responde e usa os ícones da marca" do
