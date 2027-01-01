@@ -34,12 +34,22 @@ class FinancialTransaction < ApplicationRecord
   SCOPES         = %w[personal business mixed review].freeze
   RECURRENCES    = %w[recurring occasional one_off].freeze
 
+  # paid_cents: quanto de fato entrou ou saiu quando não é o valor inteiro — a
+  # parte já paga de uma conta em aberto, ou uma baixa por valor menor (a
+  # diferença fica registrada, sem calcular imposto). Vazio = o valor inteiro.
+  # Somas de caixa usam CASH_CENTS e somas do que falta usam OPEN_CENTS.
+  CASH_CENTS = Arel.sql("COALESCE(financial_transactions.paid_cents, financial_transactions.amount_cents)")
+  OPEN_CENTS = Arel.sql("(financial_transactions.amount_cents - COALESCE(financial_transactions.paid_cents, 0))")
+
   # IBS/CBS como vieram no documento fiscal (só leitura, nunca calculados).
   REPORTED_TAXES = %w[reported_ibs_cents reported_cbs_cents reported_total_with_taxes_cents].freeze
 
   validates :kind, :description, :amount_cents, :origin, :status, presence: true
   validates :amount_cents, numericality: { greater_than: 0 }
   validates :due_on, presence: true, if: :settlement_status?
+  validates :paid_cents, numericality: { greater_than: 0 }, allow_nil: true
+  validate :amount_covers_payments,
+           if: -> { paid_cents.present? && amount_cents.present? && (settlement_open? || settlement_settled?) }
   # Um lançamento ativo gerado por documento (ver TransactionBuilder#save_once).
   validates :source_document_id, allow_nil: true, unless: :cancelled?,
             uniqueness: { conditions: -> { where.not(status: "cancelled") },
@@ -54,13 +64,18 @@ class FinancialTransaction < ApplicationRecord
   validate :counterparty_belongs_to_workspace, if: -> { counterparty_id.present? }
   validate :category_allowed_for_workspace,    if: -> { category_id.present? }
 
+  # Deixou de ser conta ("já pago ou recebido"): vale o valor inteiro.
+  before_save { self.paid_cents = nil if settlement_status.nil? }
   before_save :copy_reported_taxes, if: :will_save_change_to_document_id?
   after_save :close_document_review, if: -> { confirmed? && (saved_change_to_status? || saved_change_to_document_id?) }
 
-  # Dinheiro que de fato entrou ou saiu: não cancelado, sem conta em aberto e,
-  # se veio da leitura de um documento, já confirmado.
+  # Dinheiro que de fato entrou ou saiu: não cancelado, sem conta em aberto (a não
+  # ser a parte já paga dela) e, se veio da leitura de um documento, já confirmado.
   scope :cash, -> {
-    where.not(status: "cancelled").where(settlement_status: [ nil, "settled" ])
+    where.not(status: "cancelled")
+         .where("financial_transactions.settlement_status IS NULL " \
+                "OR financial_transactions.settlement_status = 'settled' " \
+                "OR (financial_transactions.settlement_status = 'open' AND financial_transactions.paid_cents > 0)")
          .where.not(origin: "document", status: "pending")
   }
   # Lançamentos realizados (sem settlement_status ou já liquidados)
@@ -120,16 +135,46 @@ class FinancialTransaction < ApplicationRecord
     self
   end
 
-  # Liquida a conta: marca settled, registra data, confirma o lançamento
+  # O que ainda falta pagar ou receber de uma conta em aberto.
+  def remaining_cents = amount_cents.to_i - paid_cents.to_i
+
+  def partially_paid? = settlement_open? && paid_cents.to_i.positive?
+
+  # Quanto faltou numa conta encerrada por valor menor.
+  def difference_cents = settlement_settled? && paid_cents ? amount_cents - paid_cents : 0
+
+  # Liquida a conta inteira: marca settled, registra data, confirma o lançamento.
+  # Se havia partes pagas pelo extrato, o restante é dado como pago por fora.
   def settle!
+    transaction do
+      reconciliation_matches.where.not(applied_cents: nil).update_all(applied_cents: nil)
+      self.paid_cents = nil
+      settle_on(Date.current)
+    end
+  end
+
+  # Encerra a conta com o que já entrou; o resto fica registrado como diferença.
+  def settle_with_difference!
+    last_payment = reconciliation_matches.where.not(applied_cents: nil)
+                                         .joins(:bank_transaction).maximum("bank_transactions.posted_on")
+    settle_on(last_payment || Date.current)
+  end
+
+  private
+
+  def settle_on(date)
     self.settlement_status = "settled"
-    self.settled_on        = Date.current
+    self.settled_on        = date
     self.status            = "confirmed"
     self.transacted_on   ||= Date.current
     save!
   end
 
-  private
+  def amount_covers_payments
+    return if settlement_open? ? amount_cents > paid_cents : amount_cents >= paid_cents
+
+    errors.add(:base, "O valor não pode ser menor que o que já foi #{income? ? 'recebido' : 'pago'}.")
+  end
 
   # Conferido e confirmado: o documento deixa de aparecer como pendente.
   def close_document_review

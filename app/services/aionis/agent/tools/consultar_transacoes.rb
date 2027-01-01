@@ -47,7 +47,7 @@ module Aionis
         private
 
         def serialize(tx)
-          {
+          item = {
             "data"      => (tx.transacted_on || tx.created_at.to_date).strftime("%d/%m/%Y"),
             "descricao" => tx.description,
             "valor"     => brl(tx.amount_cents),
@@ -55,6 +55,9 @@ module Aionis
             "categoria" => tx.category&.name,
             "status"    => tx.status
           }
+          # Conta paga em parte ou por valor menor: quanto de fato passou no banco.
+          item["pago_ou_recebido"] = brl(tx.paid_cents) if tx.paid_cents
+          item
         end
       end
     end

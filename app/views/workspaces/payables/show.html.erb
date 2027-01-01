@@ -50,6 +50,7 @@
           <dd class="text-sm font-medium text-teal-700"><%= @record.settled_on&.strftime("%d/%m/%Y") || "—" %></dd>
         </div>
       <% end %>
+      <%= render "workspaces/settlement_accounts/payments", record: @record %>
       <div class="px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4">
         <dt class="text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0">Categoria</dt>
         <dd class="text-sm font-medium text-slate-800">
@@ -109,8 +110,16 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        Marcar como pago
+        <%= @record.partially_paid? ? "Marcar o restante como pago" : "Marcar como pago" %>
       <% end %>
+    <% end %>
+
+    <% if @record.partially_paid? %>
+      <%= button_to "Dar baixa e registrar diferença de #{format_brl(@record.remaining_cents)}",
+            settle_workspace_payable_path(current_workspace, @record),
+            method: :patch, params: { difference: 1 },
+            form: { data: { turbo_confirm: "Encerrar a conta com o que já foi pago? O restante fica registrado como diferença." } },
+            class: "inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors cursor-pointer" %>
     <% end %>
 
     <% unless @record.settlement_cancelled? %>
@@ -125,7 +134,7 @@
 
     <%= button_to workspace_payable_path(current_workspace, @record),
           method: :delete,
-          form: { data: { turbo_confirm: @record.settlement_settled? ? "Esta conta já foi paga. Deseja cancelá-la?" : "Excluir esta conta a pagar?" } },
+          form: { data: { turbo_confirm: @record.settlement_settled? ? "Esta conta já foi paga. Deseja cancelá-la?" : "Excluir esta conta a pagar?#{ " O que veio do extrato volta para Sem lançamento." if @record.partially_paid? }" } },
           class: "inline-flex items-center gap-2 px-4 py-2 bg-white border border-red-300 text-red-600 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors cursor-pointer" do %>
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
         <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />

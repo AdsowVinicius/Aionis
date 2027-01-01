@@ -22,7 +22,7 @@ module Workspaces
       @filter    = params[:filter].presence || "open"
       @records   = filtered_collection(open_scope.includes(:category, :counterparty), @filter)
 
-      @total_open_cents = open_scope.sum(:amount_cents)
+      @total_open_cents = open_scope.sum(FinancialTransaction::OPEN_CENTS)
       @overdue_count    = open_scope.overdue.count
       @upcoming_count   = open_scope.upcoming.count
     end
@@ -79,12 +79,19 @@ module Workspaces
       end
     end
 
+    # difference: encerra uma conta paga em parte, registrando o que faltou.
     def settle
-      if @record.settlement_open?
+      if !@record.settlement_open?
+        redirect_to record_path(@record), alert: "Esta conta não está aberta."
+      elsif params[:difference].blank?
         @record.settle!
         redirect_to record_path(@record), notice: message(:settled)
+      elsif @record.partially_paid?
+        @record.settle_with_difference!
+        redirect_to record_path(@record),
+                    notice: "Conta baixada. Diferença de #{helpers.format_brl(@record.difference_cents)} registrada."
       else
-        redirect_to record_path(@record), alert: "Esta conta não está aberta."
+        redirect_to record_path(@record), alert: "Esta conta ainda não tem pagamento registrado."
       end
     end
 

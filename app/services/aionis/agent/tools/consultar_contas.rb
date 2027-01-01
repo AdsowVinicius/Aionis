@@ -39,7 +39,7 @@ module Aionis
           {
             "tipo"       => "contas a #{args['tipo']}",
             "quantidade" => items.size,
-            "total"      => brl(scope.sum(:amount_cents)),
+            "total"      => brl(scope.sum(FinancialTransaction::OPEN_CENTS)),
             "vencidas"   => base.overdue.count,
             "contas"     => items.map { |tx| serialize(tx) }
           }
@@ -48,13 +48,16 @@ module Aionis
         private
 
         def serialize(tx)
-          {
+          item = {
             "descricao"   => tx.description,
-            "valor"       => brl(tx.amount_cents),
+            "valor"       => brl(tx.remaining_cents),
             "vencimento"  => tx.due_on&.strftime("%d/%m/%Y"),
             "vencida"     => tx.overdue?,
             "fornecedor"  => tx.counterparty&.name || tx.counterparty_name_snapshot
           }
+          # Conta paga em parte: "valor" é o que ainda falta.
+          item.merge!("valor_da_conta" => brl(tx.amount_cents), "ja_pago" => brl(tx.paid_cents)) if tx.partially_paid?
+          item
         end
       end
     end

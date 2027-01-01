@@ -131,6 +131,7 @@
                 <span class="text-sm font-semibold <%= t.income? ? 'text-teal-700' : 'text-red-600' %>">
                   <%= t.income? ? "+" : "−" %><%= format_brl(t.amount_cents) %>
                 </span>
+                <% if (note = settlement_note(t)) %><span class="text-xs text-amber-700"><%= note %></span><% end %>
                 <%= transaction_status_badge(t.status) %>
               </div>
             </div>
@@ -201,6 +202,9 @@
                 </td>
                 <td class="px-4 py-3 text-right font-semibold whitespace-nowrap <%= t.income? ? 'text-teal-700' : 'text-red-600' %>">
                   <%= t.income? ? "+" : "−" %><%= format_brl(t.amount_cents) %>
+                  <% if (note = settlement_note(t)) %>
+                    <span class="block text-xs font-normal text-amber-700"><%= note %></span>
+                  <% end %>
                 </td>
                 <td class="px-4 py-3 text-center">
                   <%= transaction_status_badge(t.status) %>

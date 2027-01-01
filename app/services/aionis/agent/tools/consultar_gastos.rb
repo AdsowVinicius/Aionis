@@ -27,7 +27,7 @@ module Aionis
           scope = filter_category(scope, args["categoria"])
           scope = filter_counterparty(scope, args["fornecedor"])
 
-          total = scope.sum(:amount_cents).to_i
+          total = scope.sum(FinancialTransaction::CASH_CENTS).to_i
           audit("Agente consultou gastos", periodo: args["periodo"],
                                            categoria: args["categoria"], fornecedor: args["fornecedor"])
           {
@@ -57,7 +57,7 @@ module Aionis
 
         def top_categories(scope)
           scope.joins(:category).group("categories.name")
-               .sum(:amount_cents)
+               .sum(FinancialTransaction::CASH_CENTS)
                .sort_by { |_name, cents| -cents }
                .first(5)
                .map { |name, cents| { "categoria" => name, "total" => brl(cents) } }

@@ -93,6 +93,7 @@
               </div>
               <div class="shrink-0 flex flex-col items-end gap-1">
                 <span class="text-sm font-semibold text-teal-600"><%= format_brl(r.amount_cents) %></span>
+                <% if (note = settlement_note(r)) %><span class="text-xs text-amber-700"><%= note %></span><% end %>
                 <%= settlement_status_badge(r.settlement_status) %>
               </div>
             </div>
@@ -153,6 +154,9 @@
                 </td>
                 <td class="px-4 py-3 text-right whitespace-nowrap">
                   <span class="text-sm font-semibold text-teal-600"><%= format_brl(r.amount_cents) %></span>
+                  <% if (note = settlement_note(r)) %>
+                    <span class="block text-xs text-amber-700"><%= note %></span>
+                  <% end %>
                 </td>
                 <td class="px-4 py-3 text-center">
                   <%= settlement_status_badge(r.settlement_status) %>
@@ -170,7 +174,7 @@
                     <% if r.settlement_open? %>
                       <%= button_to settle_workspace_receivable_path(current_workspace, r),
                             method: :patch,
-                            form: { data: { turbo_confirm: "Marcar \"#{r.description}\" como recebido?" } },
+                            form: { data: { turbo_confirm: r.partially_paid? ? "Marcar o restante (#{format_brl(r.remaining_cents)}) de \"#{r.description}\" como recebido?" : "Marcar \"#{r.description}\" como recebido?" } },
                             class: "p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer bg-transparent border-0",
                             title: "Marcar como recebido" do %>
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">

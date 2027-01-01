@@ -43,7 +43,7 @@ module Aionis
         end
       end
 
-      def sum_cents(relation) = relation.sum(:amount_cents).to_i
+      def sum_cents(relation) = relation.sum(FinancialTransaction::CASH_CENTS).to_i
 
       def pct(part, total)
         return 0.0 if total.to_f.zero?

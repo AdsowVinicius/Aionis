@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_210000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_210001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -331,6 +331,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_210000) do
     t.bigint "reported_ibs_cents"
     t.bigint "reported_cbs_cents"
     t.bigint "reported_total_with_taxes_cents"
+    t.bigint "paid_cents"
     t.index ["category_id"], name: "index_financial_transactions_on_category_id"
     t.index ["counterparty_id"], name: "index_financial_transactions_on_counterparty_id"
     t.index ["document_id"], name: "index_financial_transactions_on_document_id"
@@ -460,6 +461,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_210000) do
     t.jsonb "reasons", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "applied_cents"
     t.index ["bank_transaction_id"], name: "index_reconciliation_matches_on_bank_transaction_id"
     t.index ["financial_transaction_id"], name: "index_reconciliation_matches_on_financial_transaction_id"
     t.index ["workspace_id"], name: "index_reconciliation_matches_on_workspace_id"

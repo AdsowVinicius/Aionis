@@ -18,7 +18,7 @@ module GuideHelper
         path: workspace_payables_path(workspace)),
       GuideSection.new(title: "Extrato do banco", menu: "Conciliação", tour: true,
         purpose: "Conferir o que o banco mostra com o que você lançou.",
-        how: "Baixe o extrato em OFX no seu banco e importe em Conciliação. O Aionis casa os valores e dá baixa nas contas pagas; o que ficar em dúvida, você confirma.",
+        how: "Baixe o extrato em OFX no seu banco e importe em Conciliação. O Aionis casa os valores e dá baixa nas contas pagas; o que ficar em dúvida, você confirma. Se o banco mostrar menos que a conta (imposto retido ou pagamento em partes), você diz se foi o total ou só uma parte.",
         path: workspace_reconciliations_path(workspace)),
       GuideSection.new(title: "Painel", menu: "Dashboard", tour: true,
         purpose: "Ver em um minuto como está o dinheiro.",

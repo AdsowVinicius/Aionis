@@ -14,8 +14,8 @@ module Aionis
         rows = scoped.where(kind: "expense").where.not(category_id: nil)
                      .joins(:category)
                      .group("categories.id", "categories.name")
-                     .order(Arel.sql("SUM(financial_transactions.amount_cents) DESC"))
-                     .pluck("categories.name", Arel.sql("SUM(financial_transactions.amount_cents)"))
+                     .order(Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS}) DESC"))
+                     .pluck("categories.name", Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"))
 
         total = rows.sum { |(_, v)| v.to_i }
         cumulative = 0

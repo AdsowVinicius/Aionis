@@ -46,6 +46,7 @@ module Aionis
           { "id" => t.id, "tipo" => t.kind, "descricao" => t.description,
             "valor" => money(t.amount_cents), "data" => t.transacted_on&.iso8601,
             "vencimento" => t.due_on&.iso8601, "liquidado_em" => t.settled_on&.iso8601,
+            "pago_ou_recebido" => (money(t.paid_cents) if t.paid_cents),
             "situacao" => t.status, "situacao_da_conta" => t.settlement_status, "origem" => t.origin,
             "categoria" => t.category&.name,
             "fornecedor_cliente" => t.counterparty&.name || t.counterparty_name_snapshot,

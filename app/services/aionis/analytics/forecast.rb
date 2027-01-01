@@ -41,7 +41,7 @@ module Aionis
       def scheduled_in(month)
         workspace.financial_transactions.where.not(status: "cancelled")
                  .where(settlement_status: "open", due_on: month..month.end_of_month)
-                 .group(:kind).sum(:amount_cents)
+                 .group(:kind).sum(FinancialTransaction::OPEN_CENTS)
       end
 
       def average(values)
