@@ -109,11 +109,11 @@
       </p>
       <div class="flex gap-2">
         <% if @page > 1 %>
-          <%= link_to "Anterior", workspace_audit_logs_path(current_workspace, request.query_parameters.merge(page: @page - 1)),
+          <%= link_to "Anterior", "#{request.path}?#{request.query_parameters.merge("page" => @page - 1).to_query}",
                 class: "px-3 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors" %>
         <% end %>
         <% if @has_next %>
-          <%= link_to "Próxima", workspace_audit_logs_path(current_workspace, request.query_parameters.merge(page: @page + 1)),
+          <%= link_to "Próxima", "#{request.path}?#{request.query_parameters.merge("page" => @page + 1).to_query}",
                 class: "px-3 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors" %>
         <% end %>
       </div>

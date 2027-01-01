@@ -42,4 +42,12 @@ class Workspaces::PaginationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label=Páginas]"
   end
+  test "a URL não muda o destino dos links de página" do
+    # Montada à mão: o helper de rota trataria esses nomes como opções dele.
+    get "#{workspace_financial_transactions_path(@ws)}?host=exemplo.invalid&protocol=javascript&only_path=false&script_name=//exemplo.invalid"
+
+    links = css_select("nav[aria-label=Páginas] a").map { |a| a["href"] }
+    assert_not_empty links
+    links.each { |href| assert href.start_with?("#{workspace_financial_transactions_path(@ws)}?"), href }
+  end
 end

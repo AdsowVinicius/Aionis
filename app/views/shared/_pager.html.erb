@@ -1,4 +1,6 @@
 <%# Anterior e próxima, mantendo os filtros da URL. locals: pagy. %>
+<%# O caminho é fixo: nada que venha da URL escolhe para onde o link aponta. %>
+<% page_path = ->(number) { "#{request.path}?#{request.query_parameters.merge("page" => number).to_query}" } %>
 <% if pagy.pages > 1 %>
   <% link = "min-h-11 px-4 inline-flex items-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50" %>
   <% off = "min-h-11 px-4 inline-flex items-center rounded-lg border border-slate-100 text-sm text-slate-300" %>
@@ -6,13 +8,13 @@
     <p class="text-sm text-slate-500 tabular-nums">Mostrando <%= pagy.from %> a <%= pagy.to %> de <%= number_with_delimiter(pagy.count, delimiter: ".") %></p>
     <div class="flex items-center gap-2">
       <% if pagy.prev %>
-        <%= link_to "Anterior", url_for(request.query_parameters.merge(page: pagy.prev)), class: link, rel: "prev" %>
+        <%= link_to "Anterior", page_path.(pagy.prev), class: link, rel: "prev" %>
       <% else %>
         <span class="<%= off %>">Anterior</span>
       <% end %>
       <span class="text-sm text-slate-500 tabular-nums"><%= pagy.page %> de <%= pagy.pages %></span>
       <% if pagy.next %>
-        <%= link_to "Próxima", url_for(request.query_parameters.merge(page: pagy.next)), class: link, rel: "next" %>
+        <%= link_to "Próxima", page_path.(pagy.next), class: link, rel: "next" %>
       <% else %>
         <span class="<%= off %>">Próxima</span>
       <% end %>
