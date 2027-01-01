@@ -18,6 +18,9 @@ module Workspaces
 
       if @status == "unmatched"
         @unmatched = unmatched.includes(:bank_account).order(posted_on: :desc, id: :desc).limit(LIMIT)
+        # Para dar baixa à mão: as contas que ainda esperam dinheiro.
+        @open_bills = current_workspace.financial_transactions.settlement_open
+                                       .where.not(status: "cancelled").order(:due_on, :id).to_a
       else
         @matches = current_workspace.reconciliation_matches.where(status: @status)
                                     .includes(:bank_transaction, financial_transaction: :category)
@@ -41,13 +44,28 @@ module Workspaces
     end
 
     def confirm
-      Aionis::OpenFinance::ReconciliationReview.confirm(@match)
-      redirect_to workspace_reconciliations_path(current_workspace), notice: "Conciliação confirmada."
+      Aionis::OpenFinance::ReconciliationReview.confirm(@match, mode: params[:mode])
+      back(notice: confirmed_message(@match.financial_transaction))
+    rescue Aionis::OpenFinance::ReconciliationReview::Error => e
+      back(alert: e.message)
     end
 
     def reject
+      undone = @match.confirmed?
       Aionis::OpenFinance::ReconciliationReview.reject(@match)
-      redirect_to workspace_reconciliations_path(current_workspace), notice: "Sugestão rejeitada."
+      back(notice: undone ? "Conciliação desfeita. A movimentação voltou para “Sem lançamento”." : "Sugestão rejeitada.")
+    end
+
+    # Ligação escolhida pelo usuário na aba "Sem lançamento".
+    def link
+      bank = current_workspace.bank_transactions.find(params[:bank_transaction_id])
+      bill = current_workspace.financial_transactions.find_by(id: params[:financial_transaction_id])
+      return back(alert: "Escolha a conta.", status: "unmatched") unless bill
+
+      match = Aionis::OpenFinance::ReconciliationReview.link(bank, bill, mode: params[:mode])
+      back(notice: confirmed_message(match.financial_transaction), status: "unmatched")
+    rescue Aionis::OpenFinance::ReconciliationReview::Error => e
+      back(alert: e.message, status: "unmatched")
     end
 
     private
@@ -68,6 +86,16 @@ module Workspaces
       @can_connect = @owner && Aionis::OpenFinance::Availability.allowed?(current_workspace)
       @slot_free = @can_connect && Aionis::OpenFinance::Availability.slot_free?(current_workspace)
       @widget = Aionis::Integrations.open_finance.widget if @can_connect
+    end
+
+    def confirmed_message(bill)
+      if bill.partially_paid?
+        "Parte registrada. Ainda falta #{helpers.format_brl(bill.remaining_cents)}."
+      elsif bill.difference_cents.positive?
+        "Conta baixada. Diferença de #{helpers.format_brl(bill.difference_cents)} registrada."
+      else
+        "Conciliação confirmada."
+      end
     end
 
     def import_message(result)

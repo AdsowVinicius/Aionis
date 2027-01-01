@@ -39,8 +39,8 @@ module Workspaces
 
       # Resumo sempre sobre todos os lançamentos do workspace (sem filtros)
       base = current_workspace.financial_transactions.cash
-      @summary_income_cents  = base.where(kind: "income").sum(:amount_cents)
-      @summary_expense_cents = base.where(kind: "expense").sum(:amount_cents)
+      @summary_income_cents  = base.where(kind: "income").sum(FinancialTransaction::CASH_CENTS)
+      @summary_expense_cents = base.where(kind: "expense").sum(FinancialTransaction::CASH_CENTS)
       @summary_balance_cents = @summary_income_cents - @summary_expense_cents
       @summary_count         = base.count
 

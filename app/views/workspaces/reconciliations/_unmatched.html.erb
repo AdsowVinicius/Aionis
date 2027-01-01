@@ -10,16 +10,39 @@
   </p>
   <ul class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
     <% @unmatched.each do |bt| %>
-      <li class="px-4 py-3 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-slate-800 truncate"><%= bt.description.presence || "—" %></p>
-          <p class="text-xs text-slate-500">
-            <%= bt.posted_on&.strftime("%d/%m/%Y") %> · <%= bt.bank_account.institution.presence || "Banco" %>
-          </p>
+      <li class="px-4 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-slate-800 truncate"><%= bt.description.presence || "—" %></p>
+            <p class="text-xs text-slate-500">
+              <%= bt.posted_on&.strftime("%d/%m/%Y") %> · <%= bt.bank_account.institution.presence || "Banco" %>
+            </p>
+          </div>
+          <span class="text-sm font-semibold shrink-0 <%= bt.direction == 'credit' ? 'text-teal-600' : 'text-red-600' %>">
+            <%= bt.direction == "credit" ? "+" : "−" %><%= format_brl(bt.amount_cents) %>
+          </span>
         </div>
-        <span class="text-sm font-semibold shrink-0 <%= bt.direction == 'credit' ? 'text-teal-600' : 'text-red-600' %>">
-          <%= bt.direction == "credit" ? "+" : "−" %><%= format_brl(bt.amount_cents) %>
-        </span>
+
+        <% options = bill_options(bt, @open_bills) %>
+        <% if options.any? %>
+          <details class="mt-1">
+            <summary class="cursor-pointer text-xs font-medium text-teal-600 hover:text-teal-700">Dar baixa numa conta</summary>
+            <%= form_with url: link_workspace_reconciliations_path(current_workspace), class: "mt-2 space-y-2" do %>
+              <%= hidden_field_tag :bank_transaction_id, bt.id, id: nil %>
+              <label for="bill_<%= bt.id %>" class="sr-only">Conta em aberto</label>
+              <%= select_tag :financial_transaction_id, options_for_select(options), id: "bill_#{bt.id}",
+                    include_blank: "Escolha a conta", required: true,
+                    class: "w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white" %>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <button type="submit" name="mode" value="net"
+                        class="px-3 py-1.5 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 cursor-pointer">Dar baixa na conta inteira</button>
+                <button type="submit" name="mode" value="partial"
+                        class="px-3 py-1.5 bg-white border border-teal-600 text-teal-700 text-sm font-semibold rounded-lg hover:bg-teal-50 cursor-pointer">É só uma parte</button>
+              </div>
+              <p class="text-xs text-slate-400">Se o banco mostrar menos do que falta: a primeira opção registra a diferença, a segunda deixa a conta aberta pelo restante.</p>
+            <% end %>
+          </details>
+        <% end %>
       </li>
     <% end %>
   </ul>

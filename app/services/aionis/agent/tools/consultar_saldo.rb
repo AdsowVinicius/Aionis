@@ -23,8 +23,8 @@ module Aionis
           return period_error(args["periodo"]) unless range
 
           scoped  = in_period(realized, range)
-          income  = scoped.where(kind: "income").sum(:amount_cents).to_i
-          expense = scoped.where(kind: "expense").sum(:amount_cents).to_i
+          income  = scoped.where(kind: "income").sum(FinancialTransaction::CASH_CENTS).to_i
+          expense = scoped.where(kind: "expense").sum(FinancialTransaction::CASH_CENTS).to_i
 
           audit("Agente consultou saldo", periodo: args["periodo"])
           {

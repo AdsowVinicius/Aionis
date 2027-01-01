@@ -19,7 +19,7 @@ module Aionis
 
       def call
         scope = @period == :month ? in_range(expenses, *month_range(on)) : expenses
-        grouped = scope.group(:essentiality).sum(:amount_cents)
+        grouped = scope.group(:essentiality).sum(FinancialTransaction::CASH_CENTS)
         grouped = grouped.transform_values(&:to_i)
         total   = grouped.values.sum
 

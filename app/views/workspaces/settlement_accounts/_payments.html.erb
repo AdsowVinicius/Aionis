@@ -1,0 +1,43 @@
+<%# Conta paga em partes ou por valor menor: o que entrou, o que falta e de onde veio. %>
+<% row = "px-4 md:px-6 py-3 flex flex-col sm:flex-row sm:gap-4" %>
+<% term = "text-xs sm:text-sm text-slate-500 sm:w-44 sm:shrink-0 mb-0.5 sm:mb-0" %>
+<% payments = record.reconciliation_matches.confirmed.where.not(applied_cents: nil).includes(:bank_transaction)
+                    .sort_by { |m| [ m.bank_transaction.posted_on || Date.current, m.id ] } %>
+
+<% if record.paid_cents %>
+  <div class="<%= row %>">
+    <dt class="<%= term %>">Já <%= paid_word(record) %></dt>
+    <dd class="text-sm font-medium text-teal-700"><%= format_brl(record.paid_cents) %></dd>
+  </div>
+  <% if record.partially_paid? %>
+    <div class="<%= row %>">
+      <dt class="<%= term %>">Falta</dt>
+      <dd class="text-sm font-bold text-amber-700"><%= format_brl(record.remaining_cents) %></dd>
+    </div>
+  <% elsif record.difference_cents.positive? %>
+    <div class="<%= row %>">
+      <dt class="<%= term %>">Diferença</dt>
+      <dd class="text-sm font-medium text-slate-800">
+        <%= format_brl(record.difference_cents) %>
+        <span class="block text-xs font-normal text-slate-400">Conta baixada por um valor menor. Essa parte não conta no saldo.</span>
+      </dd>
+    </div>
+  <% end %>
+<% end %>
+
+<% if payments.any? %>
+  <div class="<%= row %>">
+    <dt class="<%= term %>">No extrato</dt>
+    <dd class="text-sm text-slate-700 min-w-0">
+      <ul class="space-y-1">
+        <% payments.each do |match| %>
+          <li>
+            <%= match.bank_transaction.posted_on&.strftime("%d/%m/%Y") %> ·
+            <strong><%= format_brl(match.applied_cents) %></strong>
+            <span class="text-slate-400"><%= match.bank_transaction.description.to_s.truncate(50) %></span>
+          </li>
+        <% end %>
+      </ul>
+    </dd>
+  </div>
+<% end %>

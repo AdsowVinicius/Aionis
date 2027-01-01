@@ -19,9 +19,9 @@ module Aionis
         scoped.where(kind: "expense").where.not(category_id: nil)
               .joins(:category)
               .group("categories.id", "categories.name")
-              .order(Arel.sql("SUM(financial_transactions.amount_cents) DESC"))
+              .order(Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS}) DESC"))
               .limit(@limit)
-              .pluck("categories.name", Arel.sql("SUM(financial_transactions.amount_cents)"), Arel.sql("COUNT(financial_transactions.id)"))
+              .pluck("categories.name", Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"))
               .map { |name, total, count| row(name, total, count) }
       end
 
@@ -32,18 +32,18 @@ module Aionis
               .left_joins(:counterparty)
               .where("COALESCE(counterparties.name, NULLIF(financial_transactions.counterparty_name_snapshot, '')) IS NOT NULL")
               .group(name)
-              .order(Arel.sql("SUM(financial_transactions.amount_cents) DESC"))
+              .order(Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS}) DESC"))
               .limit(@limit)
-              .pluck(name, Arel.sql("SUM(financial_transactions.amount_cents)"), Arel.sql("COUNT(financial_transactions.id)"))
+              .pluck(name, Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"))
               .map { |name, total, count| row(name, total, count) }
       end
 
       def top_cost_centers
         scoped.where(kind: "expense").where.not(cost_center: [nil, ""])
               .group(:cost_center)
-              .order(Arel.sql("SUM(financial_transactions.amount_cents) DESC"))
+              .order(Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS}) DESC"))
               .limit(@limit)
-              .pluck(:cost_center, Arel.sql("SUM(financial_transactions.amount_cents)"), Arel.sql("COUNT(financial_transactions.id)"))
+              .pluck(:cost_center, Arel.sql("SUM(#{FinancialTransaction::CASH_CENTS})"), Arel.sql("COUNT(financial_transactions.id)"))
               .map { |name, total, count| row(name, total, count) }
       end
 

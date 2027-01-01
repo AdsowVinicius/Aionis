@@ -80,7 +80,7 @@ class Workspaces::AlertsSummary
       alerts << alert(:critical, :overdue_payables,
         "Contas a pagar vencidas",
         "#{n} #{n == 1 ? "conta" : "contas"} com vencimento em atraso",
-        n, scope.sum(:amount_cents))
+        n, scope.sum(FinancialTransaction::OPEN_CENTS))
     end
 
     scope = open_receivables.where("due_on < ?", Date.current)
@@ -89,7 +89,7 @@ class Workspaces::AlertsSummary
       alerts << alert(:critical, :overdue_receivables,
         "Contas a receber vencidas",
         "#{n} #{n == 1 ? "conta" : "contas"} com recebimento em atraso",
-        n, scope.sum(:amount_cents))
+        n, scope.sum(FinancialTransaction::OPEN_CENTS))
     end
 
     n = @workspace.documents.where(status: "failed").count
@@ -102,8 +102,8 @@ class Workspaces::AlertsSummary
 
     # Mesmo saldo do painel: só o que de fato entrou ou saiu.
     cash    = @workspace.financial_transactions.cash
-    income  = cash.where(kind: "income").sum(:amount_cents)
-    expense = cash.where(kind: "expense").sum(:amount_cents)
+    income  = cash.where(kind: "income").sum(FinancialTransaction::CASH_CENTS)
+    expense = cash.where(kind: "expense").sum(FinancialTransaction::CASH_CENTS)
     balance = income - expense
     if balance < 0
       alerts << alert(:critical, :negative_balance,
@@ -128,7 +128,7 @@ class Workspaces::AlertsSummary
       alerts << alert(:warning, :payables_due_soon,
         "Contas a pagar vencem em breve",
         "#{n} #{n == 1 ? "conta vence" : "contas vencem"} nos próximos 3 dias",
-        n, scope.sum(:amount_cents))
+        n, scope.sum(FinancialTransaction::OPEN_CENTS))
     end
 
     scope = open_payables.where(due_on: 4.days.from_now.to_date..7.days.from_now.to_date)
@@ -137,7 +137,7 @@ class Workspaces::AlertsSummary
       alerts << alert(:warning, :payables_due_7days,
         "Contas a pagar em 4 a 7 dias",
         "#{n} #{n == 1 ? "conta vence" : "contas vencem"} em até 7 dias",
-        n, scope.sum(:amount_cents))
+        n, scope.sum(FinancialTransaction::OPEN_CENTS))
     end
 
     scope = open_receivables.where(due_on: Date.current..3.days.from_now.to_date)
@@ -146,7 +146,7 @@ class Workspaces::AlertsSummary
       alerts << alert(:warning, :receivables_due_soon,
         "Contas a receber vencem em breve",
         "#{n} #{n == 1 ? "conta vence" : "contas vencem"} nos próximos 3 dias",
-        n, scope.sum(:amount_cents))
+        n, scope.sum(FinancialTransaction::OPEN_CENTS))
     end
 
     n = active_transactions.where(status: "pending").count
@@ -181,7 +181,7 @@ class Workspaces::AlertsSummary
       alerts << alert(:info, :receivables_due_7days,
         "Contas a receber em 4 a 7 dias",
         "#{n} #{n == 1 ? "conta vence" : "contas vencem"} em até 7 dias",
-        n, scope.sum(:amount_cents))
+        n, scope.sum(FinancialTransaction::OPEN_CENTS))
     end
 
     realized = active_transactions.where(settlement_status: [nil, "settled"])

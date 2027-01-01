@@ -41,8 +41,8 @@ module Aionis
           counterparties_count: workspace.counterparties.count,
           overdue_payables_count:    workspace.financial_transactions.payables.overdue.count,
           overdue_receivables_count: workspace.financial_transactions.receivables.overdue.count,
-          upcoming_payables_cents:    workspace.financial_transactions.payables.upcoming.sum(:amount_cents).to_i,
-          upcoming_receivables_cents: workspace.financial_transactions.receivables.upcoming.sum(:amount_cents).to_i,
+          upcoming_payables_cents:    workspace.financial_transactions.payables.upcoming.sum(FinancialTransaction::OPEN_CENTS).to_i,
+          upcoming_receivables_cents: workspace.financial_transactions.receivables.upcoming.sum(FinancialTransaction::OPEN_CENTS).to_i,
           status_summary: workspace.financial_transactions.group(:status).count
         )
       end

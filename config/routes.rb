@@ -57,6 +57,7 @@ Rails.application.routes.draw do
       resources :agent_memories, only: [:index, :destroy]
       resources :reconciliations, only: [:index] do
         post :import, on: :collection
+        post :link, on: :collection
         member do
           patch :confirm
           patch :reject

@@ -13,6 +13,8 @@ module Aionis
         "reported_cbs_cents"              => "CBS (R$) - informado no documento",
         "reported_total_with_taxes_cents" => "Total com IBS/CBS (R$) - informado no documento"
       }.freeze
+      # Só quando há conta paga em parte ou por valor menor.
+      PAYMENT  = [ "Pago/recebido (R$)", "Diferença (R$)" ].freeze
       KINDS    = { "income" => "Receita", "expense" => "Despesa" }.freeze
       ORIGINS  = { "manual" => "Manual", "document" => "Documento", "import" => "Importação" }.freeze
       STATUSES = { "pending" => "Pendente", "classified" => "Classificado", "confirmed" => "Confirmado", "cancelled" => "Cancelado" }.freeze
@@ -20,14 +22,16 @@ module Aionis
       def self.call(transactions)
         transactions = transactions.to_a
         reported = REPORTED.select { |attr, _| transactions.any? { |t| t[attr] } }
+        partial  = transactions.any?(&:paid_cents)
         rows = transactions.map do |t|
           [ t.transacted_on&.strftime("%d/%m/%Y"), KINDS.fetch(t.kind, t.kind), t.description,
             money(t.amount_cents.to_i), STATUSES.fetch(t.status, t.status),
             t.category&.name, t.counterparty&.name || t.counterparty_name_snapshot,
             t.counterparty&.tax_id || t.counterparty_tax_id_snapshot, ORIGINS.fetch(t.origin, t.origin),
-            *reported.keys.map { |attr| money(t[attr]) } ]
+            *reported.keys.map { |attr| money(t[attr]) },
+            *([ money(t.paid_cents), (money(t.difference_cents) if t.difference_cents.positive?) ] if partial) ]
         end
-        "\uFEFF" + [ HEADER + reported.values, *rows ].map { |row| row.map { |v| cell(v) }.join(";") }.join("\r\n") + "\r\n"
+        "\uFEFF" + [ HEADER + reported.values + (partial ? PAYMENT : []), *rows ].map { |row| row.map { |v| cell(v) }.join(";") }.join("\r\n") + "\r\n"
       end
 
       # Vazio continua vazio: sem valor não vira "0,00".

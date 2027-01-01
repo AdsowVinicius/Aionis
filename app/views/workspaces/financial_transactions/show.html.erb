@@ -56,8 +56,14 @@
           <dd class="text-sm font-medium text-slate-800">
             <% if @transaction.settlement_open? %>
               <%= @transaction.income? ? "A receber" : "A pagar" %> até <%= @transaction.due_on&.strftime("%d/%m/%Y") %>
+              <% if @transaction.partially_paid? %>
+                · já <%= paid_word(@transaction) %> <%= format_brl(@transaction.paid_cents) %>, <%= settlement_note(@transaction) %>
+              <% end %>
             <% elsif @transaction.settlement_settled? %>
               Quitado<%= " em #{@transaction.settled_on.strftime('%d/%m/%Y')}" if @transaction.settled_on %>
+              <% if @transaction.difference_cents.positive? %>
+                · <%= paid_word(@transaction) %> <%= format_brl(@transaction.paid_cents) %>, <%= settlement_note(@transaction) %>
+              <% end %>
             <% else %>
               Conta cancelada
             <% end %>
