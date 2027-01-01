@@ -81,10 +81,14 @@ module Aionis
 
           # Só o código e a mensagem do erro: o corpo pode conter e-mail do pagador.
           Rails.logger.warn("[MercadoPago] #{req.method} #{uri.path} -> #{response.code} #{json['message'].to_s.first(120)}")
-          Result.error(provider: provider_key, message: "Mercado Pago respondeu #{response.code}")
+          message = "Mercado Pago respondeu #{response.code}"
+          return Result.pending(provider: provider_key, message: message) if response.code == "429" || response.code.start_with?("5")
+
+          Result.error(provider: provider_key, message: message)
         rescue => e
           Rails.logger.warn("[MercadoPago] #{e.class}: #{e.message.to_s.first(120)}")
-          Result.error(provider: provider_key, message: "Falha ao falar com o Mercado Pago")
+          # Rede ou resposta ilegível: passageiro, vale tentar de novo.
+          Result.pending(provider: provider_key, message: "Falha ao falar com o Mercado Pago")
         end
       end
     end

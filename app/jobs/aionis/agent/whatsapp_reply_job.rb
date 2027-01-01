@@ -9,9 +9,16 @@ module Aionis
     class WhatsappReplyJob < ApplicationJob
       queue_as :default
 
+      INTERRUPTED_REPLY =
+        "Não consegui terminar de responder sua última mensagem. Se era um lançamento, " \
+        "confira no app antes de enviar de novo."
+
       def perform(incoming_id)
         incoming = IncomingMessage.find_by(id: incoming_id)
         return unless incoming
+        # O agente pode registrar lançamento: roda no máximo uma vez por mensagem,
+        # mesmo que a fila repita a tarefa depois de um reinício.
+        return warn_interrupted(incoming) unless claim(incoming)
 
         reply = Conversation.call(
           workspace: incoming.workspace,
@@ -20,11 +27,23 @@ module Aionis
         )
 
         Aionis::Whatsapp::Responder.reply_custom(incoming: incoming, body: reply.text)
-        incoming.processed!
       rescue => e
         Rails.logger.error("[Agent::WhatsappReplyJob] #{e.class}: #{e.message}")
         Aionis::Whatsapp::Responder.reply(incoming: incoming, kind: :help) if incoming
-        incoming&.processed!
+      end
+
+      private
+
+      def claim(incoming)
+        IncomingMessage.where(id: incoming.id, status: "received")
+                       .update_all(status: "processed", updated_at: Time.current) == 1
+      end
+
+      def warn_interrupted(incoming)
+        return unless incoming.processed?
+        return if OutgoingMessage.exists?(incoming_message_id: incoming.id)
+
+        Aionis::Whatsapp::Responder.reply_custom(incoming: incoming, body: INTERRUPTED_REPLY)
       end
     end
   end

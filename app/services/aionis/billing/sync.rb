@@ -5,7 +5,20 @@ module Aionis
     # Única porta que libera acesso. Nunca confia no que chega na notificação ou
     # na URL de retorno: usa só o id e pergunta ao Mercado Pago.
     class Sync
+      # Mercado Pago fora do ar no meio de uma notificação: a tarefa repete.
+      Unavailable = Class.new(StandardError)
+
       class << self
+        # Dentro do bloco, falha passageira vira Unavailable em vez de ser ignorada.
+        # Fora dele (botão "Atualizar", rotina do timer) nada muda.
+        def raising_when_unavailable
+          previous = ActiveSupport::IsolatedExecutionState[:billing_raise]
+          ActiveSupport::IsolatedExecutionState[:billing_raise] = true
+          yield
+        ensure
+          ActiveSupport::IsolatedExecutionState[:billing_raise] = previous
+        end
+
         def subscription(preapproval_id)
           data = fetch(:fetch_subscription, preapproval_id) or return
           checkout = BillingCheckout.find_by_reference(data["external_reference"])
@@ -84,7 +97,9 @@ module Aionis
           return if id.blank?
 
           result = Aionis::Integrations.payments.public_send(method, id.to_s)
-          result.data if result.success?
+          return result.data if result.success?
+
+          raise Unavailable, result.message if result.pending? && ActiveSupport::IsolatedExecutionState[:billing_raise]
         end
 
         def activate_card(checkout, data)

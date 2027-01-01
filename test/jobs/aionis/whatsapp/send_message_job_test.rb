@@ -32,6 +32,7 @@ class Aionis::Whatsapp::SendMessageJobTest < ActiveSupport::TestCase
     assert @out.sent?
     assert_equal "OUT9", @out.provider_message_id
     assert_equal 1, @out.attempts
+    assert_nil @out.error
   end
 
   test "mensagem já enviada não é reenviada" do
@@ -95,6 +96,39 @@ class Aionis::Whatsapp::SendMessageJobTest < ActiveSupport::TestCase
     @out.reload
     assert @out.sent?, "status deveria ser sent"
     assert_equal "WAMID_REAL", @out.provider_message_id
+  end
+
+  class RaisingProvider
+    def initialize(error) = @error = error
+    def send_text(to:, body:, instance: nil, credentials: nil) = raise(@error)
+  end
+
+  test "sem conexão, a requisição nem saiu: tenta de novo" do
+    Aionis::Integrations.override(:whatsapp, RaisingProvider.new(Net::OpenTimeout))
+
+    assert_enqueued_with(job: Aionis::Whatsapp::SendMessageJob, args: [ @out.id ]) do
+      Aionis::Whatsapp::SendMessageJob.perform_now(@out.id)
+    end
+    assert @out.reload.pending?
+    refute_equal Aionis::Whatsapp::SendMessageJob::IN_FLIGHT, @out.error
+  end
+
+  test "resposta perdida depois do envio: não repete" do
+    Aionis::Integrations.override(:whatsapp, RaisingProvider.new(Net::ReadTimeout))
+
+    assert_no_enqueued_jobs { Aionis::Whatsapp::SendMessageJob.perform_now(@out.id) }
+    assert @out.reload.failed?
+  end
+
+  test "tarefa devolvida pela fila no meio do envio não reenvia" do
+    @out.update!(attempts: 1, error: Aionis::Whatsapp::SendMessageJob::IN_FLIGHT)
+    Aionis::Integrations.override(:whatsapp, OkProvider.new)
+
+    Aionis::Whatsapp::SendMessageJob.perform_now(@out.id)
+
+    assert @out.reload.failed?
+    assert_equal 1, @out.attempts
+    assert_nil @out.provider_message_id
   end
 
   private

@@ -1,0 +1,14 @@
+# Agendamentos do Solid Queue. Só em produção: em desenvolvimento nada roda
+# sozinho e nenhum serviço externo é chamado.
+# A cobrança NÃO está aqui: quem a sincroniza é o timer aionisfinance-billing do
+# servidor (bin/rails billing:sync).
+production:
+  service_check:
+    class: Aionis::ServiceCheckJob
+    schedule: every 30 minutes
+  daily_kpi_snapshots:
+    class: Aionis::Analytics::CaptureAllKpiSnapshotsJob
+    schedule: "30 0 * * * America/Sao_Paulo"
+  clear_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12
