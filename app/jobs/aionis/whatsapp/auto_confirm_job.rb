@@ -19,13 +19,13 @@ module Aionis
         @channel = @incoming.workspace_channel
 
         builder = Aionis::Documents::TransactionBuilder.new(document)
-        return reply(:low_confidence) if Aionis::Confidence.low?(builder.confidence)
+        return reply_unreadable if Aionis::Confidence.low?(builder.confidence)
 
         high    = Aionis::Confidence.high?(builder.confidence)
         outcome = builder.save_once(status: high ? "confirmed" : "pending")
         tx      = outcome.transaction
 
-        return reply(:low_confidence) if tx.nil?
+        return reply_unreadable if tx.nil?
         # Reprocessamento: o documento já gerou lançamento e o cliente já foi avisado.
         return if tx.persisted? && !outcome.created
         raise ActiveRecord::RecordInvalid, tx unless outcome.created
@@ -35,6 +35,12 @@ module Aionis
       end
 
       private
+
+      # A tarefa pode repetir (reinício da fila) e o documento pode ser relido: o
+      # aviso de leitura ruim sai uma vez só por mensagem.
+      def reply_unreadable
+        reply(:low_confidence) unless OutgoingMessage.exists?(incoming_message_id: @incoming.id)
+      end
 
       def reply(kind, transaction = nil)
         Aionis::Whatsapp::Responder.reply(incoming: @incoming, kind: kind, transaction: transaction)

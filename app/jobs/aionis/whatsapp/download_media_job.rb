@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "net/http"
+require "openssl"
 require "stringio"
 
 module Aionis
@@ -10,7 +12,9 @@ module Aionis
     class DownloadMediaJob < ApplicationJob
       queue_as :default
 
-      retry_on Aionis::Whatsapp::DeliveryError, attempts: 4, wait: :polynomially_longer do |job, error|
+      # Baixar é só leitura: qualquer falha de rede pode ser repetida.
+      retry_on Aionis::Whatsapp::DeliveryError, Timeout::Error, SocketError, SystemCallError,
+               EOFError, OpenSSL::SSL::SSLError, attempts: 4, wait: :polynomially_longer do |job, error|
         incoming = IncomingMessage.find_by(id: job.arguments.first)
         if incoming
           Aionis::Whatsapp::Responder.reply(incoming: incoming, kind: :cant_read)
@@ -22,6 +26,7 @@ module Aionis
       def perform(incoming_id)
         incoming = IncomingMessage.find_by(id: incoming_id)
         return unless incoming
+        return resume(incoming.document) if incoming.document
 
         @channel = incoming.workspace_channel
         audit(incoming, "Download de mídia iniciado")
@@ -44,16 +49,27 @@ module Aionis
           return
         end
 
-        document = build_document(incoming, result.data, content_type)
-        incoming.update!(document: document, mime_type: content_type,
-                         media_url: result.data["url"], status: "processed")
+        # Juntos: um reinício entre os dois deixaria um documento solto, e a
+        # repetição criaria outro.
+        document = incoming.transaction do
+          build_document(incoming, result.data, content_type).tap do |doc|
+            incoming.update!(document: doc, mime_type: content_type,
+                             media_url: result.data["url"], status: "processed")
+          end
+        end
+        ProcessDocumentJob.perform_later(document.id)
+
         mark_read(incoming)
         audit(incoming, "Download concluído — documento anexado", document: document)
-
-        ProcessDocumentJob.perform_later(document.id)
       end
 
       private
+
+      # Tarefa repetida: o arquivo já foi anexado. Outro documento viraria outro
+      # lançamento; só retoma a leitura se ela não chegou a começar.
+      def resume(document)
+        ProcessDocumentJob.perform_later(document.id) if document.pending?
+      end
 
       def media_descriptor(incoming)
         (incoming.payload["media"] || {}).merge(

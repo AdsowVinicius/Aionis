@@ -57,6 +57,26 @@ class Aionis::Agent::WhatsappReplyJobTest < ActiveSupport::TestCase
     assert_equal "processed", @incoming.reload.status
   end
 
+  test "tarefa repetida não roda o agente nem responde de novo" do
+    Aionis::Integrations.override(:ai, FakeAi.new)
+
+    assert_difference -> { OutgoingMessage.count }, 1 do
+      2.times { Aionis::Agent::WhatsappReplyJob.perform_now(@incoming.id) }
+    end
+    assert_equal 2, @workspace.agent_messages.for_channel("whatsapp").count
+  end
+
+  test "interrompida antes de responder: avisa uma vez, sem rodar o agente" do
+    Aionis::Integrations.override(:ai, FakeAi.new)
+    @incoming.processed!
+
+    assert_difference -> { OutgoingMessage.count }, 1 do
+      2.times { Aionis::Agent::WhatsappReplyJob.perform_now(@incoming.id) }
+    end
+    assert_equal Aionis::Agent::WhatsappReplyJob::INTERRUPTED_REPLY, OutgoingMessage.last.body
+    assert_empty @workspace.agent_messages
+  end
+
   # --- Roteamento no InboundProcessor ---------------------------------------
 
   class FakeWhatsapp
