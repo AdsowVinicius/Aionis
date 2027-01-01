@@ -63,6 +63,7 @@ module Workspaces
       @transaction = current_workspace.financial_transactions.new(transaction_params)
       @transaction.origin = "manual"
       classification = classify(@transaction)
+      link_counterparty_from_document
 
       saved = AuditLog.annotate(metadata: classification_metadata(@transaction)) do
         @transaction.save
@@ -74,6 +75,7 @@ module Workspaces
         redirect_to workspace_financial_transactions_path(current_workspace),
                     notice: "Lançamento criado com sucesso."
       else
+        @prefilled_counterparty_id = params[:prefilled_counterparty_id]
         load_form_data
         render :new, status: :unprocessable_entity
       end
@@ -177,22 +179,33 @@ module Workspaces
     def link_existing_counterparty(doc, tax_id_formatted)
       return if @transaction.counterparty_id.present?
 
-      digits = Aionis::TaxId.normalize(tax_id_formatted)
-      if digits.present?
-        cp = current_workspace.counterparties.find do |c|
-          Aionis::TaxId.normalize(c.tax_id) == digits
-        end
-        @transaction.counterparty = cp if cp
-      end
-
       # Fallback: fornecedor já associado ao documento
-      @transaction.counterparty ||= doc.counterparty
+      @transaction.counterparty =
+        Aionis::Documents::CounterpartyLink.find_by_tax_id(current_workspace, tax_id_formatted) || doc.counterparty
+      @prefilled_counterparty_id = @transaction.counterparty_id
+    end
+
+    # "Editar antes de criar": o mesmo vínculo da confirmação na tela. Cadastro
+    # que veio marcado e o usuário tirou continua de fora.
+    def link_counterparty_from_document
+      return unless @transaction.document_id && @transaction.valid?
+      return if @transaction.counterparty_id.blank? && params[:prefilled_counterparty_id].present?
+
+      Aionis::Documents::CounterpartyLink.new(@transaction, @transaction.document.latest_extraction).call
+    end
+
+    def will_register_counterparty?
+      return false unless @transaction.new_record?
+
+      doc = current_workspace.documents.find_by(id: @transaction.document_id)
+      doc.present? && Aionis::Documents::CounterpartyLink.new(@transaction, doc.latest_extraction).creatable?
     end
 
     def load_form_data
       @categories     = Category.for_workspace(current_workspace).order(:name)
       @counterparties = current_workspace.counterparties.order(:name)
       @documents      = current_workspace.documents.with_attached_file.order(created_at: :desc)
+      @will_register_counterparty = will_register_counterparty?
     end
 
     # Sugestão do motor de classificação para exibir no formulário de novo

@@ -70,6 +70,7 @@
   <%= f.hidden_field :counterparty_name_snapshot %>
   <%= f.hidden_field :counterparty_tax_id_snapshot %>
   <%= f.hidden_field :counterparty_tax_id_status %>
+  <%= hidden_field_tag :prefilled_counterparty_id, @prefilled_counterparty_id if @prefilled_counterparty_id.present? %>
 
   <%# Dimensões de classificação (motor interno) — persistidas junto ao lançamento %>
   <%= f.hidden_field :cost_type %>
@@ -183,7 +184,11 @@
       <% if @transaction.counterparty_name_snapshot.present? && @transaction.counterparty_id.blank? %>
         <p class="text-xs text-amber-600 mt-1">
           Documento indica: <strong><%= @transaction.counterparty_name_snapshot %></strong><%= " (#{@transaction.counterparty_tax_id_snapshot})" if @transaction.counterparty_tax_id_snapshot.present? %>.
-          Nenhum fornecedor cadastrado corresponde — selecione um acima ou salve assim mesmo.
+          <% if @will_register_counterparty %>
+            Vamos cadastrar ao salvar, a menos que você selecione outro acima.
+          <% else %>
+            Nenhum fornecedor cadastrado corresponde — selecione um acima ou salve assim mesmo.
+          <% end %>
         </p>
       <% end %>
     </div>

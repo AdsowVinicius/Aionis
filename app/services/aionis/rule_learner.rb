@@ -90,13 +90,20 @@ module Aionis
     # --- Escolha da estratégia ---
 
     def build_strategy
-      if transaction.counterparty_id.present?
+      if transaction.counterparty_id.present? && !number_read_from_document?
         { type: :counterparty, counterparty_id: transaction.counterparty_id }
       elsif tax_digits.present?
         { type: :tax_id, tax_id: tax_digits }
       elsif (kws = derived_keywords).present?
         { type: :keywords, keywords: kws }
       end
+    end
+
+    # Nota lida e cadastro do mesmo número: a regra vai pelo número, porque a
+    # leitura classifica antes de vincular o cadastro.
+    def number_read_from_document?
+      read = Aionis::TaxId.normalize(transaction.counterparty_tax_id_snapshot)
+      read.present? && read == tax_digits
     end
 
     def tax_digits
