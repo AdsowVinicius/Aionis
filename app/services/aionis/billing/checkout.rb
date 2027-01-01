@@ -45,11 +45,14 @@ module Aionis
                                               auto_recurring: { transaction_amount: reais, currency_id: "BRL" })
         return fail_with("Não foi possível trocar o plano agora. Tente de novo.") unless result.success?
 
-        if @subscription.paid_period? && @plan != @subscription.plan
-          @subscription.update!(next_plan: @plan, next_plan_at: @subscription.ends_at, price_cents: @amount)
-          Outcome.new(notice: "Plano alterado. O #{@plan.name} começa em #{I18n.l(@subscription.ends_at.to_date)}.")
+        if @subscription.paid_period? && @plan.monthly_price_cents < @subscription.plan.monthly_price_cents
+          starts = @subscription.next_plan_at || @subscription.ends_at
+          @subscription.update!(next_plan: @plan, next_plan_at: starts, price_cents: @amount)
+          Outcome.new(notice: "Plano alterado. O #{@plan.name} começa em #{I18n.l(starts.to_date)}.")
         else
-          @subscription.update!(plan: @plan, next_plan: nil, next_plan_at: nil, price_cents: @amount)
+          # Desfazer a troca converte o tempo já pago no plano menor.
+          ends_at = @subscription.paid_period? ? Billing.free_until(@subscription, @plan) : @subscription.ends_at
+          @subscription.update!(plan: @plan, next_plan: nil, next_plan_at: nil, price_cents: @amount, ends_at: ends_at)
           Outcome.new(notice: "Plano alterado para #{@plan.name}.")
         end
       end

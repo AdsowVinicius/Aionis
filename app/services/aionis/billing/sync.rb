@@ -98,7 +98,7 @@ module Aionis
             free = Billing.free_until(sub, checkout.plan)
             ends_at = free&.future? ? free : (sub.ends_at || Time.current)
             if sub.paid_period? && checkout.plan.monthly_price_cents < sub.plan.monthly_price_cents
-              sub.assign_attributes(next_plan: checkout.plan, next_plan_at: sub.ends_at)
+              sub.assign_attributes(next_plan: checkout.plan, next_plan_at: sub.next_plan_at || sub.ends_at)
             else
               sub.assign_attributes(plan: checkout.plan, next_plan: nil, next_plan_at: nil)
             end
@@ -176,8 +176,7 @@ module Aionis
             if sub.paid_period? && plan.monthly_price_cents < sub.plan.monthly_price_cents
               # Plano menor: começa quando acabar o que já foi pago.
               base = sub.ends_at
-              sub.assign_attributes(next_plan_at: base) unless sub.next_plan == plan
-              sub.next_plan = plan
+              sub.assign_attributes(next_plan: plan, next_plan_at: sub.next_plan_at || base)
             else
               # Vale agora; o que já foi pago (ou o teste) conta antes do novo mês.
               base = [ Billing.free_until(sub, plan, paid_at), paid_at ].compact.max
@@ -203,6 +202,10 @@ module Aionis
             next unless payment.reload.approved?
 
             payment.refunded!
+            if sub.next_plan && sub.next_plan_at && payment.plan == sub.plan
+              sub.next_plan_at = [ sub.next_plan_at - 1.month, Time.current ].max
+              sub.settle_plan
+            end
             sub.ends_at = [ sub.ends_at - 1.month, Time.current ].max
             sub.status = "canceled"
             sub.canceled_at = Time.current
@@ -225,7 +228,7 @@ module Aionis
         def end_founder_price(sub)
           return unless sub.card? && sub.founder_until && sub.ends_at && sub.ends_at >= sub.founder_until - 1.day
 
-          full = sub.effective_plan.monthly_price_cents
+          full = (sub.next_plan || sub.plan).monthly_price_cents
           return if sub.price_cents.to_i >= full
 
           result = Aionis::Integrations.payments.update_subscription(

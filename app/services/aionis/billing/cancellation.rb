@@ -10,7 +10,8 @@ module Aionis
           return false unless result.success?
         end
 
-        subscription.update!(status: "canceled", canceled_at: Time.current, next_plan: nil, next_plan_at: nil)
+        # A troca agendada fica: o fim do período foi pago pelo preço do plano menor.
+        subscription.update!(status: "canceled", canceled_at: Time.current)
         AuditLog.log(action: "update", origin: "user", workspace: subscription.workspace,
                      reason: "Assinatura cancelada pelo cliente")
         true

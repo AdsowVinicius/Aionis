@@ -171,6 +171,47 @@ class Aionis::BillingTest < ActiveSupport::TestCase
     travel_to(mei_until + 1.day) { assert_equal "cpf", subscription.effective_plan.slug }
   end
 
+  # Paga um mês de MEI e agenda o CPF para depois dele.
+  def mei_then_cpf_by_pix!
+    Aionis::Billing::Trial.ensure!(@workspace) # teste já vencido na hora da compra
+    travel 20.days
+    pay_pix!(@mei, payment_id: "901")
+    mei_until = subscription.ends_at
+    pay_pix!(@cpf, payment_id: "902")
+    mei_until
+  end
+
+  test "cancelar não transforma o mês pago como CPF em mês de MEI" do
+    mei_until = mei_then_cpf_by_pix!
+
+    assert Aionis::Billing::Cancellation.call(subscription)
+
+    travel_to(mei_until + 1.day) do
+      assert access.active?
+      assert_equal "cpf", subscription.effective_plan.slug
+    end
+  end
+
+  test "comprar o CPF de novo no cartão não adia o fim do MEI" do
+    mei_until = mei_then_cpf_by_pix!
+
+    subscribe_card!(@cpf)
+    assert_in_delta mei_until, subscription.next_plan_at, 1
+
+    checkout!(@workspace, @cpf, "card")
+    assert_in_delta mei_until, subscription.next_plan_at, 1
+  end
+
+  test "devolver o mês de MEI passa para o plano menor na hora" do
+    mei_then_cpf_by_pix!
+    mei_checkout = @workspace.billing_checkouts.find_by!(plan: @mei)
+    @mp.pay!(mei_checkout.reference, payment_id: "901", amount: 49.9, status: "refunded")
+
+    Aionis::Billing::Sync.payment("901")
+
+    assert_equal "cpf", subscription.effective_plan.slug
+  end
+
   test "trocar o plano no cartão muda só o valor quando é para baixo" do
     _, checkout = subscribe_card!
 
