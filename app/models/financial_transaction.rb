@@ -55,6 +55,7 @@ class FinancialTransaction < ApplicationRecord
   validate :category_allowed_for_workspace,    if: -> { category_id.present? }
 
   before_save :copy_reported_taxes, if: :will_save_change_to_document_id?
+  after_save :close_document_review, if: -> { confirmed? && (saved_change_to_status? || saved_change_to_document_id?) }
 
   # Dinheiro que de fato entrou ou saiu: não cancelado, sem conta em aberto e,
   # se veio da leitura de um documento, já confirmado.
@@ -129,6 +130,14 @@ class FinancialTransaction < ApplicationRecord
   end
 
   private
+
+  # Conferido e confirmado: o documento deixa de aparecer como pendente.
+  def close_document_review
+    return unless document_id
+
+    Document.where(id: document_id, workspace_id: workspace_id, status: "review")
+            .update_all(status: "processed", updated_at: Time.current)
+  end
 
   # Os valores acompanham o vínculo com o documento. Só um lançamento por
   # documento os leva, para parcelas não contarem o mesmo imposto duas vezes.

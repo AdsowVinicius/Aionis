@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_200000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -636,9 +636,9 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_200000) do
     t.datetime "trial_started_at"
     t.datetime "terms_accepted_at"
     t.string "terms_version"
-    t.boolean "admin", default: false, null: false
     t.integer "failed_attempts", default: 0, null: false
     t.datetime "locked_at"
+    t.boolean "admin", default: false, null: false
     t.datetime "guide_seen_at"
     t.datetime "first_steps_hidden_at"
     t.index ["email"], name: "index_users_on_email", unique: true

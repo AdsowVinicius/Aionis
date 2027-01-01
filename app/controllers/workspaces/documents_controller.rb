@@ -114,6 +114,7 @@ module Workspaces
       @document.status = "pending"
 
       if @document.save
+        ProcessDocumentJob.perform_later(@document.id) # enviou, já começa a ler
         redirect_to workspace_document_path(current_workspace, @document),
                     notice: "Documento enviado com sucesso."
       else

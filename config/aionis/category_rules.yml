@@ -18,7 +18,7 @@ impostos:
   name: "Impostos e tributos"
   priority: 90
   kind: "expense"
-  keywords: "imposto, das, darf, gps, inss, iss, icms, simples nacional, tributo, guia de recolhimento, fgts"
+  keywords: "imposto, das mei, das do mei, das simples, das mensal, guia das, boleto das, pagamento das, pgmei, pgdas, documento de arrecadacao, darf, gps, inss, iss, icms, simples nacional, tributo, guia de recolhimento, fgts"
   category: "Impostos"
   recurrence: "recurring"
   confidence: 80
@@ -27,7 +27,7 @@ energia:
   name: "Energia elétrica"
   priority: 80
   kind: "expense"
-  keywords: "energia, conta de luz, cemig, enel, cpfl, light, copel, celesc, energisa, eletropaulo, neoenergia, equatorial"
+  keywords: "energia, conta de luz, cemig, enel, cpfl, light s.a, light servicos, copel, celesc, energisa, eletropaulo, neoenergia, equatorial"
   category: "Energia"
   recurrence: "recurring"
   confidence: 80
@@ -45,7 +45,7 @@ internet:
   name: "Internet e telecomunicações"
   priority: 80
   kind: "expense"
-  keywords: "internet, banda larga, telefon, vivo, claro, tim, oi fibra, net virtua, telecom"
+  keywords: "internet, banda larga, telefon, vivo, claro, tim, telefone, telefonia, oi fibra, net virtua, telecom"
   category: "Internet"
   recurrence: "recurring"
   confidence: 78
@@ -72,7 +72,7 @@ tarifas_bancarias:
   name: "Tarifas bancárias"
   priority: 75
   kind: "expense"
-  keywords: "tarifa, taxa bancaria, manutencao de conta, ted, doc, iof, pacote de servicos, anuidade"
+  keywords: "tarifa, taxa bancaria, manutencao de conta, ted, iof, pacote de servicos, anuidade"
   category: "Tarifas bancárias"
   recurrence: "recurring"
   confidence: 75
@@ -108,7 +108,7 @@ materiais:
   name: "Materiais e suprimentos"
   priority: 65
   kind: "expense"
-  keywords: "material, papelaria, ferragem, materiais de construcao, suprimentos, insumo"
+  keywords: "material, papelaria, ferragem, materiais de construcao, materiais, ferragens, suprimentos, insumo"
   category: "Materiais"
   recurrence: "occasional"
   confidence: 68

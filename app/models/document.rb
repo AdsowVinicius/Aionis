@@ -42,6 +42,12 @@ class Document < ApplicationRecord
   end
   validate :acceptable_file
 
+
+  # Leitura em andamento (ou na fila logo após o envio).
+  def reading?
+    (processing? && updated_at > 10.minutes.ago) || (pending? && created_at > 1.minute.ago)
+  end
+
   private
 
   def acceptable_file

@@ -184,3 +184,38 @@ class Aionis::EntradasSuspeitasTest < ActiveSupport::TestCase
     assert_equal first.iso8601, suggestion["due_on"]
   end
 end
+
+class Aionis::UsoRealTest < ActiveSupport::TestCase
+  setup do
+    @user = User.create!(name: "U", email: "uso_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
+    @workspace = Workspace.create!(name: "WS", kind: "mei", owner: @user)
+  end
+
+  test "palavra-chave só casa como palavra inteira" do
+    rule = CategoryRule.new(name: "Impostos", keywords: "iss, tim, das mei")
+    context = ->(text) { Aionis::ClassificationEngine::Context.new(workspace: @workspace, description: text) }
+
+    assert_not rule.matches?(context.("Data de emissão 01/01, último item"))
+    assert rule.matches?(context.("Guia de ISS"))
+    assert rule.matches?(context.("DAS MEI janeiro"))
+  end
+
+  test "confirmar o lançamento tira o documento da revisão" do
+    document = @workspace.documents.create!(source: "web", status: "review",
+      file: { io: File.open(Rails.root.join("test/fixtures/files/sample.png")), filename: "a.png", content_type: "image/png" })
+
+    @workspace.financial_transactions.create!(kind: "expense", description: "x", amount_cents: 100,
+      origin: "document", status: "confirmed", document: document)
+
+    assert document.reload.processed?
+  end
+
+  test "top fornecedores usa o nome lido da nota quando não há cadastro" do
+    @workspace.financial_transactions.create!(kind: "expense", description: "x", amount_cents: 500,
+      origin: "manual", status: "confirmed", transacted_on: Date.current, counterparty_name_snapshot: "Posto Exemplo")
+
+    names = Aionis::Analytics::Rankings.new(@workspace).top_counterparties.map { |r| r[:name] }
+
+    assert_equal [ "Posto Exemplo" ], names
+  end
+end

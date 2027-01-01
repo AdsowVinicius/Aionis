@@ -51,11 +51,6 @@
           <% end %>
         </div>
       </div>
-      <% if extraction.processor_name.present? %>
-        <span class="text-xs text-slate-400 text-right">
-          <%= extraction.processor_name %><% if extraction.processor_version.present? %> v<%= extraction.processor_version %><% end %>
-        </span>
-      <% end %>
     </div>
 
     <% if tier_label == "Baixa" %>

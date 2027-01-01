@@ -85,7 +85,6 @@
                   class: "text-teal-600 hover:text-teal-700 hover:underline" %>
           <% elsif @transaction.counterparty_name_snapshot.present? %>
             <span class="text-slate-600"><%= @transaction.counterparty_name_snapshot %></span>
-            <span class="text-xs text-slate-400 ml-1">(registro excluído)</span>
           <% else %>
             <span class="text-slate-400 italic">Nenhum fornecedor/cliente vinculado</span>
           <% end %>

@@ -118,7 +118,8 @@ class CategoryRule < ApplicationRecord
   def keywords_match?(context)
     text = self.class.normalize(match_text(context))
     return false if text.blank?
-    keyword_list.any? { |kw| text.include?(kw) }
+    # Palavra inteira: "das" não pode casar em "lojadas", nem "iss" em "emissão".
+    keyword_list.any? { |kw| text.match?(/(?<![a-z0-9])#{Regexp.escape(kw)}(?:s|es)?(?![a-z0-9])/) }
   end
 
   # Casa palavras-chave na descrição E em texto extra opcional (ex.: OCR bruto),

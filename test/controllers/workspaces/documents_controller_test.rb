@@ -256,3 +256,42 @@ class Workspaces::DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 end
+
+class Workspaces::DocumentsAutoReadTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  setup do
+    user = User.create!(name: "A", email: "auto_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
+    @workspace = Workspace.create!(name: "WS", kind: "mei", owner: user)
+    sign_in user
+  end
+
+  test "enviar já começa a leitura e a página avisa" do
+    assert_enqueued_with(job: ProcessDocumentJob) do
+      post workspace_documents_path(@workspace), params: { document: { file: fixture_file_upload("sample.png", "image/png") } }
+    end
+
+    follow_redirect!
+    assert_select "[data-controller=refresh]"
+  end
+end
+
+class Workspaces::DocumentsReadAgainTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  setup do
+    user = User.create!(name: "A", email: "again_#{SecureRandom.hex(4)}@t.test", password: "senha1234")
+    @workspace = Workspace.create!(name: "WS", kind: "mei", owner: user)
+    sign_in user
+  end
+
+  test "documento já lido oferece ler de novo, não processar" do
+    document = @workspace.documents.create!(source: "web", status: "review",
+      file: { io: File.open(Rails.root.join("test/fixtures/files/sample.png")), filename: "a.png", content_type: "image/png" })
+    document.document_extractions.create!(workspace: @workspace, status: "needs_review", confidence_score: 70)
+
+    get workspace_document_path(@workspace, document)
+
+    assert_select "form[action=?] button", trigger_workspace_document_path(@workspace, document), text: /Ler de novo/
+  end
+end

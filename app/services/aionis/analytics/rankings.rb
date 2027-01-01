@@ -26,12 +26,15 @@ module Aionis
       end
 
       def top_counterparties
-        scoped.where(kind: "expense").where.not(counterparty_id: nil)
-              .joins(:counterparty)
-              .group("counterparties.id", "counterparties.name")
+        # Sem cadastro de fornecedor, vale o nome lido da nota.
+        name = Arel.sql("COALESCE(counterparties.name, NULLIF(financial_transactions.counterparty_name_snapshot, ''))")
+        scoped.where(kind: "expense")
+              .left_joins(:counterparty)
+              .where("COALESCE(counterparties.name, NULLIF(financial_transactions.counterparty_name_snapshot, '')) IS NOT NULL")
+              .group(name)
               .order(Arel.sql("SUM(financial_transactions.amount_cents) DESC"))
               .limit(@limit)
-              .pluck("counterparties.name", Arel.sql("SUM(financial_transactions.amount_cents)"), Arel.sql("COUNT(financial_transactions.id)"))
+              .pluck(name, Arel.sql("SUM(financial_transactions.amount_cents)"), Arel.sql("COUNT(financial_transactions.id)"))
               .map { |name, total, count| row(name, total, count) }
       end
 
