@@ -39,6 +39,7 @@
     <%# Telas existentes fora do Figma — mantidas acessíveis %>
     <div class="text-[10px] uppercase tracking-wider text-white/40 px-3 mt-5 mb-2">Mais</div>
     <% {
+      "Como usar"      => workspace_guide_path(current_workspace),
       "Alertas"        => workspace_alerts_path(current_workspace),
       "Fornecedores"   => workspace_counterparties_path(current_workspace),
       "Categorias"     => workspace_categories_path(current_workspace),

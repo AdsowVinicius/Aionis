@@ -68,6 +68,11 @@ Rails.application.routes.draw do
         post :reconnect, on: :member
       end
       resource :settings,    only: :show
+      # "Como usar": tutorial de primeiros passos.
+      resource :guide, only: :show, path: "guia", controller: "guide" do
+        patch :seen
+        patch :hide_checklist
+      end
       resource :data_export, only: :show # "Baixar meus dados" (LGPD)
       resource :billing,     only: :show, controller: "billing" do
         post :checkout

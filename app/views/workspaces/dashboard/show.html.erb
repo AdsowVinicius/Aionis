@@ -11,6 +11,9 @@
   </div>
 <% end %>
 
+<%= render "workspaces/guide/first_steps" unless current_user.first_steps_hidden_at %>
+<%= render "workspaces/guide/tour" unless current_user.guide_seen_at %>
+
 <% if @dashboard.empty? %>
   <%= render "empty_state" %>
 <% else %>

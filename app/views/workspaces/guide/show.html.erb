@@ -1,0 +1,23 @@
+<% content_for :title, "Como usar — #{current_workspace.name}" %>
+<% content_for :page_title, "Como usar" %>
+
+<div class="mx-auto max-w-3xl space-y-4">
+  <p class="text-sm text-mist">
+    O caminho mais curto: envie uma nota, confira o que foi lido e veja o painel se preencher.
+  </p>
+
+  <% guide_sections(current_workspace).each_with_index do |section, index| %>
+    <section class="bg-white rounded-2xl border border-border p-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="w-7 h-7 rounded-full bg-teal/10 text-teal text-sm font-semibold flex items-center justify-center"><%= index + 1 %></span>
+        <h2 class="font-display font-semibold text-ink"><%= section.title %></h2>
+        <% if section.service && !service_live?(section.service) %>
+          <span class="text-xs rounded-full bg-amber-100 text-amber-800 px-2 py-0.5">em ativação</span>
+        <% end %>
+      </div>
+      <p class="mt-2 text-sm text-ink"><strong>Para que serve:</strong> <%= section.purpose %></p>
+      <p class="mt-1 text-sm text-mist"><strong>Como usar:</strong> <%= section.how %></p>
+      <%= link_to "Abrir #{section.menu}", section.path, class: "mt-3 inline-block text-sm font-semibold text-teal hover:underline" %>
+    </section>
+  <% end %>
+</div>

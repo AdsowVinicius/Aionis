@@ -1,0 +1,24 @@
+<% steps = first_steps(current_workspace) %>
+<% done = steps.count { |_, ok, _| ok } %>
+<% if done < steps.size %>
+  <section class="mb-6 rounded-2xl border border-border bg-white p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-display font-semibold text-ink">Primeiros passos <span class="text-sm font-normal text-mist"><%= done %> de <%= steps.size %></span></h2>
+      <div class="flex items-center gap-3 text-sm">
+        <%= link_to "Como usar", workspace_guide_path(current_workspace), class: "font-semibold text-teal hover:underline" %>
+        <%= button_to "Ocultar", hide_checklist_workspace_guide_path(current_workspace), method: :patch,
+              class: "bg-transparent text-mist cursor-pointer hover:underline" %>
+      </div>
+    </div>
+    <ul class="mt-3 grid sm:grid-cols-2 gap-2">
+      <% steps.each do |label, ok, path| %>
+        <li>
+          <%= link_to path, class: "flex items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm hover:bg-cream" do %>
+            <span class="w-5 h-5 shrink-0 rounded-full border flex items-center justify-center text-xs <%= ok ? "bg-teal border-teal text-white" : "border-border" %>"><%= "✓" if ok %></span>
+            <span class="<%= ok ? "line-through text-mist" : "text-ink" %>"><%= label %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
