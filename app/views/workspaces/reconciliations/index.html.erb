@@ -8,9 +8,15 @@
     <p class="text-slate-500 text-sm mt-0.5 hidden sm:block">Revise as correspondências entre suas transações bancárias e os lançamentos do Aionis.</p>
   </div>
 
+  <%= render "import" %>
+
+  <% if @can_connect || @connections.any? %>
+    <%= render "connections" %>
+  <% end %>
+
   <%# Filtros por status %>
   <div class="flex flex-wrap gap-2 mb-4">
-    <% [["suggested", "Sugeridas"], ["confirmed", "Confirmadas"], ["rejected", "Rejeitadas"]].each do |value, label| %>
+    <% [["suggested", "Sugeridas"], ["confirmed", "Confirmadas"], ["rejected", "Rejeitadas"], ["unmatched", "Sem lançamento"]].each do |value, label| %>
       <%= link_to workspace_reconciliations_path(current_workspace, status: value),
             class: "px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors #{@status == value ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}" do %>
         <%= label %>
@@ -19,7 +25,9 @@
     <% end %>
   </div>
 
-  <% if @matches.empty? %>
+  <% if @status == "unmatched" %>
+    <%= render "unmatched" %>
+  <% elsif @matches.empty? %>
     <div class="bg-white rounded-xl border border-slate-200 p-8 md:p-12 text-center">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-12 h-12 text-slate-300 mx-auto mb-4">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -27,7 +35,7 @@
       <h3 class="text-base font-semibold text-slate-700 mb-1">Nada por aqui</h3>
       <p class="text-sm text-slate-500">
         <% if @status == "suggested" %>
-          Nenhuma sugestão de conciliação no momento. Conecte uma conta via Open Finance para sincronizar transações.
+          Nenhuma sugestão de conciliação no momento. Importe um extrato OFX para comparar o banco com os seus lançamentos.
         <% else %>
           Nenhuma conciliação <%= @status == "confirmed" ? "confirmada" : "rejeitada" %> ainda.
         <% end %>

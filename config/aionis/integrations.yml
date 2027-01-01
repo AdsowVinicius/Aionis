@@ -59,7 +59,12 @@ default: &default
       client_secret: "<%= ENV['PLUGGY_CLIENT_SECRET'] %>"
       base_url:      "<%= ENV['PLUGGY_BASE_URL'] %>"
       connect_url:   "<%= ENV['PLUGGY_CONNECT_URL'] %>"
+      widget_url:    "<%= ENV['PLUGGY_WIDGET_URL'] %>"
+      sandbox:       "<%= ENV['PLUGGY_SANDBOX'] %>"
       timeout:       "<%= ENV.fetch('PLUGGY_TIMEOUT', '20') %>"
+      # Autenticação do webhook (pelo menos um dos dois). Ver docs/OPEN_FINANCE.md.
+      webhook_secret:         "<%= ENV['PLUGGY_WEBHOOK_SECRET'] %>"
+      webhook_signing_secret: "<%= ENV['PLUGGY_WEBHOOK_SIGNING_SECRET'] %>"
 
   ocr:
     # Ative com OCR_PROVIDER=tesseract (requer python3 + opencv + pytesseract +

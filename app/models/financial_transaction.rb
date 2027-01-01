@@ -6,6 +6,12 @@ class FinancialTransaction < ApplicationRecord
   belongs_to :counterparty, optional: true
   belongs_to :category,     optional: true
 
+  # Conciliação bancária: apagar o lançamento devolve a movimentação do banco
+  # para "sem lançamento".
+  has_many :reconciliation_matches, dependent: :delete_all
+  has_many :bank_transactions, dependent: nil
+  before_destroy { bank_transactions.update_all(financial_transaction_id: nil, reconciliation_status: "pending") }
+
   enum :kind,   { income: "income", expense: "expense" }
   enum :origin, { manual: "manual", document: "document", import: "import" }
   enum :status, {

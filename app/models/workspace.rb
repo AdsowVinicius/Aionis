@@ -44,6 +44,8 @@ class Workspace < ApplicationRecord
   after_create :add_owner_as_member
   # prepend: roda antes de as compras e a assinatura serem apagadas.
   before_destroy :stop_billing, prepend: true
+  # Nenhum banco pode seguir compartilhando dados de um espaço apagado.
+  before_destroy :disconnect_banks, prepend: true
   # LGPD (Política de Privacidade §9): a auditoria vive enquanto os dados vivem.
   after_destroy { AuditLog.where(workspace_id: id).delete_all }
 
@@ -158,6 +160,13 @@ class Workspace < ApplicationRecord
     return if Aionis::Billing::Teardown.call(self)
 
     errors.add(:base, "Não foi possível cancelar a cobrança no Mercado Pago. Tente de novo em alguns minutos.")
+    throw :abort
+  end
+
+  def disconnect_banks
+    return if Aionis::OpenFinance::Enforcer.disconnect_all(self)
+
+    errors.add(:base, "Não foi possível desconectar os bancos agora. Tente de novo em alguns minutos.")
     throw :abort
   end
 

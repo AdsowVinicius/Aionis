@@ -19,6 +19,7 @@ module Aionis
           financial_transaction: @match.financial_transaction
         )
         audit("Conciliação confirmada pelo usuário")
+        Reconciler.release_competing(@match)
         @match
       end
 

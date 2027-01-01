@@ -21,6 +21,17 @@ module Aionis
 
       def self.call(bank_transaction) = new(bank_transaction).call
 
+      # Confirmado um par, as outras sugestões com a mesma movimentação ou o mesmo
+      # lançamento deixam de valer; as movimentações liberadas procuram outro.
+      def self.release_competing(match)
+        others = ReconciliationMatch.suggested.where(workspace_id: match.workspace_id).where.not(id: match.id)
+        others = others.where(bank_transaction_id: match.bank_transaction_id)
+                       .or(others.where(financial_transaction_id: match.financial_transaction_id))
+        freed = others.map(&:bank_transaction_id).uniq - [ match.bank_transaction_id ]
+        others.delete_all
+        BankTransaction.where(id: freed, workspace_id: match.workspace_id).find_each { |bt| call(bt) }
+      end
+
       def initialize(bank_transaction)
         @bt        = bank_transaction
         @workspace = bank_transaction.workspace
@@ -28,6 +39,8 @@ module Aionis
 
       def call
         return if @bt.matched? || @bt.ignored?
+        # No cartão, crédito é pagamento da fatura ou estorno, não receita.
+        return if @bt.direction == "credit" && @bt.bank_account.credit_card?
 
         ft, score, reasons = best_candidate
         return if ft.nil? || score < SUGGEST_MIN
@@ -50,6 +63,8 @@ module Aionis
         scope = @workspace.financial_transactions
                           .where(kind: @bt.financial_kind, amount_cents: @bt.amount_cents)
                           .where.not(id: confirmed_ft_ids)
+                          .where.not(id: @bt.reconciliation_matches.rejected.select(:financial_transaction_id))
+                          .where.not(status: "cancelled")
         if @bt.posted_on
           scope = scope.where(transacted_on: (@bt.posted_on - DATE_WINDOW)..(@bt.posted_on + DATE_WINDOW))
         end
@@ -114,6 +129,7 @@ module Aionis
         if status == "confirmed"
           @bt.update!(reconciliation_status: "matched", financial_transaction: ft)
           audit(match, ft)
+          self.class.release_competing(match)
         end
 
         match

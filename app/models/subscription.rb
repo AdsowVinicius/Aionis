@@ -18,6 +18,10 @@ class Subscription < ApplicationRecord
 
   validates :status, presence: true
 
+  # Cancelou ou trocou de plano: confere se as conexões bancárias podem continuar.
+  after_commit :review_bank_connections, on: [ :create, :update ],
+               if: -> { (previous_changes.keys & %w[status plan_id next_plan_id next_plan_at ends_at]).any? }
+
   def active_or_trial?
     trial? || active?
   end
@@ -66,4 +70,12 @@ class Subscription < ApplicationRecord
   def paid_period? = ends_at.present? && ends_at.future? && billing_payments.approved.exists?
 
   def card? = billing_method == "card" && mp_preapproval_id.present?
+
+  private
+
+  def review_bank_connections
+    return unless Consent.connected.where(workspace_id: workspace_id).exists?
+
+    Aionis::OpenFinance::EnforcePlanJob.perform_later(workspace_id)
+  end
 end

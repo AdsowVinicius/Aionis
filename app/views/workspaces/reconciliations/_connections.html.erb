@@ -1,0 +1,77 @@
+<% status_labels = {
+     "pending" => [ "Conectando", "bg-slate-100 text-slate-600", nil ],
+     "active" => [ "Atualizando", "bg-teal-50 text-teal-700", nil ],
+     "waiting_user" => [ "Precisa de você", "bg-amber-50 text-amber-700",
+                         "O banco pediu um código ou uma aprovação no aplicativo." ],
+     "login_error" => [ "Acesso recusado", "bg-red-50 text-red-700",
+                        "O banco recusou o acesso. Reconecte para continuar atualizando." ],
+     "expired" => [ "Autorização vencida", "bg-red-50 text-red-700",
+                    "A autorização no banco venceu. Reconecte para continuar atualizando." ],
+     "consent_revoked" => [ "Cancelado no banco", "bg-red-50 text-red-700",
+                            "O compartilhamento foi cancelado no banco. Reconecte ou desconecte." ]
+   } %>
+
+<section class="bg-white rounded-xl border border-slate-200 p-4 mb-4"
+         <% if @can_connect %>
+         data-controller="bank-connect"
+         data-bank-connect-complete-url-value="<%= complete_workspace_bank_connections_path(current_workspace) %>"
+         data-bank-connect-script-url-value="<%= @widget[:script_url] %>"
+         data-bank-connect-sandbox-value="<%= @widget[:include_sandbox] %>"
+         <% end %>>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h3 class="text-sm font-semibold text-slate-800">Bancos conectados</h3>
+    <% if @slot_free %>
+      <button type="button" data-action="bank-connect#open"
+              data-bank-connect-url-param="<%= workspace_bank_connections_path(current_workspace) %>"
+              class="px-3 py-1.5 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 cursor-pointer">
+        Conectar banco
+      </button>
+    <% elsif @can_connect %>
+      <span class="text-xs text-slate-500">Limite de bancos deste espaço atingido.</span>
+    <% end %>
+  </div>
+
+  <% if @can_connect %>
+    <p class="text-xs text-slate-500 mt-1">A senha é digitada no componente do parceiro de Open Finance: o Aionis não a recebe. Você pode desconectar quando quiser.</p>
+    <p class="text-sm text-slate-600 mt-2" role="status" data-bank-connect-target="message"></p>
+  <% end %>
+
+  <ul class="mt-2 divide-y divide-slate-100">
+    <% @connections.each do |consent| %>
+      <% key = consent.past_expiry? ? "expired" : consent.status %>
+      <% label, css, help = status_labels.fetch(key, [ consent.status, "bg-slate-100 text-slate-600", nil ]) %>
+      <li class="py-3 flex flex-wrap items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-slate-800">
+            <%= consent.institution_name || consent.bank_accounts.first&.institution || "Banco" %>
+            <span class="ml-1 inline-flex px-2 py-0.5 rounded-full text-xs font-medium <%= css %>"><%= label %></span>
+          </p>
+          <p class="text-xs text-slate-500">
+            <% consent.bank_accounts.each do |account| %>
+              <span class="mr-2"><%= account.name.presence || "Conta" %></span>
+            <% end %>
+            <% if consent.last_synced_at %>Atualizado em <%= l(consent.last_synced_at, format: "%d/%m/%Y %H:%M") %><% end %>
+          </p>
+          <% if help %><p class="text-xs text-red-700 mt-0.5"><%= help %></p><% end %>
+          <% if consent.expiring_soon? %>
+            <p class="text-xs text-amber-700 mt-0.5">A autorização vence em <%= l(consent.expires_at.to_date) %>. Reconecte para não parar de atualizar.</p>
+          <% end %>
+        </div>
+        <div class="flex items-center gap-2">
+          <% if @can_connect && (consent.needs_reconnect? || consent.expiring_soon?) %>
+            <button type="button" data-action="bank-connect#open"
+                    data-bank-connect-url-param="<%= reconnect_workspace_bank_connection_path(current_workspace, consent) %>"
+                    class="px-3 py-1.5 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 cursor-pointer">
+              Reconectar
+            </button>
+          <% end %>
+          <% if @owner %>
+            <%= button_to "Desconectar", workspace_bank_connection_path(current_workspace, consent), method: :delete,
+                  form: { data: { turbo_confirm: "Desconectar este banco? As movimentações já importadas continuam no Aionis." } },
+                  class: "px-3 py-1.5 bg-white border border-slate-300 text-slate-600 text-sm font-medium rounded-lg hover:bg-slate-50 cursor-pointer" %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>

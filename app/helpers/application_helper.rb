@@ -234,6 +234,8 @@ module ApplicationHelper
       workspace_documents_path(workspace)
     when :pending_transactions, :transactions_no_category, :transactions_no_counterparty
       workspace_financial_transactions_path(workspace)
+    when :bank_reconnect
+      workspace_reconciliations_path(workspace)
     else
       workspace_dashboard_path(workspace)
     end

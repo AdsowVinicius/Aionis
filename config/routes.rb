@@ -46,10 +46,16 @@ Rails.application.routes.draw do
       resource  :chat, only: [:show, :create], controller: "chat"
       resources :agent_memories, only: [:index, :destroy]
       resources :reconciliations, only: [:index] do
+        post :import, on: :collection
         member do
           patch :confirm
           patch :reject
         end
+      end
+      # Conexão de bancos (Open Finance).
+      resources :bank_connections, only: [:create, :destroy] do
+        post :complete, on: :collection
+        post :reconnect, on: :member
       end
       resource :settings,    only: :show
       resource :billing,     only: :show, controller: "billing" do
@@ -69,6 +75,9 @@ Rails.application.routes.draw do
 
   # Mercado Pago: confirmação de pagamentos e assinaturas (assinado).
   post "/webhooks/mercadopago", to: "webhooks/mercadopago#receive", as: :mercadopago_webhook
+
+  # Open Finance: avisos da Pluggy (autenticados por segredo e/ou assinatura).
+  post "/webhooks/pluggy", to: "webhooks/pluggy#receive", as: :pluggy_webhook
 
   get "up" => "rails/health#show", as: :rails_health_check
 
