@@ -10,8 +10,17 @@ class Plan < ApplicationRecord
 
   validates :name, :slug, :status, presence: true
   validates :slug, uniqueness: true
+  validates :max_workspaces, numericality: { only_integer: true, greater_than: 0 }
   validates :monthly_price_cents, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :setup_fee_cents, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+
+  # Texto para vendas: um plano só inclui espaços do perfil dele ou de um menor.
+  def self.workspaces_label(count, segment)
+    return "1 espaço" if count == 1
+
+    kinds = { "cpf" => "de CPF", "mei" => "(CPF ou MEI)" }.fetch(segment, "(CPF, MEI ou empresa)")
+    "#{count} espaços #{kinds}"
+  end
 
   # Quem é de um perfil compra o plano dele ou de um perfil maior: uma empresa
   # não assina o plano de pessoa física.

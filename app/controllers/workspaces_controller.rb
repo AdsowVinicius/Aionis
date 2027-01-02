@@ -1,5 +1,6 @@
 class WorkspacesController < ApplicationController
   before_action :set_workspace, only: [:show, :edit, :update, :destroy]
+  before_action :require_room, only: [:new, :create]
 
   def index
     @workspaces = current_user.workspaces.order(:name)
@@ -20,6 +21,11 @@ class WorkspacesController < ApplicationController
     @workspace.owner = current_user
     if @workspace.save
       Aionis::Billing::Trial.ensure!(@workspace) if Aionis::Billing.enabled?
+      if (main = Aionis::Billing.enabled? && Aionis::Billing::Access.new(@workspace).included_in)
+        session.delete(:chosen_plan)
+        return redirect_to workspace_dashboard_path(@workspace),
+                           notice: "Espaço criado. Ele usa o mesmo plano de #{main.name}."
+      end
       # O cadastro termina na escolha do plano: o clicado na venda ou o do tipo do espaço.
       chosen = session.delete(:chosen_plan)
       chosen = nil unless Plan.find_by(slug: chosen)&.available_to?(@workspace.kind)
@@ -62,6 +68,19 @@ class WorkspacesController < ApplicationController
   end
 
   private
+
+  # Cada plano inclui uma quantidade de espaços.
+  def require_room
+    return unless Aionis::Billing.enabled?
+
+    allowance = Aionis::Billing::Allowance.new(current_user)
+    return if allowance.room?
+
+    main = allowance.main&.workspace || current_user.owned_workspaces.order(:created_at).first
+    redirect_to workspace_billing_path(main),
+                alert: "Seu plano inclui #{helpers.pluralize(allowance.limit, "espaço", "espaços")}. " \
+                       "Para criar outro, mude para um plano maior."
+  end
 
   def set_workspace
     @workspace = current_user.workspaces.find(params[:id])

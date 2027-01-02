@@ -12,6 +12,7 @@
   <ul class="mt-3 text-sm text-slate-600 space-y-1">
     <li><%= number_with_delimiter(plan.max_documents_month, delimiter: ".") %> documentos por mês</li>
     <li><%= number_with_delimiter(plan.max_whatsapp_messages_month, delimiter: ".") %> mensagens ao assistente por mês</li>
+    <li><%= Plan.workspaces_label(plan.max_workspaces, plan.segment) %></li>
     <li>Sem taxa de implantação</li>
   </ul>
 

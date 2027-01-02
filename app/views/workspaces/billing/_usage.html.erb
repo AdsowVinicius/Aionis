@@ -1,0 +1,14 @@
+<%# Quanto do limite já foi usado. locals: access. %>
+<div class="mt-5 grid sm:grid-cols-2 gap-4">
+  <% { documents: "Documentos lidos", messages: "Mensagens ao assistente" }.each do |kind, label| %>
+    <% used = access.used(kind); limit = access.limit(kind) %>
+    <div>
+      <div class="flex justify-between text-sm text-slate-600">
+        <span><%= label %></span><span class="font-medium"><%= used %> de <%= limit %></span>
+      </div>
+      <div class="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-full <%= used * 100 >= limit * 80 ? "bg-amber-500" : "bg-teal-600" %>" style="width: <%= [ (used * 100.0 / limit).round, 100 ].min %>%"></div>
+      </div>
+    </div>
+  <% end %>
+</div>

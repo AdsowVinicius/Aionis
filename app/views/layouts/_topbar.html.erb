@@ -1,10 +1,6 @@
 <%# Topbar (Figma): contexto do workspace + título, busca, sino, usuário. %>
 <header class="h-16 bg-white border-b border-border px-4 md:px-8 flex items-center justify-between shrink-0 sticky top-0 z-10">
   <div class="flex items-center gap-3 min-w-0">
-    <button type="button" data-action="click->sidebar#collapse" aria-label="Recolher ou abrir o menu" title="Recolher ou abrir o menu"
-            class="hidden md:flex w-11 h-11 -ml-2 shrink-0 items-center justify-center rounded-lg text-mist hover:text-ink hover:bg-cream cursor-pointer">
-      <%= nav_icon :panel, css: "w-5 h-5" %>
-    </button>
     <%# Com espaço aberto, o menu do celular fica na barra de baixo. %>
     <% unless current_workspace %>
       <button type="button"

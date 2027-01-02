@@ -8,10 +8,10 @@ module ApplicationHelper
   # Dados reais do card de plano da sidebar (nil quando não há assinatura).
   def sidebar_plan
     return @sidebar_plan if defined?(@sidebar_plan)
-    sub = current_workspace&.subscription
-    return @sidebar_plan = nil unless sub
+    return @sidebar_plan = nil unless current_workspace&.subscription
 
     access = Aionis::Billing::Access.new(current_workspace)
+    sub    = access.effective
     name   = if !access.active? then "Sem assinatura ativa"
     elsif sub.trial? then "Teste grátis"
     else sub.effective_plan.name
@@ -51,6 +51,11 @@ module ApplicationHelper
   ].freeze
 
   def chat_suggestions = CHAT_SUGGESTIONS
+
+  # A IA marca negrito com **: vira <strong>; todo o resto sai como texto puro.
+  def chat_text(content)
+    safe_join(content.to_s.split(/\*\*([^*\n]+)\*\*/).map.with_index { |part, i| i.odd? ? tag.strong(part) : part })
+  end
 
   def format_brl(cents)
     value = (cents || 0) / 100.0

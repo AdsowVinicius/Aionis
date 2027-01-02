@@ -1,26 +1,22 @@
 <%# Menu navy. Três blocos: o dia a dia, cadastros e ajustes. Os nomes dos itens
     são os mesmos citados em "Como usar". %>
 <aside class="w-[264px] md:group-data-[collapsed=true]/shell:w-[76px] shrink-0 h-dvh bg-sidebar text-white flex flex-col transition-[width] duration-200">
-  <div class="px-5 pt-5 pb-4 md:group-data-[collapsed=true]/shell:px-0 md:group-data-[collapsed=true]/shell:flex md:group-data-[collapsed=true]/shell:justify-center">
+  <div class="px-5 pt-5 pb-4 flex items-center justify-between gap-2 md:group-data-[collapsed=true]/shell:px-0 md:group-data-[collapsed=true]/shell:flex-col">
     <%# Lockup em fundo navy — variante clara (texto branco + check teal). %>
     <%= link_to current_workspace ? workspace_dashboard_path(current_workspace) : workspaces_path,
           class: "flex items-center", aria: { label: "Aionis Finance — início" } do %>
       <span class="md:group-data-[collapsed=true]/shell:hidden"><%= aionis_logo :full_dark, css_class: "h-7 w-auto" %></span>
       <span class="hidden md:group-data-[collapsed=true]/shell:block"><%= aionis_logo :icon_dark, css_class: "h-7 w-7" %></span>
     <% end %>
+    <button type="button" data-action="click->sidebar#collapse" aria-label="Recolher ou abrir o menu" title="Recolher ou abrir o menu"
+            class="hidden md:flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer">
+      <%= nav_icon :collapse, css: "w-4 h-4 md:group-data-[collapsed=true]/shell:rotate-180", stroke: 2.2 %>
+    </button>
   </div>
 
   <% if current_workspace %>
     <div class="px-3 space-y-2 pb-2">
-      <%= link_to workspaces_path, class: "flex items-center gap-3 min-h-12 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors",
-            title: "Trocar de espaço" do %>
-        <span class="min-w-0 flex-1 md:group-data-[collapsed=true]/shell:hidden">
-          <span class="block text-sm font-semibold truncate"><%= current_workspace.name %></span>
-          <span class="block text-xs text-white/60"><%= workspace_kind_label(current_workspace) %></span>
-        </span>
-        <span class="hidden md:group-data-[collapsed=true]/shell:block mx-auto font-display font-bold" aria-hidden="true"><%= current_workspace.name.first.upcase %></span>
-        <span class="text-white/50 md:group-data-[collapsed=true]/shell:hidden"><%= nav_icon :switch, css: "w-4 h-4" %></span>
-      <% end %>
+      <%= render "layouts/workspace_switcher" %>
 
       <%= link_to new_workspace_document_path(current_workspace),
             class: "flex items-center justify-center gap-2 h-11 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[.97]" do %>

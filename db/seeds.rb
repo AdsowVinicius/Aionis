@@ -20,6 +20,7 @@ plans_config.each do |slug, attrs|
     max_documents_month:       attrs["max_documents_month"],
     max_whatsapp_messages_month: attrs["max_whatsapp_messages_month"],
     max_users:                 attrs["max_users"],
+    max_workspaces:            attrs.fetch("max_workspaces", 1),
     includes_email_channel:    attrs["includes_email_channel"] || false,
     includes_kpi_advanced:     attrs["includes_kpi_advanced"] || false,
     includes_open_finance:     attrs["includes_open_finance"] || false,

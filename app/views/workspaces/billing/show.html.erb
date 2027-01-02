@@ -15,6 +15,15 @@
       </p>
     <% elsif sub.nil? %>
       <p class="text-sm text-slate-500">Nenhuma assinatura ainda.</p>
+    <% elsif (main = @access.included_in) %>
+      <h2 class="text-base font-semibold text-slate-800">Incluído no plano de <%= main.name %></h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Este espaço usa o <%= @access.effective.trial? ? "teste grátis" : @access.effective.effective_plan.name %>.
+        Os documentos e as mensagens são divididos entre os espaços do plano.
+      </p>
+      <%= render "usage", access: @access %>
+      <%= link_to "Ver o plano em #{main.name}", workspace_billing_path(main),
+            class: "mt-4 inline-flex items-center h-10 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold" %>
     <% else %>
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -65,20 +74,13 @@
       </div>
 
       <% if @access.active? %>
-        <div class="mt-5 grid sm:grid-cols-2 gap-4">
-          <% { documents: "Documentos lidos", messages: "Mensagens ao assistente" }.each do |kind, label| %>
-            <% used = @access.used(kind); limit = @access.limit(kind) %>
-            <div>
-              <div class="flex justify-between text-sm text-slate-600">
-                <span><%= label %></span><span class="font-medium"><%= used %> de <%= limit %></span>
-              </div>
-              <div class="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full <%= used * 100 >= limit * 80 ? "bg-amber-500" : "bg-teal-600" %>" style="width: <%= [ (used * 100.0 / limit).round, 100 ].min %>%"></div>
-              </div>
-            </div>
+        <%= render "usage", access: @access %>
+        <p class="mt-2 text-xs text-slate-400">
+          <%= sub.trial? ? "Contados desde o início do teste." : "Contados neste mês." %>
+          <% if sub.access? && sub.effective_plan.max_workspaces > 1 %>
+            O plano inclui <%= sub.effective_plan.max_workspaces %> espaços, que dividem esses limites.
           <% end %>
-        </div>
-        <p class="mt-2 text-xs text-slate-400"><%= sub.trial? ? "Contados desde o início do teste." : "Contados neste mês." %></p>
+        </p>
       <% end %>
     <% end %>
   </section>
@@ -90,8 +92,8 @@
     </p>
   <% end %>
 
-  <%# Planos %>
-  <% if @enabled %>
+  <%# Planos. Espaço incluído em outro plano não compra aqui: muda-se o principal. %>
+  <% if @enabled && !@access.included_in %>
     <div class="grid md:grid-cols-2 gap-4">
       <% @plans.each do |plan| %>
         <%= render "plan_card", plan: plan, sub: sub, money: money, chosen: @chosen %>

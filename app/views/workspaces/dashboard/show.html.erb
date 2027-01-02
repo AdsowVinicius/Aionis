@@ -2,11 +2,11 @@
 <% content_for :page_title, "Dashboard" %>
 
 <%# Sem assinatura paga, o dono vê o caminho para escolher o plano e pagar. %>
-<% sub = current_workspace.subscription %>
+<% sub = Aionis::Billing::Access.new(current_workspace).effective %>
 <% if Aionis::Billing.enabled? && sub && current_workspace.owner_id == current_user.id && (sub.trial? || !sub.access?) %>
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
     <span><%= sub.access? ? "Você está no teste grátis até #{l(sub.trial_ends_at.to_date)}." : "Este espaço está sem plano ativo." %></span>
-    <%= link_to "Escolher plano e pagar", workspace_billing_path(current_workspace, plan: sub.plan.slug),
+    <%= link_to "Escolher plano e pagar", workspace_billing_path(sub.workspace, plan: sub.plan.slug),
           class: "h-9 px-4 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold flex items-center" %>
   </div>
 <% end %>

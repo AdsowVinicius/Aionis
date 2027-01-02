@@ -44,6 +44,8 @@ class Workspace < ApplicationRecord
   after_create :add_owner_as_member
   # prepend: roda antes de as compras e a assinatura serem apagadas.
   before_destroy :stop_billing, prepend: true
+  # Apagar um espaço incluído no plano não devolve o que ele já gastou.
+  before_destroy :keep_shared_usage, prepend: true
   # Nenhum banco pode seguir compartilhando dados de um espaço apagado.
   before_destroy :disconnect_banks, prepend: true
   # LGPD (Política de Privacidade §9): a auditoria vive enquanto os dados vivem.
@@ -154,6 +156,13 @@ class Workspace < ApplicationRecord
     return if whatsapp_number.blank?
 
     self.whatsapp_number = self.class.canonical_whatsapp_number(whatsapp_number)
+  end
+
+  def keep_shared_usage
+    return if subscription&.access?
+
+    main = Aionis::Billing::Allowance.new(owner).main
+    billing_usage_events.update_all(workspace_id: main.workspace_id) if main && main.workspace_id != id
   end
 
   def stop_billing

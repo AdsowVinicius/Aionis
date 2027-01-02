@@ -4,6 +4,8 @@
 #
 # documento = cada arquivo lido; mensagem = cada mensagem enviada ao assistente
 # (WhatsApp ou chat do site) ou análise por IA pedida. Uma foto no WhatsApp conta como as duas.
+# max_workspaces = espaços (CPF, MEI, empresa) que o plano inclui; eles dividem os
+# mesmos documentos e mensagens.
 # self_service: false = não é vendido pela internet.
 # segment: perfil do plano. Quem é de um perfil compra o seu ou um maior
 # (CPF < MEI < Empresa), nunca um menor.
@@ -18,6 +20,7 @@ cpf:
   max_documents_month: 50
   max_whatsapp_messages_month: 150
   max_users: 1
+  max_workspaces: 1
   includes_email_channel: false
   includes_kpi_advanced: false
   includes_open_finance: false
@@ -33,6 +36,7 @@ cpf_plus:
   max_documents_month: 120
   max_whatsapp_messages_month: 300
   max_users: 1
+  max_workspaces: 2
   includes_email_channel: false
   includes_kpi_advanced: false
   includes_open_finance: false
@@ -48,6 +52,7 @@ mei:
   max_documents_month: 150
   max_whatsapp_messages_month: 400
   max_users: 1
+  max_workspaces: 2
   includes_email_channel: false
   includes_kpi_advanced: false
   includes_open_finance: false
@@ -63,6 +68,7 @@ mei_plus:
   max_documents_month: 350
   max_whatsapp_messages_month: 800
   max_users: 1
+  max_workspaces: 3
   includes_email_channel: false
   includes_kpi_advanced: false
   includes_open_finance: false
@@ -78,6 +84,7 @@ empresa:
   max_documents_month: 500
   max_whatsapp_messages_month: 900
   max_users: 1
+  max_workspaces: 3
   includes_email_channel: false
   includes_kpi_advanced: false
   includes_open_finance: false
@@ -93,6 +100,7 @@ empresa_plus:
   max_documents_month: 1200
   max_whatsapp_messages_month: 1600
   max_users: 1
+  max_workspaces: 5
   includes_email_channel: false
   includes_kpi_advanced: false
   includes_open_finance: false
@@ -107,6 +115,7 @@ gestao:
   max_documents_month: 1500
   max_whatsapp_messages_month: 3000
   max_users: 1
+  max_workspaces: 10
   includes_email_channel: false
   includes_kpi_advanced: true
   includes_open_finance: false

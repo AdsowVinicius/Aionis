@@ -54,6 +54,11 @@ class Aionis::Agent::ToolsTest < ActiveSupport::TestCase
     assert_equal 1, out["quantidade"]
   end
 
+  test "consultar_gastos diz quanto está sem categoria" do
+    out = run_tool(Aionis::Agent::Tools::ConsultarGastos)
+    assert_equal "R$ 300,00", out["sem_categoria"]
+  end
+
   test "consultar_transacoes lista apenas do workspace e respeita limite" do
     out = run_tool(Aionis::Agent::Tools::ConsultarTransacoes, limite: 50)
     descricoes = out["lancamentos"].map { |l| l["descricao"] }

@@ -276,6 +276,7 @@
       <% end %>
 
       <% limits = ->(key) do
+        [ Plan.workspaces_label(*@plans[key].values_at("max_workspaces", "segment")) ] +
         { "max_documents_month" => "documentos/mês", "max_whatsapp_messages_month" => "mensagens ao assistente/mês" }.map do |field, label|
           "#{number_with_delimiter(@plans[key][field], delimiter: ".")} #{label}"
         end
@@ -334,7 +335,7 @@
           </div>
         <% end %>
       </div>
-      <p class="mt-6 text-center text-sm text-mist">Cada espaço (CPF, MEI ou empresa) tem o seu plano. Documento é cada arquivo lido; mensagem é cada mensagem que você envia ao assistente ou análise por IA que você pede.</p>
+      <p class="mt-6 text-center text-sm text-mist">Espaço é cada perfil separado (pessoal, MEI ou empresa). Os espaços de um plano dividem os mesmos documentos e mensagens. Documento é cada arquivo lido; mensagem é cada mensagem que você envia ao assistente ou análise por IA que você pede.</p>
     </div>
   </section>
 

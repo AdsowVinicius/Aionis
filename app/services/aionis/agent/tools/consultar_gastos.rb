@@ -28,14 +28,18 @@ module Aionis
           scope = filter_counterparty(scope, args["fornecedor"])
 
           total = scope.sum(FinancialTransaction::CASH_CENTS).to_i
+          uncategorized = scope.where(category_id: nil).sum(FinancialTransaction::CASH_CENTS).to_i
           audit("Agente consultou gastos", periodo: args["periodo"],
                                            categoria: args["categoria"], fornecedor: args["fornecedor"])
-          {
+          result = {
             "periodo"           => period_label(range),
             "total"             => brl(total),
             "quantidade"        => scope.count,
             "maiores_categorias" => top_categories(scope)
           }
+          # Sem isso a soma das categorias não fecha com o total.
+          result["sem_categoria"] = brl(uncategorized) if uncategorized.positive?
+          result
         end
 
         private

@@ -223,4 +223,30 @@ class Workspaces::BillingControllerTest < ActionDispatch::IntegrationTest
     workspace = User.find_by!(email: "firma@t.test").workspaces.first
     assert_redirected_to workspace_billing_path(workspace, plan: "empresa")
   end
+
+  test "menu lista os outros espaços e o plano limita a criação" do
+    owner_with_workspace
+    Aionis::Billing::Trial.ensure!(@workspace)
+
+    get workspace_dashboard_path(@workspace)
+    assert_select "aside a[href=?]", new_workspace_path, text: /Adicionar espaço/
+
+    post workspaces_path, params: { workspace: { name: "Casa", kind: "cpf" } }
+    second = @user.workspaces.find_by!(name: "Casa")
+    assert_redirected_to workspace_dashboard_path(second)
+
+    get workspace_dashboard_path(@workspace)
+    assert_select "aside a[href=?]", workspace_dashboard_path(second), text: /Casa/
+    assert_select "aside a[href=?]", new_workspace_path, count: 0
+
+    get workspace_billing_path(second)
+    assert_select "h2", "Incluído no plano de Loja"
+    assert_select "button", text: "Pagar um mês com Pix ou boleto", count: 0
+
+    assert_no_difference -> { Workspace.count } do
+      post workspaces_path, params: { workspace: { name: "Terceiro", kind: "cpf" } }
+    end
+    assert_redirected_to workspace_billing_path(@workspace)
+    assert_match "Seu plano inclui 2 espaços", flash[:alert]
+  end
 end

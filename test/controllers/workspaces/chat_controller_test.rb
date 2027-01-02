@@ -41,6 +41,16 @@ class Workspaces::ChatControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[user assistant], @workspace.agent_messages.for_channel("portal").chronological.pluck(:role)
   end
 
+  test "negrito da IA vira negrito e HTML na resposta não é executado" do
+    @workspace.agent_messages.create!(channel: "portal", role: "assistant",
+                                      content: "Total **R$ 10,00** <script>x()</script>")
+
+    get workspace_chat_path(@workspace)
+    assert_select "strong", text: "R$ 10,00"
+    assert_no_match "<script>x()", response.body
+    assert_no_match "**", response.body[/Total.{0,80}/m]
+  end
+
   test "POST create com mensagem vazia só redireciona (nada persiste)" do
     assert_no_difference -> { AgentMessage.count } do
       post workspace_chat_path(@workspace), params: { message: "  " }
