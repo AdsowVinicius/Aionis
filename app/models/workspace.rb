@@ -159,10 +159,9 @@ class Workspace < ApplicationRecord
   end
 
   def keep_shared_usage
-    return if subscription&.access?
-
-    main = Aionis::Billing::Allowance.new(owner).main
-    billing_usage_events.update_all(workspace_id: main.workspace_id) if main && main.workspace_id != id
+    billing_usage_events.where.not(billed_workspace_id: id)
+                        .where(billed_workspace_id: Workspace.select(:id))
+                        .update_all("workspace_id = billed_workspace_id")
   end
 
   def stop_billing

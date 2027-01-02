@@ -8,6 +8,13 @@ module Aionis
     # assinatura própria, do mesmo perfil ou menor, entram nele até o limite do
     # plano e dividem os mesmos documentos e mensagens.
     class Allowance
+      # Espaço cuja assinatura paga um uso deste, hoje.
+      def self.payer_id(workspace)
+        return workspace.id if !Billing.enabled? || workspace.subscription&.access?
+
+        new(workspace.owner).covering(workspace)&.workspace_id || workspace.id
+      end
+
       def initialize(owner)
         @owner = owner
       end
@@ -35,13 +42,6 @@ module Aionis
 
       # Assinatura que vale para um espaço sem assinatura própria (ou nil).
       def covering(workspace) = (main if included.any? { |other| other.id == workspace.id })
-
-      # Espaços cujo consumo soma no mesmo limite desta assinatura.
-      def pool(subscription)
-        ids = [ subscription.workspace_id ]
-        ids += included.map(&:id) if main && main.id == subscription.id
-        ids
-      end
 
       private
 

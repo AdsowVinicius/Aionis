@@ -19,7 +19,15 @@ class WorkspacesController < ApplicationController
   def create
     @workspace = Workspace.new(workspace_params)
     @workspace.owner = current_user
-    if @workspace.save
+    # A vaga é conferida de novo com a conta travada: dois envios juntos não criam dois.
+    saved = current_user.with_lock do
+      next :full if Aionis::Billing.enabled? && !Aionis::Billing::Allowance.new(current_user).room?
+
+      @workspace.save
+    end
+    return require_room if saved == :full
+
+    if saved
       Aionis::Billing::Trial.ensure!(@workspace) if Aionis::Billing.enabled?
       if (main = Aionis::Billing.enabled? && Aionis::Billing::Access.new(@workspace).included_in)
         session.delete(:chosen_plan)

@@ -7,5 +7,8 @@ class BillingUsageEvent < ApplicationRecord
 
   validates :kind, inclusion: { in: KINDS }
 
+  # Quem paga é decidido na hora do uso, e não muda depois.
+  before_create { self.billed_workspace_id ||= Aionis::Billing::Allowance.payer_id(workspace) }
+
   def self.record!(workspace_id, kind) = create!(workspace_id: workspace_id, kind: kind.to_s)
 end

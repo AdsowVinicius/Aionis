@@ -56,23 +56,18 @@ module Aionis
         (kind == :documents ? plan.max_documents_month : plan.max_whatsapp_messages_month) || Float::INFINITY
       end
 
-      # No teste conta desde o início; depois, por mês do calendário. Soma os
-      # espaços que dividem o mesmo plano.
+      # No teste conta desde o início; depois, por mês do calendário. Conta o que
+      # este plano pagou, inclusive pelos outros espaços que ele inclui.
       def used(kind)
         since = effective&.trial? ? effective.starts_at : Time.current.beginning_of_month
-        spaces = Billing.enabled? && effective ? allowance.pool(effective) : @workspace.id
-        BillingUsageEvent.where(workspace_id: spaces, kind: kind.to_s, created_at: since..).count
+        payer = Billing.enabled? && effective ? effective.workspace_id : @workspace.id
+        BillingUsageEvent.where(billed_workspace_id: payer, kind: kind.to_s, created_at: since..).count
       end
 
       # Consumo de todos os testes grátis no mês (usado no teto e no painel).
       def self.trial_usage_this_month
-        # Inclui os outros espaços de quem está em teste; quem paga algum fica de fora.
-        testers = Workspace.joins(:subscription).merge(Subscription.trial).select(:owner_id)
-        payers = Workspace.joins(:subscription).where(subscriptions: { status: %w[active past_due] }).select(:owner_id)
-        bought = Subscription.where(status: "canceled").select(:workspace_id)
-        spaces = Workspace.where(owner_id: testers).where.not(owner_id: payers).where.not(id: bought)
         BillingUsageEvent.where(created_at: Time.current.beginning_of_month..)
-                         .where(workspace_id: spaces.select(:id))
+                         .where(billed_workspace_id: Subscription.trial.select(:workspace_id))
       end
 
       private

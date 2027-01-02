@@ -40,7 +40,7 @@ module Aionis
       # Consumo do teste grátis no mês. A linha mostra o espaço em teste ainda
       # válido ou que gastou algo no mês.
       def trial_usage
-        counts = Aionis::Billing::Access.trial_usage_this_month.group(:workspace_id, :kind).count
+        counts = Aionis::Billing::Access.trial_usage_this_month.group(:billed_workspace_id, :kind).count
         running = Subscription.trial.where("trial_ends_at > ?", Time.current)
         listed = running.or(Subscription.trial.where(workspace_id: counts.keys.map(&:first)))
                         .includes(workspace: :owner).order(trial_ends_at: :desc).limit(LIMIT)

@@ -102,6 +102,30 @@ class Aionis::Billing::AllowanceTest < ActiveSupport::TestCase
     assert_equal 1, access(first).used(:documents)
   end
 
+  test "trocar o perfil do espaço incluído não devolve o limite gasto" do
+    first = space!
+    pay!(first, "mei")
+    second = space!(kind: "cpf")
+    BillingUsageEvent.record!(second.id, :documents)
+
+    second.update!(kind: "empresa")
+
+    assert_nil access(second).included_in
+    assert_equal 1, access(first).used(:documents)
+  end
+
+  test "dar plano próprio ao espaço incluído não devolve o limite do principal" do
+    first = space!
+    pay!(first, "mei")
+    second = space!(kind: "cpf")
+    BillingUsageEvent.record!(second.id, :documents)
+
+    pay!(second, "cpf")
+
+    assert_equal 1, access(first).used(:documents)
+    assert_equal 0, access(second).used(:documents)
+  end
+
   test "excluir a conta apaga os espaços sem erro" do
     first = space!
     pay!(first, "empresa")

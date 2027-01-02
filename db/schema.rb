@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_230000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_240000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -186,6 +186,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_230000) do
     t.bigint "workspace_id", null: false
     t.string "kind", null: false
     t.datetime "created_at", null: false
+    t.bigint "billed_workspace_id", null: false
+    t.index ["billed_workspace_id", "kind", "created_at"], name: "idx_usage_events_billed"
     t.index ["workspace_id", "kind", "created_at"], name: "idx_on_workspace_id_kind_created_at_2d6808f67a"
   end
 
