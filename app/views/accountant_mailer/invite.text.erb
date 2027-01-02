@@ -6,4 +6,4 @@ Você vê o resumo do mês, lançamentos, contas e documentos, e baixa a planilh
 
 Ver o convite: <%= raw @url %>
 
-Entre ou crie a conta com este mesmo e-mail. O link vale até <%= l(@access.expires_at.to_date, format: "%d/%m/%Y") %>. Se você não conhece quem convidou, ignore este e-mail.
+Entre ou crie a conta com este mesmo e-mail. Depois do aceite, seu cliente libera o acesso. O link vale até <%= l(@access.expires_at.to_date, format: "%d/%m/%Y") %>. Se você não conhece quem convidou, ignore este e-mail.

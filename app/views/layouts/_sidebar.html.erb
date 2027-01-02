@@ -43,7 +43,8 @@
       <%= sidebar_nav_link "Alertas", workspace_alerts_path(current_workspace), icon: :bell %>
       <%= sidebar_nav_link "WhatsApp", workspace_whatsapp_channels_path(current_workspace), icon: :chat %>
       <% if current_workspace.owner_id == current_user.id %>
-        <%= sidebar_nav_link "Contador", workspace_accountant_accesses_path(current_workspace), icon: :people %>
+        <%= sidebar_nav_link "Contador", workspace_accountant_accesses_path(current_workspace), icon: :people,
+              count: current_workspace.accountant_accesses.waiting.count %>
       <% end %>
       <%= sidebar_nav_link "Auditoria", workspace_audit_logs_path(current_workspace), icon: :audit %>
       <%= sidebar_nav_link "Configurações", workspace_settings_path(current_workspace), icon: :settings %>
@@ -53,7 +54,7 @@
     <% end %>
   </nav>
 
-  <% if current_user.accountant_accesses.active.exists? %>
+  <% if current_user.accountant_accesses.exists? %>
     <div class="px-3 pb-2"><%= sidebar_nav_link "Área do contador", accountant_workspaces_path, icon: :switch %></div>
   <% end %>
 

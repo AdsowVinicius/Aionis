@@ -3,8 +3,9 @@ module Accountant
     skip_before_action :set_access, only: :index
 
     def index
-      @accesses = current_user.accountant_accesses.active.includes(workspace: :owner)
-                              .sort_by { |access| access.workspace.name.downcase }
+      @accesses, @waiting = current_user.accountant_accesses.includes(workspace: :owner)
+                                        .sort_by { |access| access.workspace.name.downcase }
+                                        .partition(&:approved?)
     end
 
     def show

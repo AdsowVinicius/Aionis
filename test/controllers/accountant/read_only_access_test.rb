@@ -14,6 +14,7 @@ class Accountant::ReadOnlyAccessTest < ActionDispatch::IntegrationTest
     @accountant = user("Contadora")
     @access = @workspace.accountant_accesses.create!(email: @accountant.email)
     @access.accept(@accountant)
+    @access.approve!
     sign_in @accountant
   end
 
@@ -127,6 +128,18 @@ class Accountant::ReadOnlyAccessTest < ActionDispatch::IntegrationTest
       get page
       assert_redirected_to accountant_workspaces_path
     end
+  end
+
+  test "aceitou mas o dono não liberou: nada abre, e o contador não se libera sozinho" do
+    @access.update!(approved_at: nil)
+
+    pages(@workspace, @document).each do |page|
+      get page
+      assert_redirected_to accountant_workspaces_path, page
+    end
+    post approve_workspace_accountant_access_path(@workspace, @access)
+    assert_redirected_to workspaces_path
+    assert @access.reload.waiting?
   end
 
   test "convite não aceito não mostra nada, nem para quem já tem conta" do

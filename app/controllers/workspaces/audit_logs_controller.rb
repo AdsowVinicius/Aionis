@@ -17,7 +17,7 @@ module Workspaces
       @has_next = @total > @page * PER_PAGE
 
       people = current_workspace.workspace_users.pluck(:user_id) +
-               current_workspace.accountant_accesses.active.pluck(:user_id)
+               current_workspace.accountant_accesses.where.not(user_id: nil).pluck(:user_id)
       @members = User.where(id: people).order(:name)
     end
 

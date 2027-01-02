@@ -48,6 +48,21 @@ class AccountantAccessTest < ActiveSupport::TestCase
     assert AuditLog.exists?(workspace_id: @workspace.id, action: "accountant_accept", user_id: @accountant.id)
   end
 
+  test "aceitar não libera: o e-mail da conta não é verificado, então quem decide é o dono" do
+    access = invite
+    assert_not access.approve!, "não dá para liberar antes do aceite"
+
+    access.accept(@accountant)
+    assert access.waiting?
+    assert_not_includes AccountantAccess.active, access
+
+    assert access.approve!
+    assert access.approved?
+    assert_includes AccountantAccess.active, access
+    assert_not access.approve!
+    assert_equal 1, AuditLog.where(workspace_id: @workspace.id, action: "accountant_approve").count
+  end
+
   test "convite vencido não entra, e renovar mata o link antigo" do
     access = invite
     old = access.invite_token

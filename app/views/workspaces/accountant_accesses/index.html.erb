@@ -31,7 +31,9 @@
               <div class="min-w-0">
                 <p class="font-semibold text-ink break-words"><%= access.user&.name || access.email %></p>
                 <p class="text-sm text-mist break-words">
-                  <% if access.accepted? %>
+                  <% if access.waiting? %>
+                    <%= access.user&.email %> · aceitou em <%= access.accepted_at.strftime("%d/%m/%Y às %H:%M") %>
+                  <% elsif access.approved? %>
                     <%= access.user&.email %> · <%= access.last_seen_at ? "último acesso em #{access.last_seen_at.strftime("%d/%m/%Y")}" : "ainda não abriu" %>
                   <% elsif access.pending? %>
                     Esperando aceitar · o link vale até <%= access.expires_at.strftime("%d/%m/%Y") %>
@@ -41,21 +43,29 @@
                 </p>
               </div>
               <div class="flex gap-2">
-                <% unless access.accepted? %>
+                <% if access.waiting? %>
+                  <%= button_to "Liberar", approve_workspace_accountant_access_path(current_workspace, access),
+                        class: "min-h-11 px-5 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark cursor-pointer" %>
+                <% elsif !access.accepted? %>
                   <%= button_to "Renovar convite", renew_workspace_accountant_access_path(current_workspace, access), class: action %>
                 <% end %>
-                <%= button_to access.accepted? ? "Remover acesso" : "Cancelar", workspace_accountant_access_path(current_workspace, access), method: :delete,
-                      form: { data: { turbo_confirm: access.accepted? ? "Remover o acesso de #{access.user&.name}? Ele deixa de ver este espaço na hora." : "Cancelar o convite de #{access.email}?" } },
+                <%= button_to access.approved? ? "Remover acesso" : access.waiting? ? "Recusar" : "Cancelar", workspace_accountant_access_path(current_workspace, access), method: :delete,
+                      form: { data: { turbo_confirm: access.accepted? ? "Tirar o acesso de #{access.user&.name}? Vale na hora." : "Cancelar o convite de #{access.email}?" } },
                       class: "#{action} text-red-700" %>
               </div>
             </div>
+            <% if access.waiting? %>
+              <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Ele ainda não vê nada. Pergunte ao seu contador se foi ele quem aceitou e, só então, toque em Liberar.
+              </p>
+            <% end %>
             <% if access.pending? %>
               <div class="mt-3 flex gap-2" data-controller="clipboard">
                 <input type="text" readonly value="<%= accountant_invite_url(token: access.invite_token) %>" data-clipboard-target="source" aria-label="Link do convite de <%= access.email %>"
                        class="flex-1 min-w-0 min-h-11 px-3 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm text-slate-600">
                 <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="<%= action %>">Copiar link</button>
               </div>
-              <p class="mt-1 text-sm text-mist">Mande só para o seu contador. O link funciona uma vez, para quem entrar com <%= access.email %>.</p>
+              <p class="mt-1 text-sm text-mist">Mande só para o seu contador. O link funciona uma vez, para quem entrar com <%= access.email %>. Depois que ele aceitar, você libera aqui.</p>
             <% end %>
           </li>
         <% end %>

@@ -46,7 +46,7 @@ module GuideHelper
         path: workspace_categories_path(workspace)),
       (GuideSection.new(title: "Acesso do contador", menu: "Contador",
         purpose: "Parar de mandar nota por nota no fim do mês.",
-        how: "Informe o e-mail do contador e mande o link. Ele entra com a conta dele, vê este espaço e baixa a planilha, mas não altera nada. Você tira o acesso quando quiser.",
+        how: "Informe o e-mail do contador e mande o link. Ele aceita com a conta dele e você toca em Liberar. Aí ele vê este espaço e baixa a planilha, mas não altera nada. Você tira o acesso quando quiser.",
         path: workspace_accountant_accesses_path(workspace)) if workspace.owner_id == current_user.id),
       GuideSection.new(title: "Configurações e seus dados", menu: "Configurações",
         purpose: "Manter o cadastro certo e levar seus dados quando quiser.",

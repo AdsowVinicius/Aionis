@@ -3,6 +3,10 @@
 # De propósito fora de workspace_users: quem é membro do espaço pode editá-lo.
 # Como o contador não é membro, as telas de /workspaces continuam fechadas para
 # ele, inclusive as que forem criadas depois. O que ele vê mora em /contador.
+#
+# Convite -> aceite -> liberação. O Aionis não confirma que a pessoa é dona do
+# e-mail da conta, então link + e-mail certo não provam quem ela é. Por isso o
+# aceite sozinho não mostra nada: o dono confere com o contador e libera.
 class AccountantAccess < ApplicationRecord
   INVITE_TTL = 7.days
   # Por espaço, contando convites ainda não aceitos.
@@ -19,7 +23,9 @@ class AccountantAccess < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
-  scope :active, -> { where.not(accepted_at: nil).where.not(user_id: nil) }
+  # Só estes veem dados do espaço.
+  scope :active,  -> { where.not(accepted_at: nil).where.not(approved_at: nil).where.not(user_id: nil) }
+  scope :waiting, -> { where.not(accepted_at: nil).where(approved_at: nil) }
 
   before_validation :set_expiry, on: :create
 
@@ -35,6 +41,8 @@ class AccountantAccess < ApplicationRecord
   def accepted? = accepted_at.present?
   def pending?  = !accepted? && expires_at.future?
   def expired?  = !accepted? && !expires_at.future?
+  def approved? = accepted? && approved_at.present?
+  def waiting?  = accepted? && approved_at.nil?
 
   def invite_token = generate_token_for(:invite)
 
@@ -43,7 +51,8 @@ class AccountantAccess < ApplicationRecord
     audit("accountant_invite", "Convite do contador renovado")
   end
 
-  # Entra só a conta com o e-mail convidado, uma vez e dentro do prazo.
+  # Aceita só a conta com o e-mail convidado, uma vez e dentro do prazo. Ainda
+  # não abre nada: falta o dono liberar (approve!).
   def accept(account)
     with_lock do
       next false unless pending? && account.email.casecmp?(email) && !workspace.users.exists?(account.id)
@@ -51,6 +60,17 @@ class AccountantAccess < ApplicationRecord
       next false unless update(user: account, accepted_at: Time.current)
 
       audit("accountant_accept", "Contador aceitou o convite", account)
+      true
+    end
+  end
+
+  # Quem chama já conferiu que é o dono do espaço.
+  def approve!
+    with_lock do
+      next false unless waiting?
+
+      update!(approved_at: Time.current)
+      audit("accountant_approve", "Acesso do contador liberado")
       true
     end
   end

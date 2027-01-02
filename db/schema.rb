@@ -20,6 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_120000) do
     t.string "email", null: false
     t.datetime "expires_at", null: false
     t.datetime "accepted_at"
+    t.datetime "approved_at"
     t.datetime "last_seen_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

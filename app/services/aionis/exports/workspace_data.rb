@@ -117,6 +117,7 @@ module Aionis
       def accountants
         workspace.accountant_accesses.order(:id).map do |a|
           { "email" => a.email, "convidado_em" => time(a.created_at), "aceito_em" => time(a.accepted_at),
+            "liberado_em" => time(a.approved_at),
             "ultimo_acesso" => time(a.last_seen_at) }
         end
       end

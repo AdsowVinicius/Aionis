@@ -18,7 +18,7 @@ class AccountantInvitesController < ApplicationController
     return render :invalid, status: :not_found unless @access&.pending?
 
     if @access.accept(current_user)
-      redirect_to accountant_workspace_path(@access.workspace_id), notice: "Pronto. Agora você acompanha #{@access.workspace.name}."
+      redirect_to accountant_workspaces_path, notice: "Convite aceito. Avise seu cliente: falta ele liberar o acesso."
     else
       redirect_to accountant_invite_path(token: params[:token]),
                   alert: "Este convite não é para a conta em que você entrou. Saia e entre com o e-mail que recebeu o convite."

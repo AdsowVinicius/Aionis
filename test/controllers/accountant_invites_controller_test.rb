@@ -16,7 +16,7 @@ class AccountantInvitesControllerTest < ActionDispatch::IntegrationTest
 
   def user(name, email) = User.create!(name: name, email: email, password: "senha1234")
 
-  test "sem conta: abre o convite, cria a conta, aceita e cai no cliente" do
+  test "sem conta: abre o convite, cria a conta, aceita e só vê o cliente depois de liberado" do
     get accountant_invite_path(token: @token)
     assert_response :success
     assert_match "Dona Ana", response.body
@@ -29,8 +29,15 @@ class AccountantInvitesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to accountant_invite_path(token: @token)
 
     post accountant_invite_path, params: { token: @token }
-    assert_redirected_to accountant_workspace_path(@workspace)
+    assert_redirected_to accountant_workspaces_path
     follow_redirect!
+    assert_match "Esperando o cliente liberar", response.body
+    assert_select "a[href=?]", accountant_workspace_path(@workspace), count: 0
+    get accountant_workspace_path(@workspace)
+    assert_redirected_to accountant_workspaces_path
+
+    @access.reload.approve!
+    get accountant_workspace_path(@workspace)
     assert_response :success
     assert_match "Padaria", response.body
 

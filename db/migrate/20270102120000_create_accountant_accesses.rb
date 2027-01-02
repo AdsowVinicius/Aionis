@@ -6,6 +6,7 @@ class CreateAccountantAccesses < ActiveRecord::Migration[8.1]
       t.string :email, null: false
       t.datetime :expires_at, null: false
       t.datetime :accepted_at
+      t.datetime :approved_at
       t.datetime :last_seen_at
       t.timestamps
     end

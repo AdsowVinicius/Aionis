@@ -14,6 +14,7 @@ module AuditLogsHelper
     "export"              => "Download dos dados",
     "accountant_invite"   => "Convite ao contador",
     "accountant_accept"   => "Contador aceitou",
+    "accountant_approve"  => "Contador liberado",
     "accountant_access"   => "Acesso do contador",
     "accountant_revoke"   => "Contador removido"
   }.freeze
@@ -43,7 +44,8 @@ module AuditLogsHelper
     "integration"         => "bg-amber-50 text-amber-700 border-amber-200",
     "export"              => "bg-slate-100 text-slate-700 border-slate-200",
     "accountant_invite"   => "bg-amber-50 text-amber-700 border-amber-200",
-    "accountant_accept"   => "bg-teal-50 text-teal-700 border-teal-200",
+    "accountant_accept"   => "bg-amber-50 text-amber-700 border-amber-200",
+    "accountant_approve"  => "bg-teal-50 text-teal-700 border-teal-200",
     "accountant_access"   => "bg-slate-100 text-slate-700 border-slate-200",
     "accountant_revoke"   => "bg-red-50 text-red-700 border-red-200"
   }.freeze

@@ -39,6 +39,23 @@ class Workspaces::AccountantAccessesControllerTest < ActionDispatch::Integration
     assert_equal @owner.id, AuditLog.find_by!(workspace_id: @workspace.id, action: "accountant_revoke").user_id
   end
 
+  test "o dono vê quem aceitou e libera" do
+    access = @workspace.accountant_accesses.create!(email: "contador@t.test")
+    sign_in @owner
+    post approve_workspace_accountant_access_path(@workspace, access)
+    assert_not access.reload.approved?, "ninguém aceitou ainda"
+
+    access.accept(User.create!(name: "Contadora Bia", email: "contador@t.test", password: "senha1234"))
+    get path
+    assert_match "Contadora Bia", response.body
+    assert_match "Ele ainda não vê nada", response.body
+
+    post approve_workspace_accountant_access_path(@workspace, access)
+    assert_redirected_to path
+    assert access.reload.approved?
+    assert_equal @owner.id, AuditLog.find_by!(workspace_id: @workspace.id, action: "accountant_approve").user_id
+  end
+
   test "com e-mail configurado, o convite sai por e-mail" do
     ENV["SMTP_ADDRESS"] = "smtp.t.test"
     sign_in @owner
@@ -81,6 +98,7 @@ class Workspaces::AccountantAccessesControllerTest < ActionDispatch::Integration
 
   test "membro que não é dono e dono de outro espaço não mexem" do
     access = @workspace.accountant_accesses.create!(email: "contador@t.test")
+    access.accept(User.create!(name: "C", email: "contador@t.test", password: "senha1234"))
     member = user("Membro")
     @workspace.workspace_users.create!(user: member, role: "member")
     sign_in member
@@ -90,6 +108,7 @@ class Workspaces::AccountantAccessesControllerTest < ActionDispatch::Integration
     assert_no_difference("AccountantAccess.count") do
       invite("x@t.test")
       delete workspace_accountant_access_path(@workspace, access)
+      post approve_workspace_accountant_access_path(@workspace, access)
     end
 
     other = user("Outro")
@@ -97,7 +116,10 @@ class Workspaces::AccountantAccessesControllerTest < ActionDispatch::Integration
     sign_in other
     delete workspace_accountant_access_path(theirs, access)
     assert_response :not_found
-    assert AccountantAccess.exists?(access.id)
+    sign_in other # o 404 acima não grava a sessão do teste
+    post approve_workspace_accountant_access_path(theirs, access)
+    assert_response :not_found
+    assert access.reload.waiting?
   end
 
   test "freio contra convites em série" do

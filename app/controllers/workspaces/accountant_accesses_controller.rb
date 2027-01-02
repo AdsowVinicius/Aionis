@@ -1,8 +1,8 @@
 module Workspaces
-  # "Contador": o dono convida, renova o convite e tira o acesso.
+  # "Contador": o dono convida, libera quem aceitou e tira o acesso.
   class AccountantAccessesController < Workspaces::BaseController
     before_action :require_owner
-    before_action :set_access, only: %i[renew destroy]
+    before_action :set_access, only: %i[renew approve destroy]
 
     # Cada convite manda e-mail para um endereço qualquer: sem freio viraria spam.
     rate_limit to: 10, within: 1.hour, only: %i[create renew], store: RATE_LIMIT_STORE,
@@ -32,6 +32,14 @@ module Workspaces
 
       @access.renew!
       redirect_to workspace_accountant_accesses_path(current_workspace), notice: deliver(@access)
+    end
+
+    def approve
+      if @access.approve!
+        redirect_to workspace_accountant_accesses_path(current_workspace), notice: "Acesso liberado para #{@access.user.name}."
+      else
+        redirect_to workspace_accountant_accesses_path(current_workspace), alert: "Este convite ainda não foi aceito ou já foi liberado."
+      end
     end
 
     def destroy

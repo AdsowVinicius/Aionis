@@ -71,7 +71,10 @@ Rails.application.routes.draw do
       end
       # Quem o dono convidou para acompanhar o espaço (só leitura).
       resources :accountant_accesses, only: [:index, :create, :destroy], path: "contador" do
-        post :renew, on: :member
+        member do
+          post :renew
+          post :approve
+        end
       end
       resource :settings,    only: :show
       # "Como usar": tutorial de primeiros passos.
