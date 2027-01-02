@@ -47,7 +47,14 @@ class ApplicationController < ActionController::Base
   end
 
   def after_sign_in_path_for(_resource)
-    authenticated_root_path
+    accountant_invite_to_resume || authenticated_root_path
+  end
+
+  # Abriu um convite de contador antes de entrar: volta para ele.
+  def accountant_invite_to_resume
+    token = session.delete(:accountant_invite) or return
+
+    accountant_invite_path(token: token) if AccountantAccess.find_by_token_for(:invite, token)&.pending?
   end
 
   def after_sign_up_path_for(_resource)

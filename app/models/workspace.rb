@@ -2,6 +2,7 @@ class Workspace < ApplicationRecord
   belongs_to :owner, class_name: "User", foreign_key: :owner_id
   has_many :workspace_users, dependent: :destroy
   has_many :users, through: :workspace_users
+  has_many :accountant_accesses, dependent: :delete_all
   # Pagamentos antes da assinatura: têm FK para ela.
   has_many :billing_payments, dependent: :delete_all
   has_many :billing_checkouts, dependent: :delete_all

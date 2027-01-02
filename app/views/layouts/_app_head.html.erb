@@ -1,0 +1,39 @@
+<%# <head> do app logado e da área do contador. %>
+<title><%= content_for(:title) || "Aionis" %></title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Aionis">
+<meta name="mobile-web-app-capable" content="yes">
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+<%= content_for :head %>
+<%# Ícones pelo pipeline (URL com digest) — ver comentário no application.html.erb %>
+<link rel="icon" href="<%= asset_path("icon.svg") %>" type="image/svg+xml">
+<%# O "A" é navy: em aba escura sumiria. Variante branca no dark mode. %>
+<link rel="icon" href="<%= asset_path("icon-dark.svg") %>" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="<%= asset_path("icon.png") %>" type="image/png">
+<link rel="apple-touch-icon" href="<%= asset_path("icon.png") %>">
+<meta name="theme-color" content="#0E1B2C">
+<link rel="manifest" href="<%= pwa_manifest_path %>">
+
+<%# Tipografia do design system (docs/design_ref/fonts.css) %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+<%= javascript_importmap_tags %>
+
+<style>
+  /* Base do app logado — docs/design_ref/theme.css + fonts.css */
+  body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;background-color:#F5F4EF;color:#0E1B2C;
+    background-image:radial-gradient(circle at 15% 10%, rgba(20,184,138,0.05) 0%, transparent 40%),radial-gradient(circle at 85% 90%, rgba(14,27,44,0.04) 0%, transparent 45%);background-attachment:fixed;}
+  .font-display{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em}
+  .font-mono{font-family:'JetBrains Mono',monospace}
+  ::selection{background:rgba(20,184,138,0.25)}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+  :hover::-webkit-scrollbar-thumb{background:rgba(11,26,47,0.15)}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #14B88A;outline-offset:2px;border-radius:6px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>

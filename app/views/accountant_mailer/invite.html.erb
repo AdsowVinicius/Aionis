@@ -1,0 +1,9 @@
+<p>Olá!</p>
+
+<p><%= @workspace.owner.name %> convidou você para acompanhar as finanças de <strong><%= @workspace.name %></strong> no Aionis Finance.</p>
+
+<p>Você vê o resumo do mês, lançamentos, contas e documentos, e baixa a planilha. Você não altera nada, e não paga nada.</p>
+
+<p><%= link_to "Ver o convite", @url %></p>
+
+<p>Entre ou crie a conta com este mesmo e-mail. O link vale até <%= l(@access.expires_at.to_date, format: "%d/%m/%Y") %>. Se você não conhece quem convidou, ignore este e-mail.</p>

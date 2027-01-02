@@ -44,6 +44,10 @@ module GuideHelper
         purpose: "Organizar os gastos do seu jeito.",
         how: "Escolha a categoria ao conferir um lançamento. O Aionis aprende com suas correções; em Regras você ajusta o que ele faz sozinho.",
         path: workspace_categories_path(workspace)),
+      (GuideSection.new(title: "Acesso do contador", menu: "Contador",
+        purpose: "Parar de mandar nota por nota no fim do mês.",
+        how: "Informe o e-mail do contador e mande o link. Ele entra com a conta dele, vê este espaço e baixa a planilha, mas não altera nada. Você tira o acesso quando quiser.",
+        path: workspace_accountant_accesses_path(workspace)) if workspace.owner_id == current_user.id),
       GuideSection.new(title: "Configurações e seus dados", menu: "Configurações",
         purpose: "Manter o cadastro certo e levar seus dados quando quiser.",
         how: "Informe o CNPJ (opcional) para nota de venda sua entrar como receita. Aqui também ficam o nome do espaço e o download dos seus dados.",
@@ -52,7 +56,7 @@ module GuideHelper
         purpose: "Ver o limite do mês e assinar.",
         how: "Mostra quantos documentos e mensagens você já usou. Dá para pagar com cartão, Pix ou boleto e cancelar quando quiser.",
         path: workspace_billing_path(workspace))
-    ]
+    ].compact
   end
 
   # Passos do painel, marcados sozinhos conforme o uso.

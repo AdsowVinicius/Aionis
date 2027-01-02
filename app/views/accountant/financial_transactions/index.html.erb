@@ -1,0 +1,74 @@
+<% content_for :title, "Lançamentos de #{@workspace.name} — Área do contador" %>
+<% path = ->(mes) { accountant_workspace_financial_transactions_path(@workspace, mes: mes) } %>
+<% mes = whole_period? ? "tudo" : month.strftime("%Y-%m") %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="font-display text-2xl text-ink">Lançamentos</h1>
+  <%= render "accountant/month_nav", path: path, all: true %>
+</div>
+
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-sm text-mist"><%= number_with_delimiter(@pagy.count, delimiter: ".") %> <%= @pagy.count == 1 ? "lançamento" : "lançamentos" %></p>
+  <% if @pagy.count.positive? %>
+    <%= link_to "Baixar planilha (CSV)", accountant_workspace_financial_transactions_path(@workspace, format: :csv, mes: mes), data: { turbo: false },
+          class: "min-h-11 px-4 inline-flex items-center rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark" %>
+  <% end %>
+</div>
+
+<div class="mt-3 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+  <% if @transactions.empty? %>
+    <p class="p-8 text-center text-sm text-mist">Nenhum lançamento neste período.</p>
+  <% else %>
+    <ul class="md:hidden divide-y divide-slate-100">
+      <% @transactions.each do |t| %>
+        <li class="px-4 py-3">
+          <div class="flex items-start justify-between gap-3">
+            <p class="min-w-0 text-sm font-semibold text-ink break-words"><%= t.description %></p>
+            <p class="shrink-0 text-sm font-semibold tabular-nums <%= t.income? ? "text-teal-700" : "text-red-700" %>"><%= t.income? ? "+" : "−" %> <%= format_brl(t.amount_cents) %></p>
+          </div>
+          <p class="mt-1 text-sm text-mist"><%= [ t.transacted_on&.strftime("%d/%m/%Y"), t.category&.name || "Sem categoria", t.counterparty&.name || t.counterparty_name_snapshot ].compact_blank.join(" · ") %></p>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2">
+            <%= transaction_status_badge(t.status) %>
+            <% if (note = settlement_note(t)) %><span class="text-xs text-amber-700"><%= note %></span><% end %>
+            <% if t.document_id %><%= link_to "Ver documento", accountant_workspace_document_path(@workspace, t.document_id), class: "text-sm font-semibold text-brand hover:underline" %><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="hidden md:block overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-left text-mist">
+          <tr>
+            <% [ "Data", "Descrição", "Categoria", "Fornecedor ou cliente", "Situação" ].each do |heading| %><th class="px-4 py-3 font-semibold"><%= heading %></th><% end %>
+            <th class="px-4 py-3 font-semibold text-right">Valor</th>
+            <th class="px-4 py-3"><span class="sr-only">Documento</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @transactions.each do |t| %>
+            <tr>
+              <td class="px-4 py-3 whitespace-nowrap tabular-nums text-ink"><%= t.transacted_on&.strftime("%d/%m/%Y") || "—" %></td>
+              <td class="px-4 py-3 text-ink max-w-xs break-words"><%= t.description %></td>
+              <td class="px-4 py-3 <%= t.category ? "text-ink" : "text-amber-700" %>"><%= t.category&.name || "Sem categoria" %></td>
+              <td class="px-4 py-3 text-ink">
+                <%= t.counterparty&.name || t.counterparty_name_snapshot.presence || "—" %>
+                <% if (tax_id = t.counterparty&.tax_id.presence || t.counterparty_tax_id_snapshot.presence) %><span class="block text-xs text-mist tabular-nums"><%= format_tax_id(tax_id) %></span><% end %>
+              </td>
+              <td class="px-4 py-3"><%= transaction_status_badge(t.status) %></td>
+              <td class="px-4 py-3 text-right whitespace-nowrap font-semibold tabular-nums <%= t.income? ? "text-teal-700" : "text-red-700" %>">
+                <%= t.income? ? "+" : "−" %> <%= format_brl(t.amount_cents) %>
+                <% if (note = settlement_note(t)) %><span class="block text-xs font-normal text-amber-700"><%= note %></span><% end %>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <% if t.document_id %><%= link_to "Documento", accountant_workspace_document_path(@workspace, t.document_id), class: "font-semibold text-brand hover:underline" %><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
+
+<%= render "shared/pager", pagy: @pagy %>

@@ -1,0 +1,34 @@
+<% content_for :title, "Documentos de #{@workspace.name} — Área do contador" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="font-display text-2xl text-ink">Documentos</h1>
+  <%= render "accountant/month_nav", path: ->(mes) { accountant_workspace_documents_path(@workspace, mes: mes) }, all: true %>
+</div>
+<p class="mt-1 text-sm text-mist">Notas, boletos e comprovantes, pela data em que o cliente enviou.</p>
+
+<div class="mt-4 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+  <% if @documents.empty? %>
+    <p class="p-8 text-center text-sm text-mist">Nenhum documento enviado neste período.</p>
+  <% else %>
+    <ul class="divide-y divide-slate-100">
+      <% @documents.each do |document| %>
+        <% reading = document.latest_extraction&.suggested_transaction_data || {} %>
+        <% name, filename = reading["counterparty_name_snapshot"].presence, document.file.blob&.filename %>
+        <li>
+          <%= link_to accountant_workspace_document_path(@workspace, document), class: "flex items-center justify-between gap-4 px-4 sm:px-5 py-3 hover:bg-slate-50" do %>
+            <span class="min-w-0">
+              <span class="block text-sm font-semibold text-ink truncate"><%= name || filename || "Documento ##{document.id}" %></span>
+              <span class="block text-sm text-mist truncate"><%= [ document.created_at.strftime("%d/%m/%Y"), document.file.blob && document_content_type_label(document.file.blob.content_type), (filename if name) ].compact_blank.join(" · ") %></span>
+            </span>
+            <span class="shrink-0 text-right">
+              <% if reading["amount_cents"].present? %><span class="block text-sm font-semibold text-ink tabular-nums"><%= format_brl(reading["amount_cents"].to_i) %></span><% end %>
+              <%= document_status_badge(document.status) %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>
+
+<%= render "shared/pager", pagy: @pagy %>

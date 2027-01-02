@@ -28,6 +28,7 @@ module Aionis
           },
           "memoria_do_assistente"     => memories,
           "movimentacoes_bancarias"   => bank_transactions,
+          "contadores_com_acesso"     => accountants,
           "pagamentos_da_assinatura"  => payments
         }
       end
@@ -110,6 +111,13 @@ module Aionis
         workspace.bank_transactions.order(:id).map do |t|
           { "data" => t.posted_on&.iso8601, "valor" => money(t.amount_cents), "sentido" => t.direction,
             "descricao" => t.description }
+        end
+      end
+
+      def accountants
+        workspace.accountant_accesses.order(:id).map do |a|
+          { "email" => a.email, "convidado_em" => time(a.created_at), "aceito_em" => time(a.accepted_at),
+            "ultimo_acesso" => time(a.last_seen_at) }
         end
       end
 

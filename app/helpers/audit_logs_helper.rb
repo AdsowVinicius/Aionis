@@ -11,7 +11,11 @@ module AuditLogsHelper
     "ocr"                 => "OCR",
     "ai"                  => "IA",
     "integration"         => "Integração externa",
-    "export"              => "Download dos dados"
+    "export"              => "Download dos dados",
+    "accountant_invite"   => "Convite ao contador",
+    "accountant_accept"   => "Contador aceitou",
+    "accountant_access"   => "Acesso do contador",
+    "accountant_revoke"   => "Contador removido"
   }.freeze
 
   ORIGIN_LABELS = {
@@ -37,7 +41,11 @@ module AuditLogsHelper
     "ocr"                 => "bg-purple-50 text-purple-700 border-purple-200",
     "ai"                  => "bg-purple-50 text-purple-700 border-purple-200",
     "integration"         => "bg-amber-50 text-amber-700 border-amber-200",
-    "export"              => "bg-slate-100 text-slate-700 border-slate-200"
+    "export"              => "bg-slate-100 text-slate-700 border-slate-200",
+    "accountant_invite"   => "bg-amber-50 text-amber-700 border-amber-200",
+    "accountant_accept"   => "bg-teal-50 text-teal-700 border-teal-200",
+    "accountant_access"   => "bg-slate-100 text-slate-700 border-slate-200",
+    "accountant_revoke"   => "bg-red-50 text-red-700 border-red-200"
   }.freeze
 
   def audit_action_label(action) = ACTION_LABELS[action] || action.to_s.humanize

@@ -69,6 +69,10 @@ Rails.application.routes.draw do
         post :complete, on: :collection
         post :reconnect, on: :member
       end
+      # Quem o dono convidou para acompanhar o espaço (só leitura).
+      resources :accountant_accesses, only: [:index, :create, :destroy], path: "contador" do
+        post :renew, on: :member
+      end
       resource :settings,    only: :show
       # "Como usar": tutorial de primeiros passos.
       resource :guide, only: :show, path: "guia", controller: "guide" do
@@ -80,6 +84,19 @@ Rails.application.routes.draw do
         post :checkout
         post :refresh
         post :cancel
+      end
+    end
+  end
+
+  # Contador: o convite (?token=) e a área só de leitura. Fica fora de
+  # /workspaces porque o contador não é membro do espaço. Na área só há GET.
+  resource :accountant_invite, only: [:show, :create], path: "convite-contador"
+  namespace :accountant, path: "contador" do
+    resources :workspaces, only: [:index, :show], path: "" do
+      resources :financial_transactions, only: :index, path: "lancamentos"
+      resources :bills, only: :index, path: "contas"
+      resources :documents, only: [:index, :show], path: "documentos" do
+        get :file, on: :member, path: "arquivo"
       end
     end
   end

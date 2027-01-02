@@ -1,0 +1,30 @@
+<%# Cliente aberto e as telas dele. O mês escolhido segue de uma tela para a outra. %>
+<% keep = { mes: params[:mes].presence } %>
+<% tabs = [
+  [ "Resumo", accountant_workspace_path(@workspace, mes: (params[:mes] unless whole_period?)), :exact ],
+  [ "Lançamentos", accountant_workspace_financial_transactions_path(@workspace, keep), :prefix ],
+  [ "Contas", accountant_workspace_bills_path(@workspace), :prefix ],
+  [ "Documentos", accountant_workspace_documents_path(@workspace, keep), :prefix ]
+] %>
+<div class="bg-white border-b border-black/10">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div class="min-w-0">
+        <p class="font-display text-xl text-ink truncate"><%= @workspace.name %></p>
+        <p class="text-sm text-mist">
+          <%= [ workspace_kind_label(@workspace), format_tax_id(@workspace.tax_id) ].compact_blank.join(" · ") %> · só leitura
+        </p>
+      </div>
+      <% if current_user.accountant_accesses.active.many? %>
+        <%= link_to "Trocar de cliente", accountant_workspaces_path, class: "min-h-11 inline-flex items-center text-sm font-semibold text-brand hover:underline" %>
+      <% end %>
+    </div>
+    <nav class="mt-2 -mb-px flex sm:gap-1 overflow-x-auto" aria-label="Telas do cliente">
+      <% tabs.each do |label, path, match| %>
+        <% active = nav_active?(path, match: match) %>
+        <%= link_to label, path, "aria-current": ("page" if active),
+              class: "min-h-11 px-1.5 sm:px-3 flex-1 sm:flex-none inline-flex items-center justify-center border-b-2 text-sm font-semibold whitespace-nowrap #{active ? "border-brand text-brand" : "border-transparent text-mist hover:text-ink"}" %>
+      <% end %>
+    </nav>
+  </div>
+</div>

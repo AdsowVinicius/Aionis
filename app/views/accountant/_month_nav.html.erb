@@ -1,0 +1,15 @@
+<%# Anterior, próximo e, nas listas, o período todo. locals: path (recebe mes:), all. %>
+<% link = "min-h-11 min-w-11 px-3 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-ink hover:bg-slate-50" %>
+<div class="flex flex-wrap items-center gap-2">
+  <% if whole_period? && all %>
+    <span class="font-semibold text-ink">Todo o período</span>
+    <%= link_to "Ver por mês", path.(nil), class: link %>
+  <% else %>
+    <%= link_to path.(month.prev_month.strftime("%Y-%m")), class: link do %><span aria-hidden="true">←</span><span class="sr-only">Mês anterior</span><% end %>
+    <span class="sm:min-w-36 text-center font-semibold text-ink"><%= l(month, format: "%B de %Y") %></span>
+    <% if month < Date.current.beginning_of_month %>
+      <%= link_to path.(month.next_month.strftime("%Y-%m")), class: link do %><span aria-hidden="true">→</span><span class="sr-only">Próximo mês</span><% end %>
+    <% end %>
+    <%= link_to "Ver tudo", path.("tudo"), class: link if all %>
+  <% end %>
+</div>

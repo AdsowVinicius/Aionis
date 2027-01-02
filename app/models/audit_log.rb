@@ -29,6 +29,7 @@ class AuditLog < ApplicationRecord
     create update destroy
     auto_classify reclassify confirm rule_execution
     document_processing ocr ai integration export
+    accountant_invite accountant_accept accountant_access accountant_revoke
   ].freeze
 
   ORIGINS = %w[user system job rule ocr ai integration].freeze

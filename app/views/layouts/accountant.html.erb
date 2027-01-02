@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <%= render "layouts/app_head" %>
+  </head>
+
+  <body class="antialiased min-h-dvh">
+    <header class="bg-sidebar text-white">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <%= link_to accountant_workspaces_path, class: "flex items-center gap-3 min-h-11", aria: { label: "Área do contador: início" } do %>
+          <%= aionis_logo :full_dark, css_class: "h-7 w-auto" %>
+          <span class="hidden sm:inline rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">Área do contador</span>
+        <% end %>
+        <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Conta">
+          <% if current_user.workspaces.exists? %>
+            <%= link_to "Meus espaços", workspaces_path, class: "min-h-11 px-3 inline-flex items-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white whitespace-nowrap" %>
+          <% end %>
+          <%= link_to "Minha conta", edit_user_registration_path, class: "min-h-11 px-3 inline-flex items-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white whitespace-nowrap" %>
+          <%= button_to destroy_user_session_path, method: :delete, data: { turbo: false }, title: "Sair",
+                class: "w-11 h-11 flex items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white bg-transparent cursor-pointer" do %>
+            <%= nav_icon :logout %><span class="sr-only">Sair</span>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <%= render "accountant/workspace_bar" if @workspace %>
+
+    <main class="mx-auto max-w-6xl px-4 sm:px-6 py-6">
+      <%= render "layouts/flash", css: "mb-4 rounded-xl" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

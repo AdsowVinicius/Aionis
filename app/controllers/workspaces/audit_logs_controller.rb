@@ -16,7 +16,9 @@ module Workspaces
       @logs  = scope.includes(:user).limit(PER_PAGE).offset((@page - 1) * PER_PAGE)
       @has_next = @total > @page * PER_PAGE
 
-      @members = User.where(id: current_workspace.workspace_users.select(:user_id)).order(:name)
+      people = current_workspace.workspace_users.pluck(:user_id) +
+               current_workspace.accountant_accesses.active.pluck(:user_id)
+      @members = User.where(id: people).order(:name)
     end
 
     def show; end

@@ -1,0 +1,67 @@
+<% content_for :title, "Contador — #{current_workspace.name}" %>
+<% content_for :page_title, "Contador" %>
+<% action = "min-h-11 px-4 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap" %>
+
+<div class="mx-auto max-w-2xl space-y-6">
+  <section class="bg-white rounded-xl border border-slate-200 p-6">
+    <h2 class="text-lg text-ink">Convide seu contador</h2>
+    <p class="mt-1 text-sm text-mist">
+      Ele entra com a conta dele, sem pagar nada, e vê só <strong><%= current_workspace.name %></strong>: resumo do mês, lançamentos, contas e documentos, com CPF/CNPJ de fornecedores e clientes. Não altera nada e não gasta o seu plano.
+    </p>
+
+    <%= form_with model: @access, url: workspace_accountant_accesses_path(current_workspace), class: "mt-4" do |f| %>
+      <%= f.label :email, "E-mail do contador", class: "block text-sm font-medium text-slate-700 mb-1" %>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <%= f.email_field :email, required: true, autocomplete: "off", placeholder: "contador@escritorio.com.br",
+              "aria-describedby": ("erro-contador" if @access.errors.any?),
+              class: "flex-1 min-h-11 px-3 border border-slate-300 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" %>
+        <%= f.submit "Convidar", class: "min-h-11 px-5 rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark cursor-pointer" %>
+      </div>
+      <% if @access.errors.any? %><p id="erro-contador" class="mt-2 text-sm text-red-700"><%= @access.errors.full_messages.to_sentence %></p><% end %>
+    <% end %>
+  </section>
+
+  <% if @accesses.any? %>
+    <section class="bg-white rounded-xl border border-slate-200 p-6">
+      <h2 class="text-lg text-ink">Quem tem acesso</h2>
+      <ul class="mt-2 divide-y divide-slate-100">
+        <% @accesses.each do |access| %>
+          <li class="py-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="font-semibold text-ink break-words"><%= access.user&.name || access.email %></p>
+                <p class="text-sm text-mist break-words">
+                  <% if access.accepted? %>
+                    <%= access.user&.email %> · <%= access.last_seen_at ? "último acesso em #{access.last_seen_at.strftime("%d/%m/%Y")}" : "ainda não abriu" %>
+                  <% elsif access.pending? %>
+                    Esperando aceitar · o link vale até <%= access.expires_at.strftime("%d/%m/%Y") %>
+                  <% else %>
+                    O convite venceu em <%= access.expires_at.strftime("%d/%m/%Y") %>
+                  <% end %>
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <% unless access.accepted? %>
+                  <%= button_to "Renovar convite", renew_workspace_accountant_access_path(current_workspace, access), class: action %>
+                <% end %>
+                <%= button_to access.accepted? ? "Remover acesso" : "Cancelar", workspace_accountant_access_path(current_workspace, access), method: :delete,
+                      form: { data: { turbo_confirm: access.accepted? ? "Remover o acesso de #{access.user&.name}? Ele deixa de ver este espaço na hora." : "Cancelar o convite de #{access.email}?" } },
+                      class: "#{action} text-red-700" %>
+              </div>
+            </div>
+            <% if access.pending? %>
+              <div class="mt-3 flex gap-2" data-controller="clipboard">
+                <input type="text" readonly value="<%= accountant_invite_url(token: access.invite_token) %>" data-clipboard-target="source" aria-label="Link do convite de <%= access.email %>"
+                       class="flex-1 min-w-0 min-h-11 px-3 rounded-lg border border-slate-200 bg-slate-50 text-base sm:text-sm text-slate-600">
+                <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="<%= action %>">Copiar link</button>
+              </div>
+              <p class="mt-1 text-sm text-mist">Mande só para o seu contador. O link funciona uma vez, para quem entrar com <%= access.email %>.</p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <p class="text-sm text-mist">Cada entrada e cada download do contador ficam registrados em <%= link_to "Auditoria", workspace_audit_logs_path(current_workspace), class: "font-semibold text-brand hover:underline" %>.</p>
+</div>

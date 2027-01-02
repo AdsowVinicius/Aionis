@@ -41,6 +41,8 @@ pt-BR:
         kind: "Tipo"
         cost_type: "Tipo de custo"
         essentiality: "Essencialidade"
+      accountant_access:
+        email: "E-mail"
       document:
         source: "Origem"
         status: "Status"
@@ -55,3 +57,4 @@ pt-BR:
       category: "Categoria"
       document: "Documento"
       subscription: "Assinatura"
+      accountant_access: "Acesso do contador"

@@ -1,0 +1,9 @@
+Olá!
+
+<%= raw @workspace.owner.name %> convidou você para acompanhar as finanças de <%= raw @workspace.name %> no Aionis Finance.
+
+Você vê o resumo do mês, lançamentos, contas e documentos, e baixa a planilha. Você não altera nada, e não paga nada.
+
+Ver o convite: <%= raw @url %>
+
+Entre ou crie a conta com este mesmo e-mail. O link vale até <%= l(@access.expires_at.to_date, format: "%d/%m/%Y") %>. Se você não conhece quem convidou, ignore este e-mail.

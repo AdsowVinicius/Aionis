@@ -161,6 +161,16 @@ module ApplicationHelper
     "import"        => "Importação"
   }.freeze
 
+  # CPF ou CNPJ com pontuação; o CNPJ novo pode ter letras. Fora do padrão, como veio.
+  def format_tax_id(value)
+    raw = value.to_s.gsub(%r{[.\-/\s]}, "").upcase
+    case raw
+    when /\A\d{11}\z/             then raw.sub(/(...)(...)(...)(..)/, '\1.\2.\3-\4')
+    when /\A[0-9A-Z]{12}\d{2}\z/  then raw.sub(/(..)(...)(...)(....)(..)/, '\1.\2.\3/\4-\5')
+    else value.presence
+    end
+  end
+
   def tax_id_source_label(source)
     TAX_ID_SOURCE_LABELS[source.to_s] || "—"
   end

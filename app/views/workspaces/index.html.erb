@@ -4,6 +4,16 @@
 <% allowance = Aionis::Billing::Allowance.new(current_user) if Aionis::Billing.enabled? %>
 
 <div class="mx-auto max-w-2xl">
+  <% if current_user.accountant_accesses.active.exists? %>
+    <%= link_to accountant_workspaces_path, class: "mb-6 flex items-center justify-between gap-4 rounded-xl border border-teal-200 bg-teal-50 p-5 text-teal-900 hover:border-teal-400 transition-colors" do %>
+      <span>
+        <span class="block font-semibold">Área do contador</span>
+        <span class="block text-sm">Os clientes que liberaram o acesso para você</span>
+      </span>
+      <span class="text-sm font-semibold whitespace-nowrap">Abrir →</span>
+    <% end %>
+  <% end %>
+
   <div class="flex items-center justify-between mb-6">
     <div>
       <h2 class="text-xl font-bold text-slate-900">Workspaces</h2>

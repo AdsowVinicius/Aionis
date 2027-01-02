@@ -48,6 +48,16 @@
         <% end %>
       <% end %>
 
+      <% if current_workspace.owner_id == current_user.id %>
+        <%= link_to workspace_accountant_accesses_path(current_workspace), class: "flex items-center justify-between gap-4 py-3 group" do %>
+          <span>
+            <span class="block text-sm font-medium text-slate-700 group-hover:text-slate-900">Acesso do contador</span>
+            <span class="block text-xs text-slate-500">Convidar seu contador para ver este espaço, sem alterar nada</span>
+          </span>
+          <span class="text-xs text-slate-400 group-hover:text-slate-600 whitespace-nowrap">Gerenciar →</span>
+        <% end %>
+      <% end %>
+
       <%= link_to edit_user_registration_path,
             class: "flex items-center justify-between gap-4 py-3 group" do %>
         <span>

@@ -1,0 +1,66 @@
+<% blob = @document.file.blob %>
+<% content_for :title, "Documento ##{@document.id} — Área do contador" %>
+<% date = ->(value) { Date.iso8601(value.to_s).strftime("%d/%m/%Y") rescue nil } %>
+
+<%= link_to "← Documentos", accountant_workspace_documents_path(@workspace), class: "min-h-11 inline-flex items-center text-sm font-semibold text-brand hover:underline" %>
+
+<div class="rounded-2xl border border-slate-200 bg-white p-5">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="font-display text-xl text-ink break-words"><%= blob&.filename || "Documento ##{@document.id}" %></h1>
+      <p class="mt-1 text-sm text-mist">
+        Enviado em <%= @document.created_at.strftime("%d/%m/%Y") %>
+        <% if blob %>· <%= document_content_type_label(blob.content_type) %> · <%= format_file_size(blob.byte_size) %><% end %>
+      </p>
+    </div>
+    <%= document_status_badge(@document.status) %>
+  </div>
+
+  <% if blob %>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <% if blob.content_type.in?(ServesDocumentFile::INLINE_CONTENT_TYPES) %>
+        <%= link_to "Abrir arquivo", file_accountant_workspace_document_path(@workspace, @document), target: "_blank", rel: "noopener",
+              class: "min-h-11 px-4 inline-flex items-center rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark" %>
+      <% end %>
+      <%= link_to "Baixar", file_accountant_workspace_document_path(@workspace, @document, disposition: "attachment"), data: { turbo: false },
+            class: "min-h-11 px-4 inline-flex items-center rounded-lg border border-slate-200 bg-white text-sm font-semibold text-ink hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>
+
+<section class="mt-3 rounded-2xl border border-slate-200 bg-white p-5">
+  <h2 class="font-display text-lg text-ink">O que foi lido</h2>
+  <% fields = [
+    [ "Fornecedor ou cliente", @reading["counterparty_name_snapshot"] ],
+    [ "CPF/CNPJ", format_tax_id(@reading["counterparty_tax_id_snapshot"]) ],
+    [ "Valor", (format_brl(@reading["amount_cents"].to_i) if @reading["amount_cents"].present?) ],
+    [ "Data", date.(@reading["transacted_on"]) ],
+    [ "Vencimento", date.(@reading["due_on"]) ]
+  ].select { |_, value| value.present? } %>
+  <% if fields.any? %>
+    <dl class="mt-2 divide-y divide-slate-100 text-sm">
+      <% fields.each do |label, value| %>
+        <div class="py-2 flex flex-wrap gap-x-4"><dt class="w-44 text-mist"><%= label %></dt><dd class="font-semibold text-ink break-words"><%= value %></dd></div>
+      <% end %>
+    </dl>
+    <p class="mt-2 text-sm text-mist">Leitura automática: confira com o arquivo.</p>
+  <% else %>
+    <p class="mt-2 text-sm text-mist">Nada foi lido deste arquivo ainda.</p>
+  <% end %>
+</section>
+
+<section class="mt-3 rounded-2xl border border-slate-200 bg-white p-5">
+  <h2 class="font-display text-lg text-ink">Lançamentos deste documento</h2>
+  <% if @transactions.any? %>
+    <ul class="mt-2 divide-y divide-slate-100 text-sm">
+      <% @transactions.each do |t| %>
+        <li class="py-2 flex items-center justify-between gap-4">
+          <span class="min-w-0 text-ink break-words"><%= t.description %> <%= transaction_status_badge(t.status) %></span>
+          <span class="shrink-0 font-semibold tabular-nums <%= t.income? ? "text-teal-700" : "text-red-700" %>"><%= t.income? ? "+" : "−" %> <%= format_brl(t.amount_cents) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-2 text-sm text-mist">O cliente ainda não lançou este documento.</p>
+  <% end %>
+</section>

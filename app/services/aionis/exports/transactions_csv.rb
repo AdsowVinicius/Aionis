@@ -19,7 +19,10 @@ module Aionis
       ORIGINS  = { "manual" => "Manual", "document" => "Documento", "import" => "Importação" }.freeze
       STATUSES = { "pending" => "Pendente", "classified" => "Classificado", "confirmed" => "Confirmado", "cancelled" => "Cancelado" }.freeze
 
-      def self.call(transactions)
+      # Para o contador: quando vence e quando o dinheiro andou.
+      DATES    = [ "Vencimento", "Pago/recebido em" ].freeze
+
+      def self.call(transactions, dates: false)
         transactions = transactions.to_a
         reported = REPORTED.select { |attr, _| transactions.any? { |t| t[attr] } }
         partial  = transactions.any?(&:paid_cents)
@@ -29,9 +32,11 @@ module Aionis
             t.category&.name, t.counterparty&.name || t.counterparty_name_snapshot,
             t.counterparty&.tax_id || t.counterparty_tax_id_snapshot, ORIGINS.fetch(t.origin, t.origin),
             *reported.keys.map { |attr| money(t[attr]) },
-            *([ money(t.paid_cents), (money(t.difference_cents) if t.difference_cents.positive?) ] if partial) ]
+            *([ money(t.paid_cents), (money(t.difference_cents) if t.difference_cents.positive?) ] if partial),
+            *([ t.due_on&.strftime("%d/%m/%Y"), t.settled_on&.strftime("%d/%m/%Y") ] if dates) ]
         end
-        "\uFEFF" + [ HEADER + reported.values + (partial ? PAYMENT : []), *rows ].map { |row| row.map { |v| cell(v) }.join(";") }.join("\r\n") + "\r\n"
+        header = HEADER + reported.values + (partial ? PAYMENT : []) + (dates ? DATES : [])
+        "\uFEFF" + [ header, *rows ].map { |row| row.map { |v| cell(v) }.join(";") }.join("\r\n") + "\r\n"
       end
 
       # Vazio continua vazio: sem valor não vira "0,00".

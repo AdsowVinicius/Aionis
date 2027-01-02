@@ -1,0 +1,17 @@
+<% content_for :title, "Convite indisponível — Aionis" %>
+<div class="min-h-screen flex items-center justify-center px-4 py-12">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <%= link_to root_path, class: "inline-block", aria: { label: "Aionis Finance — início" } do %>
+        <%= aionis_logo :stacked, css_class: "h-24 w-auto mx-auto" %>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+      <h1 class="text-xl font-bold text-slate-900">Este convite não vale mais</h1>
+      <p class="mt-3 text-sm text-slate-600">Ele já foi usado, venceu ou foi cancelado. Peça ao seu cliente para mandar outro, em Contador, dentro do Aionis.</p>
+      <%= link_to user_signed_in? ? "Ir para a minha conta" : "Entrar", user_signed_in? ? authenticated_root_path : new_user_session_path,
+            class: "mt-6 w-full min-h-12 px-4 inline-flex items-center justify-center rounded-lg bg-brand text-white text-sm font-semibold hover:bg-brand-dark" %>
+    </div>
+  </div>
+</div>
